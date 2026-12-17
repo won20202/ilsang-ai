@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>피싱·스팸 119 - 실시간 즉시 대처 & Q&A 센터</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeaff',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts (Noto Sans KR) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #020617;
+        }
+        .gauge-ring {
+            transition: stroke-dashoffset 0.6s ease-in-out, stroke 0.4s ease;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(51, 65, 85, 0.8);
+            border-radius: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(71, 85, 105, 1);
+        }
+        mark {
+            background-color: rgba(245, 158, 11, 0.35);
+            color: #fef08a;
+            border-radius: 2px;
+            padding: 0 2px;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased" id="bodyElement">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 lg:px-8 py-3.5 shadow-xl">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center space-x-3 cursor-pointer select-none" onclick="showSection('qna')">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-rose-500 flex items-center justify-center text-white shadow-lg shadow-blue-500/25">
+                    <i class="fa-solid fa-shield-cat text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-black leading-tight text-white flex items-center gap-2">
+                        피싱·스팸 119 <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 animate-pulse">실시간 Q&A</span>
+                    </h1>
+                    <p class="text-xs text-slate-400">의심 상황 검색 즉시 1초 진단 & 대처법 가이드</p>
+                </div>
+            </div>
+
+            <!-- Emergency Direct Call Bar -->
+            <div class="flex items-center gap-2 flex-wrap">
+                <button onclick="makeCall('112')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-500/10 border border-blue-500/30 text-blue-400 hover:bg-blue-500/20 text-xs font-bold transition">
+                    <i class="fa-solid fa-phone"></i> 경찰청 112
+                </button>
+                <button onclick="makeCall('118')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 hover:bg-amber-500/20 text-xs font-bold transition">
+                    <i class="fa-solid fa-shield text-xs"></i> KISA 118
+                </button>
+                <button onclick="makeCall('1332')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 hover:bg-rose-500/20 text-xs font-bold transition">
+                    <i class="fa-solid fa-building-columns"></i> 금감원 1332
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Navigation Bar -->
+    <div class="bg-slate-900 border-b border-slate-800 sticky top-[65px] z-30 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 flex space-x-2 overflow-x-auto py-2.5 custom-scrollbar text-xs font-semibold">
+            <button onclick="showSection('qna')" id="nav-qna" class="px-4 py-2 rounded-xl bg-indigo-600 text-white shadow-md flex items-center gap-2 shrink-0 transition">
+                <i class="fa-solid fa-circle-question"></i> 바로바로 Q&A 검색
+            </button>
+            <button onclick="showSection('analyzer')" id="nav-analyzer" class="px-4 py-2 rounded-xl text-slate-400 hover:text-slate-200 hover:bg-slate-800 flex items-center gap-2 shrink-0 transition">
+                <i class="fa-solid fa-magnifying-glass-chart"></i> 문장/의심문자 즉시 분석
+            </button>
+            <button onclick="showSection('checklist')" id="nav-checklist" class="px-4 py-2 rounded-xl text-slate-400 hover:text-slate-200 hover:bg-slate-800 flex items-center gap-2 shrink-0 transition">
+                <i class="fa-solid fa-list-check"></i> 자가진단 체크리스트
+            </button>
+            <button onclick="showSection('contacts')" id="nav-contacts" class="px-4 py-2 rounded-xl text-slate-400 hover:text-slate-200 hover:bg-slate-800 flex items-center gap-2 shrink-0 transition">
+                <i class="fa-solid fa-address-book"></i> 긴급 신고기관 모음
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 space-y-6">
+
+        <!-- ================= SECTION 1: INSTANT Q&A SEARCH & CATEGORIES ================= -->
+        <section id="sec-qna" class="space-y-6">
+
+            <!-- Hero Search Header -->
+            <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 border border-slate-800 rounded-3xl p-6 md:p-8 shadow-2xl relative overflow-hidden">
+                <div class="absolute -right-10 -bottom-10 w-60 h-60 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="max-w-3xl mx-auto text-center space-y-4 relative z-10">
+                    <span class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                        ⚡ 궁금한 내용을 입력하거나 태그를 클릭하면 즉시 답변이 나옵니다
+                    </span>
+                    <h2 class="text-2xl md:text-3xl font-black text-white leading-tight">
+                        "지금 어떤 의심 문자인가요?"<br class="hidden sm:inline"> 실시간 대처법을 검색해 보세요
+                    </h2>
+
+                    <!-- Live Real-Time Search Box -->
+                    <div class="relative max-w-2xl mx-auto mt-2">
+                        <i class="fa-solid fa-magnifying-glass absolute left-4 top-4 text-slate-400 text-base"></i>
+                        <input type="text" id="searchInput" oninput="liveSearch()" placeholder="검색어를 입력하세요 (예: 택배 배송 오류, 해외결제 98만원, 검찰 계좌 요구, 주식 리딩방, 모바일 청첩장...)" 
+                            class="w-full pl-12 pr-10 py-3.5 bg-slate-950/90 border-2 border-indigo-500/50 rounded-2xl text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-400 shadow-xl transition">
+                        <button onclick="clearSearch()" id="clearBtn" class="hidden absolute right-3 top-3.5 text-slate-400 hover:text-white p-1">
+                            <i class="fa-solid fa-xmark text-lg"></i>
+                        </button>
+                    </div>
+
+                    <!-- Quick Keyword Tags -->
+                    <div class="flex flex-wrap items-center justify-center gap-2 pt-1 text-xs">
+                        <span class="text-slate-400 font-medium">자주 묻는 질문:</span>
+                        <button onclick="quickSearch('택배')" class="px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-indigo-600 text-slate-300 hover:text-white transition border border-slate-700">📦 택배 오류</button>
+                        <button onclick="quickSearch('해외결제')" class="px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-indigo-600 text-slate-300 hover:text-white transition border border-slate-700">💳 해외결제 승인</button>
+                        <button onclick="quickSearch('대출')" class="px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-indigo-600 text-slate-300 hover:text-white transition border border-slate-700">🏦 대출 사기</button>
+                        <button onclick="quickSearch('알바')" class="px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-indigo-600 text-slate-300 hover:text-white transition border border-slate-700">💼 알바/부업</button>
+                        <button onclick="quickSearch('딥페이크')" class="px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-indigo-600 text-slate-300 hover:text-white transition border border-slate-700">👤 딥페이크 협박</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Category Filter Tabs -->
+            <div class="flex items-center gap-2 overflow-x-auto pb-1 custom-scrollbar text-xs font-semibold" id="categoryFilterBar">
+                <button onclick="filterCategory('all')" id="cat-all" class="px-3.5 py-2 rounded-xl bg-slate-800 text-indigo-400 border border-indigo-500/30 shrink-0 font-bold">전체보기 (14)</button>
+                <button onclick="filterCategory('smishing')" id="cat-smishing" class="px-3.5 py-2 rounded-xl bg-slate-900 text-slate-400 hover:bg-slate-800 border border-slate-800 shrink-0">📱 스미싱 (문자)</button>
+                <button onclick="filterCategory('voice')" id="cat-voice" class="px-3.5 py-2 rounded-xl bg-slate-900 text-slate-400 hover:bg-slate-800 border border-slate-800 shrink-0">📞 보이스피싱</button>
+                <button onclick="filterCategory('messenger')" id="cat-messenger" class="px-3.5 py-2 rounded-xl bg-slate-900 text-slate-400 hover:bg-slate-800 border border-slate-800 shrink-0">💬 메신저/가족사칭</button>
+                <button onclick="filterCategory('invest')" id="cat-invest" class="px-3.5 py-2 rounded-xl bg-slate-900 text-slate-400 hover:bg-slate-800 border border-slate-800 shrink-0">📈 주식/코인 투자사기</button>
+                <button onclick="filterCategory('pharming')" id="cat-pharming" class="px-3.5 py-2 rounded-xl bg-slate-900 text-slate-400 hover:bg-slate-800 border border-slate-800 shrink-0">🌐 파밍/가짜 사이트</button>
+            </div>
+
+            <!-- Active Search Status Bar -->
+            <div id="searchStatus" class="hidden justify-between items-center bg-indigo-950/40 border border-indigo-500/30 px-4 py-2.5 rounded-xl text-xs text-indigo-200">
+                <div>검색어: <strong id="statusKeyword" class="text-white"></strong> (<span id="statusCount">0</span>개의 답변 찾음)</div>
+                <button onclick="clearSearch()" class="text-indigo-400 hover:text-white underline font-medium">초기화</button>
+            </div>
+
+            <!-- Q&A Dynamic Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5" id="qnaGrid">
+                <!-- Javascript Renders items here -->
+            </div>
+
+            <!-- No Results Found View -->
+            <div id="noResults" class="hidden text-center py-12 bg-slate-900/60 border border-slate-800 rounded-2xl p-6">
+                <i class="fa-solid fa-circle-question text-4xl text-slate-600 mb-3"></i>
+                <h3 class="text-base font-bold text-white">검색 결과가 없습니다</h3>
+                <p class="text-xs text-slate-400 mt-1 max-w-md mx-auto">입력하신 키워드에 해당하는 질문을 찾지 못했습니다. 아래 '문장/의심문자 즉시 분석' 메뉴에서 의심 문장을 직접 분석해 보세요.</p>
+                <button onclick="showSection('analyzer')" class="mt-4 px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-500 transition">
+                    의심문자 실시간 분석기로 이동
+                </button>
+            </div>
+
+        </section>
+
+
+        <!-- ================= SECTION 2: LIVE TEXT ANALYZER ================= -->
+        <section id="sec-analyzer" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Input Box (7 cols) -->
+                <div class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 md:p-6 shadow-xl backdrop-blur flex flex-col justify-between space-y-4">
+                    <div>
+                        <div class="flex justify-between items-center mb-3 pb-3 border-b border-slate-800">
+                            <div>
+                                <h2 class="text-base font-bold text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-microscope text-indigo-400"></i> 의심 문자 / 메신저 문장 실시간 즉시 분석기
+                                </h2>
+                                <p class="text-xs text-slate-400 mt-0.5">받으신 문장이나 메시지를 입력하시면 실시간으로 위협 키워드를 감지합니다.</p>
+                            </div>
+                        </div>
+
+                        <!-- Sample presets -->
+                        <div class="flex items-center gap-1.5 flex-wrap mb-3 text-xs">
+                            <span class="text-slate-500 font-medium">샘플 테스트:</span>
+                            <button onclick="fillSample(1)" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg border border-slate-700 transition">택배배송오류</button>
+                            <button onclick="fillSample(2)" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg border border-slate-700 transition">해외승인98만</button>
+                            <button onclick="fillSample(3)" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg border border-slate-700 transition">엄마액정깨짐</button>
+                            <button onclick="fillSample(4)" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg border border-slate-700 transition">검찰계좌출석</button>
+                        </div>
+
+                        <!-- Main Text Area -->
+                        <textarea id="analyzerInput" oninput="instantAnalyze()" rows="9" 
+                            placeholder="의심스러운 문자/이메일/메신저 내용을 이곳에 입력하거나 복사하여 붙여넣으세요.&#10;&#10;예시: [국제발신] 해외결제 980,000원 승인완료. 본인 미요청시 한국소비자원 02-XXX-XXXX 신고바랍니다." 
+                            class="w-full p-4 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-indigo-500 transition resize-none leading-relaxed custom-scrollbar"></textarea>
+                    </div>
+
+                    <div class="flex justify-between items-center pt-2">
+                        <span class="text-[11px] text-slate-500">※ 입력한 데이터는 외부 서버에 저장되지 않고 웹브라우저 내에서 즉시 처리됩니다.</span>
+                        <button onclick="clearAnalyzer()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-lg border border-slate-700 transition">
+                            <i class="fa-solid fa-rotate-right mr-1"></i> 지우기
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Live Risk Result Panel (5 cols) -->
+                <div class="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 md:p-6 shadow-xl backdrop-blur flex flex-col justify-between space-y-4">
+                    <div>
+                        <div class="flex justify-between items-center mb-2 pb-3 border-b border-slate-800">
+                            <h2 class="text-base font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-chart-pie text-cyan-400"></i> 위험도 실시간 진단
+                            </h2>
+                            <span id="analyzerRiskBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                                대기 중
+                            </span>
+                        </div>
+
+                        <!-- Gauge Circle Display -->
+                        <div class="flex flex-col items-center justify-center my-2 relative">
+                            <svg class="w-44 h-44 transform -rotate-90">
+                                <circle cx="88" cy="88" r="68" stroke="currentColor" stroke-width="14" class="text-slate-800" fill="transparent" />
+                                <circle id="gaugeCircle" cx="88" cy="88" r="68" stroke="currentColor" stroke-width="14" class="gauge-ring text-emerald-500" fill="transparent" stroke-dasharray="427" stroke-dashoffset="427" stroke-linecap="round" />
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                                <span id="riskScoreText" class="text-3xl font-black text-white tracking-tight">0%</span>
+                                <span id="riskLabel" class="text-xs font-bold text-emerald-400 mt-0.5">안전 / 정보 없음</span>
+                            </div>
+                        </div>
+
+                        <!-- Detected Keywords & Pattern Triggers -->
+                        <div class="space-y-2">
+                            <div class="text-xs font-bold text-slate-400 uppercase tracking-wider flex justify-between">
+                                <span>감지된 의심 요인</span>
+                                <span id="detectedCount" class="text-slate-500 font-normal">0개 감지</span>
+                            </div>
+                            <div id="detectedList" class="max-h-[170px] overflow-y-auto space-y-2 pr-1 custom-scrollbar">
+                                <div class="text-xs text-slate-500 italic text-center py-6 bg-slate-950/50 rounded-xl border border-slate-800">
+                                    좌측 입력창에 메시지를 입력하시면 실시간으로 위험 키워드가 감지됩니다.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Rule Guidance -->
+                    <div id="analyzerGuidance" class="p-3 bg-slate-950 rounded-xl border border-slate-800 text-xs leading-relaxed text-slate-300">
+                        <strong class="text-white block mb-1">💡 즉시 대처 수칙:</strong>
+                        <span id="guidanceText" class="text-slate-400">의심스러운 링크는 절대로 클릭하지 마시고 해당 번호를 차단하세요.</span>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- ================= SECTION 3: CHECKLIST ================= -->
+        <section id="sec-checklist" class="hidden space-y-6">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl backdrop-blur">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6 pb-4 border-b border-slate-800">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-list-check text-emerald-400"></i> 상황별 즉시 대처 자가진단 체크리스트
+                        </h2>
+                        <p class="text-xs text-slate-400 mt-1">수상한 문자나 전화를 받았을 때 단계별로 체크해 위험 상황인지 점검하세요.</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span id="chkCount" class="text-xs font-bold text-slate-200 bg-slate-950 px-3.5 py-1.5 rounded-xl border border-slate-800">
+                            0 / 10 완료
+                        </span>
+                        <button onclick="resetChecklist()" class="text-xs text-slate-400 hover:text-white underline">초기화</button>
+                    </div>
+                </div>
+
+                <!-- Checklist Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="checklistContainer">
+                    <!-- Javascript dynamic render -->
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ================= SECTION 4: EMERGENCY CONTACTS ================= -->
+        <section id="sec-contacts" class="hidden space-y-6">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl backdrop-blur">
+                <div class="mb-6 pb-4 border-b border-slate-800">
+                    <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-address-book text-rose-400"></i> 피싱/스팸 신고 및 피해 즉시 구제 긴급 연락처
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-1">버튼을 클릭하면 즉시 전화 연결 또는 전화번호가 복사됩니다.</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+
+                    <!-- Contact 1 -->
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col justify-between space-y-3">
+                        <div>
+                            <div class="flex justify-between items-start">
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">경찰청 사이버범죄</span>
+                                <i class="fa-solid fa-building-shield text-slate-600 text-lg"></i>
+                            </div>
+                            <h3 class="text-sm font-bold text-white mt-2">경찰청 피싱·사이버범죄 신고</h3>
+                            <p class="text-xs text-slate-400 mt-1">금전 피해 발생 및 피싱 사기 범죄 즉시 신고</p>
+                            <div class="text-xl font-black text-rose-400 mt-2">국번없이 112 / 182</div>
+                        </div>
+                        <div class="flex gap-2 pt-2">
+                            <button onclick="makeCall('112')" class="flex-1 text-center py-2 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-lg transition">
+                                <i class="fa-solid fa-phone mr-1"></i> 전화걸기
+                            </button>
+                            <button onclick="copyToClipboard('112')" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-lg transition" title="번호 복사">
+                                <i class="fa-regular fa-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Contact 2 -->
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col justify-between space-y-3">
+                        <div>
+                            <div class="flex justify-between items-start">
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">KISA</span>
+                                <i class="fa-solid fa-shield text-slate-600 text-lg"></i>
+                            </div>
+                            <h3 class="text-sm font-bold text-white mt-2">한국인터넷진흥원 불법스팸대응센터</h3>
+                            <p class="text-xs text-slate-400 mt-1">스미싱 문자 신고 및 악성 앱 유포 상담</p>
+                            <div class="text-xl font-black text-amber-400 mt-2">국번없이 118</div>
+                        </div>
+                        <div class="flex gap-2 pt-2">
+                            <button onclick="makeCall('118')" class="flex-1 text-center py-2 bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold rounded-lg transition">
+                                <i class="fa-solid fa-phone mr-1"></i> 전화걸기
+                            </button>
+                            <button onclick="copyToClipboard('118')" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-lg transition" title="번호 복사">
+                                <i class="fa-regular fa-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Contact 3 -->
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col justify-between space-y-3">
+                        <div>
+                            <div class="flex justify-between items-start">
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30">금융감독원</span>
+                                <i class="fa-solid fa-building-columns text-slate-600 text-lg"></i>
+                            </div>
+                            <h3 class="text-sm font-bold text-white mt-2">금융감독원 보이스피싱 피해상담</h3>
+                            <p class="text-xs text-slate-400 mt-1">계좌 지급정지 및 금융사기 피해 상담</p>
+                            <div class="text-xl font-black text-blue-400 mt-2">국번없이 1332</div>
+                        </div>
+                        <div class="flex gap-2 pt-2">
+                            <button onclick="makeCall('1332')" class="flex-1 text-center py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-lg transition">
+                                <i class="fa-solid fa-phone mr-1"></i> 전화걸기
+                            </button>
+                            <button onclick="copyToClipboard('1332')" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-lg transition" title="번호 복사">
+                                <i class="fa-regular fa-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Contact 4 -->
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col justify-between space-y-3">
+                        <div>
+                            <div class="flex justify-between items-start">
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">계좌 지급정지</span>
+                                <i class="fa-solid fa-ban text-slate-600 text-lg"></i>
+                            </div>
+                            <h3 class="text-sm font-bold text-white mt-2">계좌정보통합관리 (페이인포)</h3>
+                            <p class="text-xs text-slate-400 mt-1">내 모든 계좌 출금/지급정지 일괄 신청</p>
+                            <div class="text-sm font-bold text-indigo-300 mt-2">www.payinfo.or.kr</div>
+                        </div>
+                        <a href="https://www.payinfo.or.kr" target="_blank" rel="noopener noreferrer" class="text-center py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-lg transition">
+                            <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i> 바로 접속하기
+                        </a>
+                    </div>
+
+                    <!-- Contact 5 -->
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col justify-between space-y-3">
+                        <div>
+                            <div class="flex justify-between items-start">
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">명의도용 차단</span>
+                                <i class="fa-solid fa-mobile-screen-button text-slate-600 text-lg"></i>
+                            </div>
+                            <h3 class="text-sm font-bold text-white mt-2">엠세이퍼 (Msafer) 명의도용 차단</h3>
+                            <p class="text-xs text-slate-400 mt-1">내 명의 신규 알뜰폰/이동전화 개설 차단</p>
+                            <div class="text-sm font-bold text-emerald-300 mt-2">www.msafer.or.kr</div>
+                        </div>
+                        <a href="https://www.msafer.or.kr" target="_blank" rel="noopener noreferrer" class="text-center py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg transition">
+                            <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i> 바로 접속하기
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Emergency Call Modal (Fallback for blocked tel: links) -->
+    <div id="callModal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4 opacity-0 transition-opacity duration-300 pointer-events-none">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl relative transform scale-95 transition-transform duration-300" id="callModalContent">
+            <button onclick="closeCallModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white transition">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+            <div id="callModalIcon" class="w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center text-2xl">
+                <i class="fa-solid fa-phone"></i>
+            </div>
+            <h3 id="callModalTitle" class="text-lg font-bold text-white mb-2">전화 연결 안내</h3>
+            
+            <p class="text-[12px] text-slate-300 mb-3 leading-relaxed">
+                직접 <strong>휴대폰 다이얼</strong>을 열어 아래 번호로 전화를 걸어주세요.
+            </p>
+            
+            <div class="bg-slate-800/50 rounded-lg p-3 text-left mb-4 border border-slate-700 shadow-inner">
+                <p class="text-[11px] font-bold text-slate-300 mb-1.5 flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-info text-indigo-400"></i> 자동 전화 연결이 안 되는 이유
+                </p>
+                <ul class="text-[10.5px] text-slate-400 space-y-1.5 list-disc pl-4 marker:text-slate-600 leading-tight">
+                    <li>PC, 태블릿 등 <strong>통화 앱이 기본 설치되지 않은 기기</strong>인 경우</li>
+                    <li>현재 화면이 카카오톡 등 <strong>앱 내 브라우저</strong>에서 열려 보안상 차단된 경우</li>
+                    <li>현재 보고 계신 뷰어(iframe) 정책상 <strong>외부 다이얼러 호출을 제한</strong>한 경우</li>
+                </ul>
+            </div>
+
+            <div id="callModalNumber" class="text-4xl font-black text-white tracking-widest mb-6 py-4 bg-slate-950 rounded-xl border border-slate-800 shadow-inner">
+                112
+            </div>
+            <div class="flex gap-2">
+                <a id="callModalBtn" href="#" class="flex-1 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl transition flex items-center justify-center gap-2 text-sm shadow-lg shadow-indigo-500/20">
+                    <i class="fa-solid fa-phone-volume"></i> 통화 시도하기
+                </a>
+                <button onclick="copyModalNumber()" class="py-3 px-4 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 font-bold rounded-xl transition flex items-center gap-2 text-sm">
+                    <i class="fa-regular fa-copy"></i> 복사
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-indigo-600 text-white text-xs font-bold px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2 pointer-events-none">
+        <i class="fa-solid fa-circle-check"></i> <span id="toastMsg">복사되었습니다.</span>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800 bg-slate-950 py-6 text-center text-xs text-slate-500 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-3">
+            <div>
+                © 2026 피싱·스팸 119 Q&A 서비스. 본 서비스는 KISA, 금융감독원, 경찰청 가이드라인을 바탕으로 제공됩니다.
+            </div>
+            <div class="flex gap-4">
+                <a href="https://boho.or.kr" target="_blank" rel="noopener noreferrer" class="hover:text-slate-300 transition">KISA 보호나라</a>
+                <a href="https://ecrm.police.go.kr" target="_blank" rel="noopener noreferrer" class="hover:text-slate-300 transition">경찰청 ECRM</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Data & Logic -->
+    <script>
+        // ================= DATABASE OF PHISHING Q&A SCENARIOS =================
+        const qnaDatabase = [
+            {
+                id: 1,
+                category: 'smishing',
+                categoryLabel: '📱 스미싱 (문자)',
+                riskLevel: 'HIGH',
+                riskBadge: '위험도: 높음 (스미싱)',
+                question: '문자로 "택배 배송 오류로 주소지 변경 필요" 링크가 왔어요. 어떻게 해야 하나요?',
+                summary: '100% 스미싱입니다! 링크를 누르면 악성 앱(.apk)이 설치되거나 수신자 정보가 탈취됩니다.',
+                warningFlags: ['bit.ly 등 단축 URL 포함', '주소 변경 요구', '010 개인 번호 발신'],
+                actionSteps: [
+                    '문자 메시지 내 링크(URL)를 절대 누르지 마세요.',
+                    '택배 확인이 필요하면 택배사 공식 앱 또는 공식 고객센터 전화번호로 직접 조회하세요.',
+                    '실수로 링크를 눌러 앱을 설치했다면 휴대폰을 즉시 "비행기 모드"로 전환하고 악성 앱을 삭제하세요.'
+                ],
+                keywords: ['택배', '배송', '오류', '주소지', 'cj대한통운', '우체국', '반송', '미배송']
+            },
+            {
+                id: 2,
+                category: 'smishing',
+                categoryLabel: '📱 스미싱 (문자)',
+                riskLevel: 'CRITICAL',
+                riskBadge: '위험도: 매우 높음',
+                question: '"[해외결제] 980,000원 승인완료. 본인 미요청 시 소비자원 신고" 문자를 받았습니다.',
+                summary: '전형적인 가짜 승인 문자입니다. 표시된 소비자원 또는 문의 전화번호로 전화하면 사기범과 연결됩니다.',
+                warningFlags: ['해외결제 승인 금액 명시', '가짜 소비자원/고객센터 전화번호 안내', '국제발신 표시'],
+                actionSteps: [
+                    '문자에 적힌 전화번호로 절대로 전화하지 마세요.',
+                    '실제 본인 신용카드 앱이나 카드사 공식 고객센터로 전화해 결제 내역을 확인하세요.',
+                    '문자 내 링크 클릭 금지 및 해당 번호를 즉시 스팸 차단하세요.'
+                ],
+                keywords: ['해외결제', '승인', '98만원', '소비자원', '결제완료', '한국소비자원', '해외', '카드']
+            },
+            {
+                id: 3,
+                category: 'voice',
+                categoryLabel: '📞 보이스피싱',
+                riskLevel: 'CRITICAL',
+                riskBadge: '위험도: 매우 높음 (보이스피싱)',
+                question: '검찰/경찰/금감원이라며 내 계좌가 범죄에 도용되었다고 계좌 번호와 돈 이체를 요구해요.',
+                summary: '대한민국 수사기관 및 금감원은 어떠한 경우에도 전화로 돈의 이체나 계좌 비밀번호를 요구하지 않습니다!',
+                warningFlags: ['범죄 사건 연루 주장', '현금 인출 후 전달 요구', '비밀 자금 조사 주장'],
+                actionSteps: [
+                    '전화를 즉시 끊으세요.',
+                    '상대방이 말한 검사/수사관 이름을 적은 후, 경찰청(112) 또는 검찰청 대표번호(1301)로 직접 전화해 사실 여부를 확인하세요.',
+                    '이미 돈을 이체했다면 즉시 112나 해당 은행 고객센터에 전화해 "계좌 지급정지"를 요청하세요.'
+                ],
+                keywords: ['검찰', '경찰', '금감원', '수사관', '검사', '계좌', '범죄', '명의도용', '자금추적']
+            },
+            {
+                id: 4,
+                category: 'messenger',
+                categoryLabel: '💬 메신저/가족사칭',
+                riskLevel: 'HIGH',
+                riskBadge: '위험도: 높음 (메신저 피싱)',
+                question: '자녀/지인에게 "엄마 나 핸드폰 액정 깨져서 임시폰이야. 신분증 사진이랑 문화상품권 사줘" 카톡이 왔어요.',
+                summary: '대표적인 가족 사칭 메신저 피싱입니다. 휴대폰 고장이나 액정 파손을 핑계로 전화 통화를 회피합니다.',
+                warningFlags: ['전화 통화 불가능 주장', '신분증/신용카드 사진 요구', '문화상품권 PIN 번호 요구'],
+                actionSteps: [
+                    '반드시 기존에 저장된 자녀/지인의 전화번호로 직접 전화 통화를 하여 본인 확인을 하세요.',
+                    '전화를 받지 않는다면 절대로 신분증 사진이나 상품권 PIN 번호를 보내지 마세요.',
+                    '카카오톡 프로필에 지구본 모양(해외 가입자) 표시가 있는지 확인하세요.'
+                ],
+                keywords: ['액정', '깨짐', '임시폰', '엄마', '아빠', '문화상품권', '신분증', '카톡', '지인']
+            },
+            {
+                id: 5,
+                category: 'invest',
+                categoryLabel: '📈 주식/코인 투자사기',
+                riskLevel: 'HIGH',
+                riskBadge: '위험도: 높음 (투자 사기)',
+                question: '"급등주 무료 추천 100% 수익 보장" 문자가 와서 주식 리딩방 오픈채팅에 초대받았습니다.',
+                summary: '가짜 수익 인증 화면과 다수의 바람잡이를 동원해 자체 제작한 가짜 거래소 앱에 입금을 유도하는 투자 사기입니다.',
+                warningFlags: ['100% 원금 보장 / 고수익 장담', '자체 거래소 사이트 가입 유도', '개인 계좌로 입금 요구'],
+                actionSteps: [
+                    '해당 오픈채팅방에서 즉시 퇴장하세요.',
+                    '인증되지 않은 금융 투자업체나 개인 계좌로 돈을 입금하지 마세요.',
+                    '금융소비자 정보포털 파인(fine.fss.or.kr)에서 정식 등록 업체인지 반드시 검색하세요.'
+                ],
+                keywords: ['주식', '리딩방', '급등주', '코인', '수익보장', '오픈채팅', '투자', '상장']
+            },
+            {
+                id: 6,
+                category: 'smishing',
+                categoryLabel: '📱 스미싱 (문자)',
+                riskLevel: 'HIGH',
+                riskBadge: '위험도: 높음 (모바일 청첩장)',
+                question: '[모바일 청첩장] 모임 초대장이나 부고 문자 링크가 왔는데 눌러도 될까요?',
+                summary: '지인의 전화번호가 도용되어 발송된 모바일 청첩장/부고 스미싱일 확률이 매우 높습니다.',
+                warningFlags: ['출처가 불분명한 .apk 파일 다운로드', '전화번호 도용 문자', '문자 내 링크 클릭 유도'],
+                actionSteps: [
+                    '지인에게 직접 전화하여 실제로 청첩장/부고를 보냈는지 확인하세요.',
+                    '링크를 눌렀을 때 앱 설치(.apk)창이 뜨면 절대 설치하지 마세요.',
+                    '이미 설치했다면 백신 앱(V3, 알약 등)으로 검사하거나 스마트폰을 초기화하세요.'
+                ],
+                keywords: ['청첩장', '부고', '초대장', '모임', '결혼', '장례', '부고장']
+            },
+            {
+                id: 7,
+                category: 'pharming',
+                categoryLabel: '🌐 파밍/가짜 사이트',
+                riskLevel: 'CRITICAL',
+                riskBadge: '위험도: 매우 높음 (파밍)',
+                question: '포털이나 은행 사이트에 접속했는데 보안인증이라며 보안카드 번호 전체를 입력하라고 합니다.',
+                summary: '악성코드에 감염되어 가짜 은행 포털 사이트로 연결된 "파밍(Pharming)" 상태입니다.',
+                warningFlags: ['보안카드 번호 전체(35개) 요구', 'URL 주소가 정상이 아님', '인증서 재발급 강요'],
+                actionSteps: [
+                    '보안카드 번호 전체를 절대로 입력하지 마세요 (정상 은행은 전체를 요구하지 않음).',
+                    'PC/스마트폰 백신 프로그램을 실행하여 악성코드를 치료하세요.',
+                    '이미 입력했다면 해당 은행 고객센터에 즉시 신고하고 보안카드를 폐기/재발급받으세요.'
+                ],
+                keywords: ['보안카드', '은행', '파밍', '가짜사이트', '보안인증', '전체입력', '공인인증서']
+            },
+            {
+                id: 8,
+                category: 'smishing',
+                categoryLabel: '📱 스미싱 (문자)',
+                riskLevel: 'MEDIUM',
+                riskBadge: '위험도: 주의 (국민비서 사칭)',
+                question: '[국민비서] 교통위반 과태료 미납 통지서 문자가 왔어요.',
+                summary: '정부 국민비서 서비스를 사칭하여 미납 과태료 조회 링크 접속을 유도하는 스미싱입니다.',
+                warningFlags: ['인터넷 링크(http://...) 포함', '과태료 가산금 위협', '국제발신 또는 개인번호'],
+                actionSteps: [
+                    '문자 내 링크를 클릭하지 말고, 경찰청 교통민원24(efine.go.kr) 공식 사이트에서 직접 조회하세요.',
+                    '정부/공공기관 문자는 전용 단독번호 또는 알림톡으로 발송됩니다.'
+                ],
+                keywords: ['국민비서', '과태료', '교통위반', '신호위반', '미납', '경찰청', '통지서']
+            },
+            {
+                id: 9,
+                category: 'messenger',
+                categoryLabel: '💬 메신저/가족사칭',
+                riskLevel: 'CRITICAL',
+                riskBadge: '위험도: 매우 높음 (알바 사기)',
+                question: '[단기알바] 유튜브 구독/좋아요 누르면 건당 1~5만원 드립니다.',
+                summary: '처음에는 소액의 알바비를 지급해 안심시킨 후, 더 큰 수익을 미끼로 가짜 쇼핑몰 결제나 보증금 명목으로 돈을 요구하는 신종 알바 사기입니다.',
+                warningFlags: ['너무 쉽고 높은 수익 약속', '텔레그램/라인 등 익명 메신저 유도', '수익금 인출을 위한 선입금 요구'],
+                actionSteps: [
+                    '문자로 오는 조건 좋은 단기 알바(리뷰 작성, 쇼핑몰 결제, 좋아요 누르기)는 100% 사기입니다.',
+                    '텔레그램이나 카카오톡 오픈채팅방에서 안내하는 앱을 절대 설치하지 마세요.',
+                    '선입금을 요구하는 즉시 대화를 캡처하고 경찰청(112)에 신고하세요.'
+                ],
+                keywords: ['알바', '부업', '유튜브', '좋아요', '구독', '단기알바', '재택근무', '쇼핑몰', '리뷰']
+            },
+            {
+                id: 10,
+                category: 'voice',
+                categoryLabel: '📞 보이스피싱',
+                riskLevel: 'HIGH',
+                riskBadge: '위험도: 높음 (대출 사기)',
+                question: '[정부지원] 소상공인 저금리 대환대출 대상자로 선정되었다는 전화를 받았습니다.',
+                summary: '시중 은행이나 정부 기관을 사칭하여 기존 대출 상환(대환) 명목으로 특정 계좌로 이체를 요구하는 대출빙자형 피싱입니다.',
+                warningFlags: ['기존 대출금 상환 요구', '신용등급 상향비용 요구', '은행 직원을 직접 만나서 현금 전달(대면편취)'],
+                actionSteps: [
+                    '전화를 즉시 끊고, 해당 은행의 공식 대표번호(직접 검색)로 전화를 걸어 대출 상품이 맞는지 확인하세요.',
+                    '금융기관은 절대 수수료 입금이나 "직원을 보낼테니 현금을 달라"고 요구하지 않습니다.',
+                    '앱 설치를 요구한다면 내 스마트폰을 해킹하려는 시도이므로 절대 거절하세요.'
+                ],
+                keywords: ['대출', '대환대출', '정부지원', '소상공인', '저금리', '신용등급', '신용불량', '현금전달']
+            },
+            {
+                id: 11,
+                category: 'messenger',
+                categoryLabel: '💬 메신저/가족사칭',
+                riskLevel: 'HIGH',
+                riskBadge: '위험도: 높음 (로맨스 스캠)',
+                question: '인스타/페이스북에서 외국인(군인, 의사)과 친해졌는데, 한국에 물건을 보내려니 통관비가 필요하대요.',
+                summary: 'SNS를 통해 친분을 쌓고 연인 행세를 한 뒤, 금전을 요구하는 전형적인 "로맨스 스캠(Romance Scam)" 범죄입니다.',
+                warningFlags: ['미군, 해외 파병 군인, 의사, 사업가 사칭', '실제 만남 회피', '세관 통관비, 배송비 명목 금전 요구'],
+                actionSteps: [
+                    '온라인에서만 안 사람에게 절대 돈을 송금하지 마세요.',
+                    '상대방이 보낸 사진을 구글 "이미지 검색"으로 도용된 사진인지 확인해 보세요.',
+                    '금전을 요구하는 순간 사기임을 인지하고 즉시 계정을 차단 및 신고하세요.'
+                ],
+                keywords: ['외국인', '군인', '의사', '통관비', '인스타', '페이스북', '로맨스', '스캠', '국제택배']
+            },
+            {
+                id: 12,
+                category: 'smishing',
+                categoryLabel: '📱 스미싱 (문자)',
+                riskLevel: 'MEDIUM',
+                riskBadge: '위험도: 주의 (환급금 사기)',
+                question: '[건강보험공단] 과오납금(환급금)이 발생했습니다. 즉시 조회 후 신청 바랍니다.',
+                summary: '세금이나 건강보험료 환급금이 있다는 말로 현혹하여 개인정보를 탈취하거나 악성 앱을 설치하게 하는 스미싱입니다.',
+                warningFlags: ['환급금 기한 임박 압박', '출처 불분명한 링크 포함', '주민등록번호 전체 입력 요구'],
+                actionSteps: [
+                    '링크를 절대 클릭하지 마세요.',
+                    '실제 환급금은 "정부24" 앱이나 "국민건강보험공단(1577-1000)" 공식 채널을 통해서만 직접 확인하세요.'
+                ],
+                keywords: ['환급금', '과오납', '건강보험', '세금', '국세청', '미수령', '신청']
+            },
+            {
+                id: 13,
+                category: 'messenger',
+                categoryLabel: '💬 메신저/가족사칭',
+                riskLevel: 'CRITICAL',
+                riskBadge: '위험도: 매우 높음 (딥페이크/몸캠)',
+                question: '모르는 사람이 제 지인들 얼굴이나 제 얼굴을 나체 사진과 합성해서 유포하겠다고 돈을 요구합니다.',
+                summary: 'SNS의 사진을 도용해 딥페이크(AI 합성) 기술로 음란물을 제작한 뒤, 지인들에게 유포하겠다고 협박하여 돈을 뜯어내는 악질 범죄입니다.',
+                warningFlags: ['가족/지인 연락처 목록 협박', '비트코인, 문화상품권 등 추적 어려운 결제 요구', '화상 채팅 중 음란 행위 유도 및 녹화'],
+                actionSteps: [
+                    '절대로 돈을 송금하지 마세요! 돈을 보내도 유포를 막을 수 없고, 오히려 계속해서 돈을 요구합니다.',
+                    '상대방과의 대화 내역, 송금 요구 계좌, 협박 사진 등을 모두 캡처하여 증거를 확보하세요.',
+                    '즉시 경찰(112) 또는 경찰청 사이버범죄 신고시스템(ECRM)에 접속하여 신고하세요.'
+                ],
+                keywords: ['딥페이크', '합성', '몸캠', '협박', '유포', '나체', '사진', '화상채팅']
+            },
+            {
+                id: 14,
+                category: 'invest',
+                categoryLabel: '📈 주식/코인 투자사기',
+                riskLevel: 'CRITICAL',
+                riskBadge: '위험도: 매우 높음 (가짜 코인)',
+                question: '유튜브나 단톡방에서 곧 상장될 대박 코인이라며 특정 거래소 앱을 다운받으라고 합니다.',
+                summary: '유명인을 사칭하거나 조작된 그래프를 보여주며 가짜 코인 거래소에 가입 및 입금을 유도하는 사기입니다. 입금 후에는 출금이 불가능해집니다.',
+                warningFlags: ['사설(비공식) 앱스토어 링크 제공', '출금 수수료 선입금 요구', '"미상장", "프라이빗 세일" 강조'],
+                actionSteps: [
+                    '업비트, 빗썸 등 국내 공식 허가된 5대 가상자산 거래소가 아닌 곳은 100% 사기입니다.',
+                    '개인 계좌(대포통장)로 투자금 입금을 요구하면 절대 입금하지 마세요.',
+                    '투자 권유를 받은 코인이 실제 존재하는지, 공식 사이트가 맞는지 교차 검증하세요.'
+                ],
+                keywords: ['상장', '코인', '거래소', '비트코인', '프라이빗', '대박', '투자금', '출금정지']
+            }
+        ];
+
+        // Checklist Data
+        const checklistItems = [
+            { id: 'ck1', text: '문자메시지에 bit.ly, t.co 등 줄임 주소나 출처 불분명한 링크가 포함되어 있다.' },
+            { id: 'ck2', text: '전화 상대방이 검찰, 경찰, 금감원, 은행이라며 돈을 안전계좌로 옮기라고 한다.' },
+            { id: 'ck3', text: '자녀/지인이 카톡으로 휴대폰이 고장났다며 신분증 사진이나 상품권을 요구한다.' },
+            { id: 'ck4', text: '문자 내 링크를 눌렀더니 알 수 없는 앱(.apk)이 설치되거나 권한을 요청한다.' },
+            { id: 'ck5', text: '해외결제 승인 문자가 왔고, 안내된 전화번호로 연락을 유도한다.' },
+            { id: 'ck6', text: '주식/코인 투자방에서 원금 보장 및 고수익을 장담하며 개인 계좌 입금을 요구한다.' },
+            { id: 'ck7', text: '은행 사이트에서 보안카드 번호 전체를 입력하라는 창이 떠 있다.' },
+            { id: 'ck8', text: '국민비서/택배/건강보험 공단이라며 과태료나 환급금 조회를 위한 링크가 왔다.' },
+            { id: 'ck9', text: '전화 상대방이 다른 사람에게 절대 말하지 말라며 보안 유지를 강조한다.' },
+            { id: 'ck10', text: '스마트폰에 \'원격 제어 앱(TeamViewer, QuickSupport 등)\'을 설치하라고 요구한다.' }
+        ];
+
+        let checkedChecklist = {};
+        let currentCategory = 'all';
+
+        // ================= APP INIT =================
+        window.onload = function() {
+            renderQnA(qnaDatabase);
+            renderChecklist();
+        };
+
+        // ================= RENDER Q&A CARDS =================
+        function renderQnA(items, highlightKeyword = '') {
+            const grid = document.getElementById('qnaGrid');
+            const noResults = document.getElementById('noResults');
+            grid.innerHTML = '';
+
+            if (!items || items.length === 0) {
+                grid.classList.add('hidden');
+                noResults.classList.remove('hidden');
+                return;
+            } else {
+                grid.classList.remove('hidden');
+                noResults.classList.add('hidden');
+            }
+
+            items.forEach(item => {
+                let questionHtml = item.question;
+                if (highlightKeyword) {
+                    const escapeRegExp = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                    const regex = new RegExp(`(${escapeRegExp(highlightKeyword)})`, 'gi');
+                    questionHtml = questionHtml.replace(regex, '<mark>$1</mark>');
+                }
+
+                const card = document.createElement('div');
+                card.className = "bg-slate-900/90 border border-slate-800 rounded-2xl p-5 hover:border-indigo-500/50 transition flex flex-col justify-between space-y-4 shadow-xl";
+                
+                let badgeColor = "bg-rose-500/20 text-rose-300 border-rose-500/30";
+                if(item.riskLevel === 'MEDIUM') badgeColor = "bg-amber-500/20 text-amber-300 border-amber-500/30";
+
+                card.innerHTML = `
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">
+                                ${item.categoryLabel}
+                            </span>
+                            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full border ${badgeColor}">
+                                <i class="fa-solid fa-triangle-exclamation mr-1"></i> ${item.riskBadge}
+                            </span>
+                        </div>
+
+                        <h3 class="text-sm font-bold text-white leading-snug">
+                            Q. ${questionHtml}
+                        </h3>
+
+                        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-rose-300 font-medium leading-relaxed">
+                            <i class="fa-solid fa-circle-exclamation text-rose-400 mr-1"></i> ${item.summary}
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">주요 의심 징후 (Warning Signs)</div>
+                            <div class="flex flex-wrap gap-1.5">
+                                ${item.warningFlags.map(f => `<span class="text-[10px] bg-slate-800/90 text-slate-300 px-2 py-0.5 rounded border border-slate-700/70">⚠️ ${f}</span>`).join('')}
+                            </div>
+                        </div>
+
+                        <div class="space-y-1.5 pt-1">
+                            <div class="text-[11px] font-bold text-indigo-400 uppercase tracking-wider">💡 즉시 행동 요령</div>
+                            <ul class="text-xs text-slate-300 space-y-1.5 pl-1">
+                                ${item.actionSteps.map(step => `<li class="flex items-start gap-1.5"><i class="fa-solid fa-check text-emerald-400 text-xs mt-0.5 shrink-0"></i> <span>${step}</span></li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between">
+                        <span class="text-[11px] text-slate-500">도움이 필요하신가요?</span>
+                        <button onclick="makeCall('118')" class="text-xs text-indigo-400 hover:text-indigo-300 font-bold flex items-center gap-1">
+                            <i class="fa-solid fa-phone text-[10px]"></i> KISA 118 바로 상담
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // ================= LIVE SEARCH ENGINE =================
+        function liveSearch() {
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+            const clearBtn = document.getElementById('clearBtn');
+            const searchStatus = document.getElementById('searchStatus');
+            const statusKeyword = document.getElementById('statusKeyword');
+            const statusCount = document.getElementById('statusCount');
+
+            if (query.length > 0) {
+                clearBtn.classList.remove('hidden');
+                searchStatus.classList.remove('hidden');
+                searchStatus.classList.add('flex');
+                statusKeyword.textContent = query;
+            } else {
+                clearBtn.classList.add('hidden');
+                searchStatus.classList.add('hidden');
+                searchStatus.classList.remove('flex');
+                filterCategory(currentCategory);
+                return;
+            }
+
+            let baseItems = qnaDatabase;
+            if (currentCategory !== 'all') {
+                baseItems = qnaDatabase.filter(item => item.category === currentCategory);
+            }
+
+            const filtered = baseItems.filter(item => {
+                const inQ = item.question.toLowerCase().includes(query);
+                const inSum = item.summary.toLowerCase().includes(query);
+                const inCat = item.categoryLabel.toLowerCase().includes(query);
+                const inKw = item.keywords.some(k => k.toLowerCase().includes(query));
+                return inQ || inSum || inCat || inKw;
+            });
+
+            statusCount.textContent = filtered.length;
+            renderQnA(filtered, query);
+        }
+
+        function quickSearch(keyword) {
+            document.getElementById('searchInput').value = keyword;
+            liveSearch();
+            window.scrollTo({ top: 220, behavior: 'smooth' });
+        }
+
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            liveSearch();
+        }
+
+        // ================= CATEGORY FILTERING =================
+        function filterCategory(cat) {
+            currentCategory = cat;
+            
+            // Update Tab styles
+            ['all', 'smishing', 'voice', 'messenger', 'invest', 'pharming'].forEach(c => {
+                const btn = document.getElementById(`cat-${c}`);
+                if (btn) {
+                    if (c === cat) {
+                        btn.className = "px-3.5 py-2 rounded-xl bg-slate-800 text-indigo-400 border border-indigo-500/30 shrink-0 font-bold shadow-md";
+                    } else {
+                        btn.className = "px-3.5 py-2 rounded-xl bg-slate-900 text-slate-400 hover:bg-slate-800 border border-slate-800 shrink-0 transition";
+                    }
+                }
+            });
+
+            const query = document.getElementById('searchInput').value.trim();
+            if (query.length > 0) {
+                liveSearch();
+            } else {
+                if (cat === 'all') {
+                    renderQnA(qnaDatabase);
+                } else {
+                    const filtered = qnaDatabase.filter(item => item.category === cat);
+                    renderQnA(filtered);
+                }
+            }
+        }
+
+        // ================= REAL-TIME TEXT ANALYZER =================
+        const analyzerRules = [
+            { word: '해외결제', score: 30, type: 'danger', desc: '해외 카드 승인 사칭 키워드' },
+            { word: '승인완료', score: 20, type: 'warning', desc: '결제 완료 위장 문구' },
+            { word: '소비자원', score: 25, type: 'warning', desc: '공공기관 사칭 상담 요구' },
+            { word: '택배', score: 15, type: 'info', desc: '택배 관련 링크 접근 유도' },
+            { word: '배송오류', score: 25, type: 'danger', desc: '전형적인 스미싱 낚시 문구' },
+            { word: '주소지', score: 15, type: 'warning', desc: '개인정보 수정 링크 유도' },
+            { word: '액정', score: 25, type: 'danger', desc: '메신저 자녀 사칭 피싱 패턴' },
+            { word: '깨짐', score: 20, type: 'warning', desc: '휴대폰 고장 핑계 통화 회피' },
+            { word: '임시폰', score: 30, type: 'danger', desc: '전화 통화 불가 유도 트릭' },
+            { word: '상품권', score: 30, type: 'danger', desc: '문화상품권 PIN 번호 요구' },
+            { word: '신분증', score: 35, type: 'danger', desc: '신분증 사진 요구(명의도용)' },
+            { word: '검찰', score: 40, type: 'danger', desc: '권력기관 사칭 보이스피싱' },
+            { word: '수사관', score: 35, type: 'danger', desc: '경찰/검찰 신분 위장' },
+            { word: '명시계좌', score: 35, type: 'danger', desc: '안전 계좌 이체 요구' },
+            { word: '출석요구', score: 30, type: 'warning', desc: '공포심 유발 출석 통보' },
+            { word: '100%수익', score: 35, type: 'danger', desc: '불법 주식/코인 투자 리딩 사기' },
+            { word: '원금보장', score: 35, type: 'danger', desc: '유사수신 불법 투자 피싱' },
+            { word: '국제발신', score: 20, type: 'warning', desc: '해외 발송 변작 문자' },
+            { word: 'http', score: 35, type: 'danger', desc: '외부 악성 웹사이트 링크 포함' },
+            { word: 'bit.ly', score: 35, type: 'danger', desc: '단축 URL을 통한 목적지 숨김' },
+            { word: '.apk', score: 50, type: 'danger', desc: '스마트폰 악성 앱 직접 설치 파일' }
+        ];
+
+        function instantAnalyze() {
+            const text = document.getElementById('analyzerInput').value;
+            const detectedList = document.getElementById('detectedList');
+            const detectedCount = document.getElementById('detectedCount');
+            const gaugeCircle = document.getElementById('gaugeCircle');
+            const riskScoreText = document.getElementById('riskScoreText');
+            const riskLabel = document.getElementById('riskLabel');
+            const analyzerRiskBadge = document.getElementById('analyzerRiskBadge');
+            const guidanceText = document.getElementById('guidanceText');
+
+            if (!text.trim()) {
+                clearAnalyzerDisplay();
+                return;
+            }
+
+            let score = 0;
+            let matches = [];
+
+            analyzerRules.forEach(rule => {
+                if (text.toLowerCase().includes(rule.word.toLowerCase())) {
+                    score += rule.score;
+                    matches.push(rule);
+                }
+            });
+
+            score = Math.min(score, 99);
+
+            const circumference = 427;
+            const offset = circumference - (score / 100) * circumference;
+            gaugeCircle.style.strokeDashoffset = offset;
+
+            riskScoreText.textContent = `${score}%`;
+
+            detectedList.innerHTML = '';
+            detectedCount.textContent = `${matches.length}개 감지`;
+
+            if (score >= 60) {
+                gaugeCircle.style.stroke = '#ef4444';
+                riskLabel.textContent = '🚨 고위험 (피싱/스미싱 의심)';
+                riskLabel.className = 'text-xs font-bold text-rose-400 mt-0.5';
+                analyzerRiskBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30';
+                analyzerRiskBadge.textContent = '위험 수준: 고위험';
+                guidanceText.innerHTML = '<strong class="text-rose-400">경고!</strong> 링크를 절대로 누르지 마시고, 상대방이 요구하는 계좌 입금이나 신분증 전송을 즉시 중단하세요. 이미 돈을 보냈다면 112로 신고하세요.';
+            } else if (score >= 30) {
+                gaugeCircle.style.stroke = '#f59e0b';
+                riskLabel.textContent = '⚠️ 주의 (의심 패턴 감지)';
+                riskLabel.className = 'text-xs font-bold text-amber-400 mt-0.5';
+                analyzerRiskBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30';
+                analyzerRiskBadge.textContent = '위험 수준: 주의';
+                guidanceText.textContent = '공식 기관/기업의 대표 전화번호로 직접 전화해 사실 관계를 확인하시기 바랍니다.';
+            } else {
+                gaugeCircle.style.stroke = '#10b981';
+                riskLabel.textContent = '✅ 저위험 / 정보 미흡';
+                riskLabel.className = 'text-xs font-bold text-emerald-400 mt-0.5';
+                analyzerRiskBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
+                analyzerRiskBadge.textContent = '위험 수준: 저위험';
+                guidanceText.textContent = '의심스러운 링크가 있다면 절대 누르지 마시고 주의를 기울이세요.';
+            }
+
+            if (matches.length === 0) {
+                detectedList.innerHTML = '<div class="text-xs text-slate-400 text-center py-4 bg-slate-950/50 rounded-xl">감지된 위험 키워드가 없습니다. 다만 생소한 링크나 출처가 불분명한 메시지는 주의하세요.</div>';
+            } else {
+                matches.forEach(m => {
+                    const item = document.createElement('div');
+                    item.className = "flex items-center justify-between p-2 rounded-lg bg-slate-950 border border-slate-800 text-xs";
+                    
+                    let tagClass = "bg-rose-500/20 text-rose-300 border-rose-500/30";
+                    if(m.type === 'warning') tagClass = "bg-amber-500/20 text-amber-300 border-amber-500/30";
+                    if(m.type === 'info') tagClass = "bg-blue-500/20 text-blue-300 border-blue-500/30";
+
+                    item.innerHTML = `
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-white px-2 py-0.5 rounded border ${tagClass}">${m.word}</span>
+                            <span class="text-slate-400 text-[11px]">${m.desc}</span>
+                        </div>
+                        <span class="text-rose-400 font-bold text-[11px]">+${m.score}점</span>
+                    `;
+                    detectedList.appendChild(item);
+                });
+            }
+        }
+
+        function clearAnalyzerDisplay() {
+            const gaugeCircle = document.getElementById('gaugeCircle');
+            gaugeCircle.style.strokeDashoffset = 427;
+            gaugeCircle.style.stroke = '#10b981';
+            document.getElementById('riskScoreText').textContent = '0%';
+            document.getElementById('riskLabel').textContent = '안전 / 정보 없음';
+            document.getElementById('riskLabel').className = 'text-xs font-bold text-emerald-400 mt-0.5';
+            document.getElementById('analyzerRiskBadge').className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
+            document.getElementById('analyzerRiskBadge').textContent = '대기 중';
+            document.getElementById('detectedCount').textContent = '0개 감지';
+            document.getElementById('detectedList').innerHTML = '<div class="text-xs text-slate-500 italic text-center py-6 bg-slate-950/50 rounded-xl border border-slate-800">좌측 입력창에 메시지를 입력하시면 실시간으로 위험 키워드가 감지됩니다.</div>';
+            document.getElementById('guidanceText').textContent = '의심스러운 링크는 절대로 클릭하지 마시고 해당 번호를 차단하세요.';
+        }
+
+        function clearAnalyzer() {
+            document.getElementById('analyzerInput').value = '';
+            clearAnalyzerDisplay();
+        }
+
+        function fillSample(id) {
+            const textarea = document.getElementById('analyzerInput');
+            if(id === 1) {
+                textarea.value = "[국제발신] CJ대한통운 택배 배송 오류로 인하여 주소지 불일치로 물품 보관중입니다. 빠른 확인 바랍니다. http://bit.ly/fake-cj";
+            } else if(id === 2) {
+                textarea.value = "[국제발신] 해외결제 980,000원 승인완료. 본인 미요청시 한국소비자원 02-1234-5678 신고바랍니다.";
+            } else if(id === 3) {
+                textarea.value = "엄마 나 폰 액정 깨져서 임시폰이야ㅠㅠ 폰 수리 맡겨야하는데 인증해야돼서 엄마 신분증 사진 좀 찍어서 보내줘!!";
+            } else if(id === 4) {
+                textarea.value = "[서울중앙지검] 귀하의 명의계좌가 범죄수익 자금세탁에 연루되어 출석요구서 발송. 보안유지바라며 즉시 안전계좌로 이체바랍니다.";
+            }
+            instantAnalyze();
+        }
+
+        // ================= CHECKLIST LOGIC =================
+        function renderChecklist() {
+            const container = document.getElementById('checklistContainer');
+            if (!container) return;
+            container.innerHTML = '';
+            
+            checklistItems.forEach(item => {
+                const isChecked = checkedChecklist[item.id] || false;
+                const div = document.createElement('div');
+                div.className = `p-4 rounded-xl border cursor-pointer transition flex items-start gap-3 ${isChecked ? 'bg-rose-500/10 border-rose-500/50' : 'bg-slate-950 border-slate-800 hover:border-slate-600'}`;
+                div.onclick = () => toggleCheck(item.id);
+                
+                div.innerHTML = `
+                    <div class="mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${isChecked ? 'bg-rose-500 border-rose-500' : 'border-slate-600 bg-slate-900'}">
+                        ${isChecked ? '<i class="fa-solid fa-check text-white text-xs"></i>' : ''}
+                    </div>
+                    <div class="${isChecked ? 'text-rose-300 font-medium' : 'text-slate-300'} text-xs leading-relaxed">
+                        ${item.text}
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+            updateChecklistCount();
+        }
+
+        function toggleCheck(id) {
+            checkedChecklist[id] = !checkedChecklist[id];
+            renderChecklist();
+        }
+
+        function resetChecklist() {
+            checkedChecklist = {};
+            renderChecklist();
+        }
+
+        function updateChecklistCount() {
+            const count = Object.values(checkedChecklist).filter(Boolean).length;
+            const countSpan = document.getElementById('chkCount');
+            if (!countSpan) return;
+            
+            countSpan.textContent = `${count} / ${checklistItems.length} 의심`;
+            
+            if(count >= 3) {
+                countSpan.className = "text-xs font-bold text-white bg-rose-600 px-3.5 py-1.5 rounded-xl border border-rose-500 shadow-lg shadow-rose-500/20";
+                countSpan.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i> ${count}개 의심! 당장 중단하세요!`;
+            } else if(count >= 1) {
+                countSpan.className = "text-xs font-bold text-amber-300 bg-amber-500/20 px-3.5 py-1.5 rounded-xl border border-amber-500/30";
+            } else {
+                countSpan.className = "text-xs font-bold text-slate-200 bg-slate-950 px-3.5 py-1.5 rounded-xl border border-slate-800";
+            }
+        }
+
+        // ================= SECTION NAVIGATION =================
+        function showSection(secId) {
+            ['qna', 'analyzer', 'checklist', 'contacts'].forEach(id => {
+                const sec = document.getElementById(`sec-${id}`);
+                if (sec) sec.classList.add('hidden');
+                const navBtn = document.getElementById(`nav-${id}`);
+                if (navBtn) {
+                    navBtn.className = "px-4 py-2 rounded-xl text-slate-400 hover:text-slate-200 hover:bg-slate-800 flex items-center gap-2 shrink-0 transition";
+                }
+            });
+            
+            const activeSec = document.getElementById(`sec-${secId}`);
+            if (activeSec) activeSec.classList.remove('hidden');
+            
+            const activeNav = document.getElementById(`nav-${secId}`);
+            if(activeNav) {
+                activeNav.className = "px-4 py-2 rounded-xl bg-indigo-600 text-white shadow-md flex items-center gap-2 shrink-0 transition";
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ================= UTILS =================
+        let currentModalNumber = '';
+
+        function makeCall(number) {
+            currentModalNumber = number;
+            const modal = document.getElementById('callModal');
+            const numEl = document.getElementById('callModalNumber');
+            const btnEl = document.getElementById('callModalBtn');
+            const iconEl = document.getElementById('callModalIcon');
+            const titleEl = document.getElementById('callModalTitle');
+            
+            numEl.textContent = number;
+            btnEl.href = "tel:" + number;
+            
+            // Set styles based on agency
+            if(number === '112') {
+                iconEl.className = "w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center text-2xl bg-rose-500/20 text-rose-400 border border-rose-500/30 shadow-lg shadow-rose-500/20";
+                titleEl.textContent = "경찰청 긴급신고";
+            } else if(number === '118') {
+                iconEl.className = "w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center text-2xl bg-amber-500/20 text-amber-400 border border-amber-500/30 shadow-lg shadow-amber-500/20";
+                titleEl.textContent = "KISA 사이버 신고";
+            } else if(number === '1332') {
+                iconEl.className = "w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center text-2xl bg-blue-500/20 text-blue-400 border border-blue-500/30 shadow-lg shadow-blue-500/20";
+                titleEl.textContent = "금융감독원 상담";
+            } else {
+                iconEl.className = "w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center text-2xl bg-slate-800 text-white border border-slate-700";
+                titleEl.textContent = "전화 연결";
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            
+            // Animation for modal opening
+            setTimeout(() => {
+                modal.classList.remove('opacity-0', 'pointer-events-none');
+                document.getElementById('callModalContent').classList.remove('scale-95');
+            }, 10);
+        }
+
+        function closeCallModal() {
+            const modal = document.getElementById('callModal');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            document.getElementById('callModalContent').classList.add('scale-95');
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 300);
+        }
+
+        function copyModalNumber() {
+            copyToClipboard(currentModalNumber);
+            closeCallModal();
+        }
+
+        function copyToClipboard(text) {
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast(text + " 번호가 복사되었습니다.");
+                }).catch(err => fallbackCopyTextToClipboard(text));
+            } else {
+                fallbackCopyTextToClipboard(text);
+            }
+        }
+
+        function fallbackCopyTextToClipboard(text) {
+            var textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.top = "0";
+            textArea.style.left = "0";
+            textArea.style.position = "fixed";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast(text + " 번호가 복사되었습니다.");
+            } catch (err) {
+                console.error('Fallback: Oops, unable to copy', err);
+            }
+            document.body.removeChild(textArea);
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            document.getElementById('toastMsg').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

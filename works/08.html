@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>구독 서비스 결제일 및 비용 관리</title>
+    <style>
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+        
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Pretendard", -apple-system, sans-serif; }
+        body { background-color: #f8fafc; color: #1e293b; padding-bottom: 48px; min-height: 100vh; }
+        
+        .container { max-width: 1024px; margin: 0 auto; padding: 32px 16px; }
+        
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; flex-wrap: wrap; gap: 16px; }
+        h1 { font-size: 24px; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 10px; }
+        .icon-badge { width: 40px; height: 40px; background-color: #4f46e5; color: white; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+        .sub-text { font-size: 14px; color: #64748b; margin-top: 4px; }
+        
+        .btn-group { display: flex; gap: 8px; }
+        .btn { padding: 8px 14px; background: white; border: 1px solid #e2e8f0; color: #334155; font-size: 12px; font-weight: 600; border-radius: 10px; cursor: pointer; transition: all 0.2s; }
+        .btn:hover { background: #f1f5f9; }
+        .btn-primary { background: #4f46e5; color: white; border: none; font-weight: 700; }
+        .btn-primary:hover { background: #4338ca; }
+        .btn-dark { background: #0f172a; color: white; border: none; }
+        
+        .dashboard { background: linear-gradient(135deg, #4f46e5, #9333ea); border-radius: 20px; padding: 24px; color: white; display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.3); }
+        .dashboard-label { font-size: 12px; background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 8px; }
+        .dashboard-amount { font-size: 32px; font-weight: 900; margin-top: 8px; }
+        .dashboard-count { font-size: 13px; background: rgba(255,255,255,0.2); padding: 6px 14px; border-radius: 20px; font-weight: 600; }
+        
+        .main-grid { display: grid; grid-template-columns: 1fr; gap: 32px; }
+        @media (min-width: 900px) { .main-grid { grid-template-columns: 320px 1fr; } }
+        
+        .card { background: white; padding: 20px; border-radius: 20px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.05); margin-bottom: 24px; }
+        .card-title { font-size: 14px; font-weight: 700; color: #0f172a; border-bottom: 1px solid #f1f5f9; padding-bottom: 10px; margin-bottom: 16px; }
+        
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px; }
+        .form-group input, .form-group select { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; outline: none; }
+        .form-group input:focus, .form-group select:focus { border-color: #4f46e5; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        
+        .sub-list { max-height: 250px; overflow-y: auto; }
+        .sub-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #f8fafc; border: 1px solid #f1f5f9; border-radius: 10px; margin-bottom: 8px; font-size: 12px; }
+        .sub-item-name { font-weight: 700; color: #1e293b; }
+        .sub-item-badge { font-size: 9px; background: #e2e8f0; padding: 2px 4px; border-radius: 4px; color: #475569; margin-left: 4px; }
+        .sub-item-price { font-weight: 700; color: #334155; }
+        .btn-del { color: #94a3b8; background: none; border: none; cursor: pointer; margin-left: 8px; font-size: 14px; }
+        .btn-del:hover { color: #ef4444; }
+        
+        .calendar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+        .day-header { text-align: center; font-weight: 700; font-size: 12px; color: #94a3b8; padding: 6px 0; background: #f8fafc; border-radius: 6px; }
+        .day-cell { min-height: 64px; height: 64px; padding: 4px; border: 1px solid #f1f5f9; border-radius: 8px; background: white; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; }
+        .day-num { font-size: 10px; font-weight: 700; color: #64748b; }
+        .badge-list { overflow-y: auto; flex: 1; margin-top: 2px; }
+        .sub-badge { font-size: 9px; background: #4f46e5; color: white; padding: 2px 4px; border-radius: 4px; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .modal-bg { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; }
+        .modal { background: white; border-radius: 24px; max-width: 400px; width: 100%; overflow: hidden; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
+        .modal-header { background: linear-gradient(to right, #f59e0b, #ea580c); padding: 24px; color: white; text-align: center; }
+        .modal-body { padding: 24px; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <!-- 파일 복구용 입력 요소 -->
+    <input type="file" id="importFile" accept=".json" class="hidden" onchange="handleFileImport(event)">
+
+    <!-- 결제 알림 모달 팝업 -->
+    <div id="noticeModal" class="modal-bg hidden">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 style="font-size: 20px; font-weight: 900;">구독 결제 예정 알림</h3>
+                <p style="font-size: 12px; opacity: 0.9; margin-top: 4px;">곧 결제될 예정인 항목이 있습니다!</p>
+            </div>
+            <div class="modal-body">
+                <div id="noticeContent" style="margin-bottom: 16px; max-height: 200px; overflow-y: auto;"></div>
+                <button type="button" onclick="closeNotice()" class="btn btn-dark" style="width: 100%; padding: 12px;">확인했습니다</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- 헤더 -->
+        <header>
+            <div>
+                <h1><span class="icon-badge">✓</span> 구독 다이어리 Pro</h1>
+                <p class="sub-text">서버 없이 안전하게 지출과 결제일을 관리하세요.</p>
+            </div>
+            <div class="btn-group">
+                <button type="button" onclick="handleExport()" class="btn">📥 수동 백업</button>
+                <button type="button" onclick="triggerImport()" class="btn">📤 백업 불러오기</button>
+            </div>
+        </header>
+
+        <!-- 대시보드 -->
+        <div class="dashboard">
+            <div>
+                <span class="dashboard-label">이번 달 예상 지출</span>
+                <div id="totalAmount" class="dashboard-amount">0 원</div>
+            </div>
+            <span id="activeCount" class="dashboard-count">총 0개 구독 중</span>
+        </div>
+
+        <!-- 메인 콘텐츠 영역 -->
+        <div class="main-grid">
+            <!-- 왼쪽: 등록 폼 & 구독 목록 -->
+            <div>
+                <div class="card">
+                    <div class="card-title">+ 새 구독 추가</div>
+                    <form id="subForm" onsubmit="handleAddSub(event)">
+                        <div class="form-group">
+                            <label>서비스명</label>
+                            <input type="text" id="subName" required placeholder="예: 넷플릭스">
+                        </div>
+                        <div class="form-group">
+                            <label>월 금액 (원)</label>
+                            <input type="number" id="subPrice" required placeholder="13500">
+                        </div>
+                        <div class="form-group form-row">
+                            <div>
+                                <label>매월 결제일</label>
+                                <select id="subDay"></select>
+                            </div>
+                            <div>
+                                <label>카테고리</label>
+                                <select id="subCategory">
+                                    <option value="OTT">OTT</option>
+                                    <option value="음악">음악</option>
+                                    <option value="쇼핑">쇼핑</option>
+                                    <option value="기타">기타</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 10px; margin-top: 8px;">등록하기</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">≡ 구독 목록</div>
+                    <div id="subList" class="sub-list"></div>
+                </div>
+            </div>
+
+            <!-- 오른쪽: 달력 영역 -->
+            <div class="card">
+                <div class="calendar-header">
+                    <h2 id="calendarMonth" style="font-size: 16px; font-weight: 800;"></h2>
+                    <div class="btn-group">
+                        <button type="button" onclick="changeMonth(-1)" class="btn">◄ 이전달</button>
+                        <button type="button" onclick="changeMonth(1)" class="btn">다음달 ►</button>
+                    </div>
+                </div>
+                <div class="calendar-grid">
+                    <div class="day-header" style="color: #ef4444;">일</div>
+                    <div class="day-header">월</div>
+                    <div class="day-header">화</div>
+                    <div class="day-header">수</div>
+                    <div class="day-header">목</div>
+                    <div class="day-header">금</div>
+                    <div class="day-header" style="color: #6366f1;">토</div>
+                </div>
+                <div id="calendarGrid" class="calendar-grid" style="margin-top: 4px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let subscriptions = [];
+        try {
+            subscriptions = JSON.parse(localStorage.getItem('my_subs_v7')) || [];
+        } catch(e) {
+            subscriptions = [];
+        }
+        
+        let currentDate = new Date();
+        let isDataChanged = false;
+
+        window.onload = function() {
+            const daySelect = document.getElementById('subDay');
+            if (daySelect) {
+                daySelect.innerHTML = '';
+                for (let i = 1; i <= 31; i++) {
+                    const opt = document.createElement('option');
+                    opt.value = i;
+                    opt.textContent = `${i}일`;
+                    daySelect.appendChild(opt);
+                }
+            }
+            render();
+            checkAndShowNoticeModal();
+        };
+
+        // 🚨 이탈/종료 시 파일 자동 다운로드 없이 표준 경고 창만 출력
+        window.addEventListener('beforeunload', function(e) {
+            if (isDataChanged) {
+                e.preventDefault();
+                e.returnValue = '변경사항이 저장되지 않을 수 있습니다.';
+            }
+        });
+
+        function saveData() {
+            localStorage.setItem('my_subs_v7', JSON.stringify(subscriptions));
+            isDataChanged = true;
+            render();
+            checkAndShowNoticeModal();
+        }
+
+        function triggerImport() { 
+            document.getElementById('importFile').click(); 
+        }
+
+        function handleFileImport(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                try {
+                    const parsedData = JSON.parse(event.target.result);
+                    let loadedSubs = Array.isArray(parsedData) ? parsedData : (parsedData.subscriptions || []);
+
+                    if (confirm("기존 데이터를 불러온 파일 내용으로 덮어쓰시겠습니까?")) {
+                        subscriptions = loadedSubs;
+                        localStorage.setItem('my_subs_v7', JSON.stringify(subscriptions));
+                        isDataChanged = false; // 복구 완료 시 이탈 경고 해제
+                        render();
+                        checkAndShowNoticeModal();
+                        alert("데이터 덮어쓰기 복구가 완료되었습니다!");
+                    }
+                } catch(err) { alert("올바른 백업 파일이 아닙니다."); }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        }
+
+        // 수동 클릭 시에만 백업 파일을 다운로드
+        function handleExport() {
+            const exportData = { updatedAt: new Date().toISOString(), subscriptions: subscriptions };
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(exportData, null, 2));
+            const dl = document.createElement('a');
+            dl.setAttribute("href", dataStr);
+            dl.setAttribute("download", `구독다이어리_백업_${new Date().toISOString().slice(0,10)}.json`);
+            dl.click();
+            isDataChanged = false; // 수동 백업 시 이탈 경고 해제
+        }
+
+        function handleAddSub(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById('subName');
+            const priceInput = document.getElementById('subPrice');
+            const dayInput = document.getElementById('subDay');
+            const catInput = document.getElementById('subCategory');
+
+            subscriptions.push({
+                id: Date.now(),
+                name: nameInput.value.trim(),
+                price: parseInt(priceInput.value, 10),
+                day: parseInt(dayInput.value, 10),
+                category: catInput.value
+            });
+            document.getElementById('subForm').reset();
+            saveData();
+        }
+
+        function deleteSub(id) {
+            if (confirm("삭제하시겠습니까?")) {
+                subscriptions = subscriptions.filter(s => s.id !== id);
+                saveData();
+            }
+        }
+
+        function checkAndShowNoticeModal() {
+            const today = new Date();
+            const curDay = today.getDate();
+            const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+            const alertItems = [];
+
+            subscriptions.forEach(sub => {
+                let diff = sub.day - curDay;
+                if (diff < 0) diff += lastDay;
+                if (diff === 3) alertItems.push({ name: sub.name, price: sub.price, dday: 'D-3 (3일 후)' });
+                else if (diff === 1) alertItems.push({ name: sub.name, price: sub.price, dday: 'D-1 (내일)' });
+            });
+
+            if (alertItems.length > 0) {
+                const noticeContent = document.getElementById('noticeContent');
+                noticeContent.innerHTML = '';
+                alertItems.forEach(item => {
+                    const card = document.createElement('div');
+                    card.style.cssText = "padding: 10px; background: #fffbeb; border: 1px solid #fef3c7; border-radius: 10px; margin-bottom: 6px; display: flex; justify-content: space-between; font-size: 12px;";
+                    card.innerHTML = `<div><b style="color: #b45309; background: #fef3c7; padding: 2px 4px; border-radius: 4px; font-size: 10px;">${item.dday}</b> <b>${item.name}</b></div><b>${item.price.toLocaleString()}원</b>`;
+                    noticeContent.appendChild(card);
+                });
+                document.getElementById('noticeModal').classList.remove('hidden');
+            }
+        }
+
+        function closeNotice() { 
+            document.getElementById('noticeModal').classList.add('hidden'); 
+        }
+
+        function changeMonth(delta) {
+            currentDate.setMonth(currentDate.getMonth() + delta);
+            render();
+        }
+
+        function render() {
+            const listEl = document.getElementById('subList');
+            const totalEl = document.getElementById('totalAmount');
+            const countEl = document.getElementById('activeCount');
+            listEl.innerHTML = '';
+            let total = 0;
+
+            subscriptions.sort((a, b) => a.day - b.day);
+            if (subscriptions.length === 0) {
+                listEl.innerHTML = `<p style="text-align: center; color: #94a3b8; font-size: 12px; padding: 20px 0;">등록된 구독이 없습니다.</p>`;
+            } else {
+                subscriptions.forEach(s => {
+                    total += s.price;
+                    const card = document.createElement('div');
+                    card.className = "sub-item";
+                    card.innerHTML = `
+                        <div>
+                            <span class="sub-item-name">${s.name}</span><span class="sub-item-badge">${s.category}</span>
+                            <div style="font-size: 10px; color: #94a3b8;">매월 ${s.day}일 결제</div>
+                        </div>
+                        <div>
+                            <span class="sub-item-price">${s.price.toLocaleString()}원</span>
+                            <button type="button" class="btn-del" onclick="deleteSub(${s.id})">✕</button>
+                        </div>
+                    `;
+                    listEl.appendChild(card);
+                });
+            }
+            totalEl.textContent = `${total.toLocaleString()} 원`;
+            countEl.textContent = `총 ${subscriptions.length}개 구독 중`;
+
+            const grid = document.getElementById('calendarGrid');
+            grid.innerHTML = '';
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            document.getElementById('calendarMonth').textContent = `${year}년 ${month + 1}월`;
+
+            const firstDay = new Date(year, month, 1).getDay();
+            const lastDate = new Date(year, month + 1, 0).getDate();
+
+            for (let i = 0; i < firstDay; i++) {
+                grid.appendChild(Object.assign(document.createElement('div'), { className: "day-cell", style: "background: #f8fafc;" }));
+            }
+
+            for (let d = 1; d <= lastDate; d++) {
+                const dayCell = document.createElement('div');
+                dayCell.className = "day-cell";
+                dayCell.innerHTML = `<span class="day-num">${d}</span>`;
+                
+                const container = document.createElement('div');
+                container.className = "badge-list";
+                
+                subscriptions.filter(s => s.day === d).forEach(s => {
+                    const badge = document.createElement('div');
+                    badge.className = "sub-badge";
+                    badge.textContent = s.name;
+                    container.appendChild(badge);
+                });
+
+                dayCell.appendChild(container);
+                grid.appendChild(dayCell);
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindGlow - 마음 안정 & 불안 완화</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            box-sizing: border-box;
+        }
+
+        /* Color Themes */
+        .theme-blue {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        }
+        .theme-green {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+        .theme-lavender {
+            background: linear-gradient(135deg, #4a00e0 0%, #8e2de2 100%);
+        }
+        .theme-midnight {
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+        }
+
+        /* Glassmorphism Design Tokens */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.18);
+        }
+
+        .glass-button {
+            background: rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-button:hover {
+            background: rgba(255, 255, 255, 0.32);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255, 255, 255, 0.2);
+        }
+
+        .glass-button:active {
+            transform: translateY(0);
+        }
+
+        /* Breathing Animation */
+        @keyframes breathe {
+            0% {
+                transform: scale(0.85);
+                box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+            }
+            40% { /* Inhale: 4s */
+                transform: scale(1.22);
+                box-shadow: 0 0 55px rgba(255, 255, 255, 0.65);
+            }
+            65% { /* Hold: 7s */
+                transform: scale(1.22);
+                box-shadow: 0 0 55px rgba(255, 255, 255, 0.65);
+            }
+            100% { /* Exhale: 8s */
+                transform: scale(0.85);
+                box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+            }
+        }
+
+        .animate-breathe {
+            animation: breathe 19s infinite ease-in-out;
+        }
+
+        /* Dissolving Worry Effect */
+        @keyframes dissolveSmoke {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                filter: blur(0px);
+            }
+            50% {
+                opacity: 0.5;
+                transform: translateY(-20px) scale(1.05);
+                filter: blur(4px);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-50px) scale(1.1);
+                filter: blur(12px);
+            }
+        }
+
+        .dissolving {
+            animation: dissolveSmoke 2.2s forwards cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        /* Custom Tab Highlight */
+        .tab-btn.active {
+            background: rgba(255, 255, 255, 0.35);
+            border-color: rgba(255, 255, 255, 0.6);
+            font-weight: 600;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body id="appBody" class="theme-blue min-h-screen text-white flex flex-col justify-between p-3 sm:p-6 transition-all duration-1000 ease-in-out select-none">
+
+    <!-- Header Navigation -->
+    <header class="flex flex-col sm:flex-row justify-between items-center w-full max-w-5xl mx-auto z-10 gap-3">
+        <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center backdrop-blur-md shadow-inner">
+                <i class="fa-solid fa-cloud-moon text-xl text-amber-200"></i>
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 class="text-xl font-medium tracking-wide text-white">MindGlow</h1>
+                    <span id="cloudStatus" class="text-[10px] px-2.5 py-0.5 rounded-full glass-card text-emerald-300 flex items-center gap-1 font-medium">
+                        <i class="fa-solid fa-cloud-check text-xs"></i> <span id="cloudStatusText">자동 저장 준비 중</span>
+                    </span>
+                </div>
+                <p class="text-xs text-white/70">내 마음을 밝히는 힐링 아일랜드</p>
+            </div>
+        </div>
+
+        <!-- Color Theme Selectors & Sound Tools -->
+        <div class="flex items-center gap-3">
+            <button onclick="playSingingBowl()" title="432Hz 싱잉볼 울림" class="glass-button px-3 py-1.5 rounded-full text-xs flex items-center gap-1.5 text-amber-200 hover:text-white">
+                <i class="fa-solid fa-bell text-sm"></i>
+                <span>싱잉볼</span>
+            </button>
+            <button onclick="toggleMusicBox()" id="musicBoxBtn" title="힐링 멜로디 오르골" class="glass-button px-3 py-1.5 rounded-full text-xs flex items-center gap-1.5 text-pink-200 hover:text-white">
+                <i class="fa-solid fa-music text-sm"></i>
+                <span id="musicBoxText">오르골 켜기</span>
+            </button>
+            <div class="flex space-x-2 glass-card p-1.5 rounded-full">
+                <button onclick="setTheme('blue')" title="오션 블루" class="w-7 h-7 rounded-full bg-gradient-to-br from-blue-600 to-indigo-800 border-2 border-white/60 focus:scale-110 transition-transform"></button>
+                <button onclick="setTheme('green')" title="세이지 그린" class="w-7 h-7 rounded-full bg-gradient-to-br from-emerald-600 to-teal-800 border-2 border-white/60 focus:scale-110 transition-transform"></button>
+                <button onclick="setTheme('lavender')" title="라벤더 수평선" class="w-7 h-7 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 border-2 border-white/60 focus:scale-110 transition-transform"></button>
+                <button onclick="setTheme('midnight')" title="미드나잇 심해" class="w-7 h-7 rounded-full bg-gradient-to-br from-slate-800 to-gray-900 border-2 border-white/60 focus:scale-110 transition-transform"></button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 flex flex-col items-center justify-start max-w-5xl mx-auto w-full my-4 z-10 gap-5">
+        
+        <!-- Distress Slider & Recommendation -->
+        <div class="glass-card w-full rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="w-full md:w-1/2">
+                <div class="flex justify-between items-center mb-1.5">
+                    <span class="text-xs font-medium text-white/90"><i class="fa-solid fa-gauge-high mr-1 text-amber-300"></i> 현재 나의 불안 수치 (1 ~ 10)</span>
+                    <span id="distressValue" class="text-xs font-bold text-amber-300 bg-black/20 px-2 py-0.5 rounded-full">3 / 10</span>
+                </div>
+                <input id="distressSlider" type="range" min="1" max="10" value="3" oninput="updateDistressMeter(this.value)" class="w-full accent-teal-300 cursor-pointer h-2 bg-white/20 rounded-lg appearance-none">
+            </div>
+            <div class="w-full md:w-1/2 text-center md:text-left border-t md:border-t-0 md:border-l border-white/10 md:pl-4 pt-2 md:pt-0">
+                <span class="text-[11px] text-white/60 block mb-0.5">맞춤 케어 가이드</span>
+                <p id="distressRecommendation" class="text-xs text-white/90 font-light">편안한 상태입니다. 앰비언트 소리를 들으며 기분을 유지해 보세요.</p>
+            </div>
+        </div>
+
+        <!-- Affirmation Quote Box -->
+        <div class="glass-card w-full rounded-2xl p-5 sm:p-6 text-center shadow-lg relative overflow-hidden group">
+            <p id="affirmationText" class="text-base sm:text-xl font-light leading-relaxed text-white/95 min-h-[3.5rem] flex items-center justify-center transition-opacity duration-300">
+                "지금 이 순간, 나는 안전하며 모든 것이 평화롭습니다."
+            </p>
+            <button onclick="nextAffirmation()" class="mt-2 text-xs text-white/70 hover:text-white inline-flex items-center gap-1.5 transition-colors glass-button px-3 py-1 rounded-full">
+                <i class="fa-solid fa-rotate text-xs"></i>
+                <span>다른 마음 문장 읽기</span>
+            </button>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="flex flex-wrap justify-center gap-2 w-full glass-card p-1.5 rounded-2xl">
+            <button id="tabBreathing" onclick="switchTab('breathing')" class="tab-btn active glass-button px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5">
+                <i class="fa-solid fa-wind"></i> <span>호흡 가이드</span>
+            </button>
+            <button id="tabSounds" onclick="switchTab('sounds')" class="tab-btn glass-button px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5">
+                <i class="fa-solid fa-headphones"></i> <span>ASMR 소리</span>
+            </button>
+            <button id="tabCanvas" onclick="switchTab('canvas')" class="tab-btn glass-button px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5">
+                <i class="fa-solid fa-water"></i> <span>힐링 터치</span>
+            </button>
+            <button id="tabStars" onclick="openFullStarlightMode()" class="tab-btn glass-button px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5 text-amber-200">
+                <i class="fa-solid fa-star"></i> <span>별빛 명상</span>
+            </button>
+            <button id="tabWorry" onclick="switchTab('worry')" class="tab-btn glass-button px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5">
+                <i class="fa-solid fa-fire-flame-curved"></i> <span>걱정 비우기</span>
+            </button>
+            <button id="tabGrounding" onclick="switchTab('grounding')" class="tab-btn glass-button px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5">
+                <i class="fa-solid fa-hand-holding-heart"></i> <span>5-4-3-2-1 감각</span>
+            </button>
+        </div>
+
+        <!-- TAB 1: Breathing View -->
+        <div id="viewBreathing" class="flex flex-col items-center justify-center w-full my-4">
+            <div id="breathCircle" class="w-48 h-48 sm:w-56 sm:h-56 rounded-full glass-card flex flex-col items-center justify-center p-6 text-center shadow-2xl transition-all duration-1000 my-2">
+                <i class="fa-solid fa-spa text-3xl mb-2 text-emerald-200"></i>
+                <span id="breathText" class="text-lg font-medium text-white/90">마음 호흡 가이드</span>
+                <span id="breathTimer" class="text-xs mt-1.5 text-white/70 font-light">시작 버튼을 눌러주세요</span>
+            </div>
+            <button id="toggleBreathingBtn" onclick="toggleBreathing()" class="glass-button px-7 py-3 rounded-full text-sm font-medium tracking-wide shadow-lg flex items-center gap-2 mt-4">
+                <i class="fa-solid fa-play text-xs"></i>
+                <span>안정 호흡 시작하기 (4-7-8)</span>
+            </button>
+        </div>
+
+        <!-- TAB 2: ASMR Ambient Sounds View -->
+        <div id="viewSounds" class="hidden flex-col w-full glass-card p-6 rounded-2xl gap-4">
+            <div class="flex justify-between items-center mb-1">
+                <h3 class="text-sm font-medium"><i class="fa-solid fa-sliders mr-2 text-teal-300"></i> 마음을 진정시키는 자연 백색소음</h3>
+                <button onclick="stopAllSounds()" class="text-xs text-rose-300 hover:text-rose-100 glass-button px-2.5 py-1 rounded-lg">전체 끄기</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <!-- Rain -->
+                <div class="glass-card p-4 rounded-xl flex flex-col gap-2">
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="flex items-center gap-1.5"><i class="fa-solid fa-cloud-showers-heavy text-blue-300"></i> 잔잔한 빗소리</span>
+                        <span id="volRain" class="text-white/60 font-mono">Off</span>
+                    </div>
+                    <input type="range" min="0" max="100" value="0" oninput="setSoundVolume('rain', this.value)" class="accent-teal-300 cursor-pointer h-1.5 bg-white/20 rounded-lg appearance-none">
+                </div>
+                <!-- Waves -->
+                <div class="glass-card p-4 rounded-xl flex flex-col gap-2">
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="flex items-center gap-1.5"><i class="fa-solid fa-water text-cyan-300"></i> 깊은 수평선 파도</span>
+                        <span id="volWaves" class="text-white/60 font-mono">Off</span>
+                    </div>
+                    <input type="range" min="0" max="100" value="0" oninput="setSoundVolume('waves', this.value)" class="accent-teal-300 cursor-pointer h-1.5 bg-white/20 rounded-lg appearance-none">
+                </div>
+                <!-- Wind -->
+                <div class="glass-card p-4 rounded-xl flex flex-col gap-2">
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="flex items-center gap-1.5"><i class="fa-solid fa-wind text-emerald-300"></i> 숲속 포근한 밤바람</span>
+                        <span id="volWind" class="text-white/60 font-mono">Off</span>
+                    </div>
+                    <input type="range" min="0" max="100" value="0" oninput="setSoundVolume('wind', this.value)" class="accent-teal-300 cursor-pointer h-1.5 bg-white/20 rounded-lg appearance-none">
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: Interactive Touch Canvas View -->
+        <div id="viewCanvas" class="hidden flex-col items-center w-full h-72 glass-card rounded-2xl relative overflow-hidden">
+            <canvas id="zenCanvas" class="w-full h-full cursor-pointer"></canvas>
+            <div class="absolute bottom-3 left-4 right-4 flex justify-between items-center pointer-events-none">
+                <span class="text-[11px] text-white/60 bg-black/30 px-2.5 py-1 rounded-full backdrop-blur-sm">
+                    <i class="fa-solid fa-hand-pointer mr-1"></i> 화면을 터치하여 파동과 종소리를 느껴보세요
+                </span>
+                <button onclick="clearCanvas()" class="pointer-events-auto text-[11px] glass-button px-2.5 py-1 rounded-full text-white/80 hover:text-white">
+                    잔상 지우기
+                </button>
+            </div>
+        </div>
+
+        <!-- TAB 4: Worry Dissolver View -->
+        <div id="viewWorry" class="hidden flex-col items-center w-full glass-card p-6 rounded-2xl gap-4">
+            <h3 class="text-sm font-medium text-center"><i class="fa-solid fa-feather mr-1.5 text-purple-300"></i> 마음 속 걱정을 적고 연기처럼 날려보내세요</h3>
+            <div id="worryBox" class="w-full max-w-lg transition-all duration-1000">
+                <textarea id="worryInput" placeholder="지금 나를 괴롭히는 걱정이나 생각들을 이곳에 편하게 적어보세요..." class="w-full h-28 glass-card p-4 rounded-xl text-xs text-white placeholder-white/40 focus:outline-none focus:border-white/50 resize-none"></textarea>
+            </div>
+            <button id="dissolveBtn" onclick="dissolveWorry()" class="glass-button px-6 py-2.5 rounded-full text-xs font-medium flex items-center gap-1.5 text-amber-200 hover:text-white">
+                <i class="fa-solid fa-wind text-xs"></i> <span>걱정 날려보내기</span>
+            </button>
+        </div>
+
+        <!-- TAB 5: 5-4-3-2-1 Grounding View -->
+        <div id="viewGrounding" class="hidden flex-col w-full glass-card p-5 rounded-2xl gap-3">
+            <h3 class="text-sm font-medium"><i class="fa-solid fa-bullseye text-teal-300 mr-1.5"></i> 5-4-3-2-1 현실 감각 재집중 가이드</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 text-xs">
+                <div class="glass-card p-3 rounded-xl border-l-2 border-amber-300">
+                    <span class="font-bold text-amber-300 block mb-1">5가지 시각</span>
+                    <p class="text-white/80 text-[11px]">지금 눈에 보이는 사물 5가지를 가만히 바라봅니다.</p>
+                </div>
+                <div class="glass-card p-3 rounded-xl border-l-2 border-cyan-300">
+                    <span class="font-bold text-cyan-300 block mb-1">4가지 촉각</span>
+                    <p class="text-white/80 text-[11px]">발바닥, 의자, 옷감 등 닿아있는 촉각 4가지를 느껴봅니다.</p>
+                </div>
+                <div class="glass-card p-3 rounded-xl border-l-2 border-emerald-300">
+                    <span class="font-bold text-emerald-300 block mb-1">3가지 청각</span>
+                    <p class="text-white/80 text-[11px]">주변에서 들려오는 아주 작은 소리 3가지에 귀를 기울입니다.</p>
+                </div>
+                <div class="glass-card p-3 rounded-xl border-l-2 border-purple-300">
+                    <span class="font-bold text-purple-300 block mb-1">2가지 후각</span>
+                    <p class="text-white/80 text-[11px]">공기, 옷, 주변 향기 2가지를 천천히 맡아봅니다.</p>
+                </div>
+                <div class="glass-card p-3 rounded-xl border-l-2 border-rose-300">
+                    <span class="font-bold text-rose-300 block mb-1">1가지 미각</span>
+                    <p class="text-white/80 text-[11px]">입안의 감각이나 물 한 머금의 느낌을 집중해 봅니다.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lower Grid: Mood Journal & Self-Care Checklist -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 w-full mt-2">
+            
+            <!-- One-line Mood Journal -->
+            <div class="glass-card w-full rounded-2xl p-5 flex flex-col justify-between">
+                <div>
+                    <h2 class="text-sm font-medium text-white/90 mb-3"><i class="fa-solid fa-pen-fancy mr-1.5 text-teal-300"></i> 오늘 나의 한 줄 마음 기록</h2>
+                    <div class="flex gap-2 mb-3">
+                        <button onclick="selectMood('😌')" class="mood-btn p-2 rounded-xl glass-button text-base bg-white/30 border-white" data-mood="😌">😌</button>
+                        <button onclick="selectMood('🥹')" class="mood-btn p-2 rounded-xl glass-button text-base" data-mood="🥹">🥹</button>
+                        <button onclick="selectMood('🌧️')" class="mood-btn p-2 rounded-xl glass-button text-base" data-mood="🌧️">🌧️</button>
+                        <button onclick="selectMood('🌿')" class="mood-btn p-2 rounded-xl glass-button text-base" data-mood="🌿">🌿</button>
+                        <button onclick="selectMood('🕯️')" class="mood-btn p-2 rounded-xl glass-button text-base" data-mood="🕯️">🕯️</button>
+                    </div>
+                    <div class="flex gap-2 mb-3">
+                        <input id="journalInput" type="text" placeholder="마음에 남은 한 줄을 자유롭게 남겨보세요..." class="flex-1 glass-card px-3 py-2 rounded-xl text-xs text-white placeholder-white/40 focus:outline-none focus:border-white/60">
+                        <button onclick="saveMoodLog()" class="glass-button px-4 py-2 rounded-xl text-xs font-medium text-emerald-200 hover:text-white shrink-0">기록</button>
+                    </div>
+                </div>
+                <div id="journalLogs" class="space-y-2 text-xs max-h-36 overflow-y-auto pr-1">
+                    <p class="text-white/50 text-center py-2">아직 작성된 마음 기록이 없습니다.</p>
+                </div>
+            </div>
+
+            <!-- Self-Care Checklist -->
+            <div class="glass-card w-full rounded-2xl p-5">
+                <h2 class="text-sm font-medium text-white/90 mb-3"><i class="fa-solid fa-square-check mr-1.5 text-teal-300"></i> 나를 돌보는 오늘의 리셋 체크</h2>
+                <div class="space-y-2 text-xs">
+                    <label class="flex items-center space-x-2.5 glass-card p-2.5 rounded-xl cursor-pointer hover:bg-white/10 transition-colors">
+                        <input type="checkbox" data-check-id="water" onchange="toggleCheck(this)" class="w-4 h-4 accent-teal-400 rounded cursor-pointer">
+                        <span>미지근한 물 한 잔 천천히 마시기</span>
+                    </label>
+                    <label class="flex items-center space-x-2.5 glass-card p-2.5 rounded-xl cursor-pointer hover:bg-white/10 transition-colors">
+                        <input type="checkbox" data-check-id="posture" onchange="toggleCheck(this)" class="w-4 h-4 accent-teal-400 rounded cursor-pointer">
+                        <span>어깨의 힘을 빼고 턱 괸 손 내리기</span>
+                    </label>
+                    <label class="flex items-center space-x-2.5 glass-card p-2.5 rounded-xl cursor-pointer hover:bg-white/10 transition-colors">
+                        <input type="checkbox" data-check-id="window" onchange="toggleCheck(this)" class="w-4 h-4 accent-teal-400 rounded cursor-pointer">
+                        <span>창문 열어 바깥 공기 세 번 들이마시기</span>
+                    </label>
+                    <label class="flex items-center space-x-2.5 glass-card p-2.5 rounded-xl cursor-pointer hover:bg-white/10 transition-colors">
+                        <input type="checkbox" data-check-id="stretch" onchange="toggleCheck(this)" class="w-4 h-4 accent-teal-400 rounded cursor-pointer">
+                        <span>기지개 켜며 몸 전체 스트레칭하기</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Full-Screen Starlight Meditation Overlay -->
+    <div id="fullStarlightOverlay" class="fixed inset-0 bg-slate-950 z-50 hidden flex-col items-center justify-center transition-opacity duration-700">
+        <canvas id="fullStarCanvas" class="absolute inset-0 w-full h-full cursor-pointer"></canvas>
+        
+        <!-- Exit Button -->
+        <button onclick="closeFullStarlightMode()" title="별빛 명상 나가기" class="absolute top-5 right-5 z-10 glass-button w-11 h-11 rounded-full flex items-center justify-center text-white/80 hover:text-white text-lg shadow-lg">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <!-- Guidance Overlay Message -->
+        <div class="absolute bottom-8 pointer-events-none text-center px-4">
+            <p class="text-xs sm:text-sm font-light text-amber-100/80 bg-black/40 px-4 py-2 rounded-full backdrop-blur-md shadow-lg">
+                <i class="fa-solid fa-wand-magic-sparkles mr-1.5 text-amber-300"></i> 밤하늘을 터치하여 나만의 별을 띄우고 고요함을 느껴보세요
+            </p>
+        </div>
+    </div>
+
+    <!-- Footer Controls -->
+    <footer class="w-full max-w-5xl mx-auto z-10 text-center py-2">
+        <p id="themeDescription" class="text-[11px] text-white/60 font-light">
+            오션 블루: 심장 박동과 호흡을 안정시키는 고요한 파란색입니다.
+        </p>
+    </footer>
+
+    <script>
+        // Storage Key Constants
+        const STORAGE_KEY = 'mindglow_app_data';
+
+        // Core App State
+        let state = {
+            theme: 'blue',
+            distressLevel: 3,
+            selectedMoodEmoji: '😌',
+            checklists: {},
+            moodLogs: []
+        };
+
+        // Affirmation Quotes Data
+        const affirmations = [
+            "지금 이 순간, 나는 안전하며 모든 것이 평화롭습니다.",
+            "이 불안은 영원하지 않으며, 잠시 지나가는 파도와 같습니다.",
+            "내가 컨트롤할 수 있는 것에만 편안하게 집중합니다.",
+            "완벽하지 않아도 괜찮습니다. 지금의 나로도 충분합니다.",
+            "천천히 깊게 숨을 쉬어봅니다. 몸의 긴장이 풀려나갑니다.",
+            "잘 해내야 한다는 마음의 짐을 잠시 내려놓아도 됩니다.",
+            "내 마음은 호수처럼 점차 고요해지고 편안해집니다."
+        ];
+
+        // Color Themes Data
+        const themes = {
+            blue: { class: 'theme-blue', description: '오션 블루: 심장 박동과 호흡을 안정시키는 고요한 파란색입니다.' },
+            green: { class: 'theme-green', description: '세이지 그린: 자연의 기운을 담아 마음의 긴장을 풀어주는 초록색입니다.' },
+            lavender: { class: 'theme-lavender', description: '라벤더 수평선: 지친 마음을 따뜻하게 감싸주는 포근한 색상입니다.' },
+            midnight: { class: 'theme-midnight', description: '미드나잇 심해: 복잡한 생각을 깊고 어두운 고요함으로 녹여줍니다.' }
+        };
+
+        let currentAffirmationIndex = 0;
+        let isBreathing = false;
+        let breathInterval = null;
+        let breathStepTimeout = null;
+
+        // Web Audio Synthesizer Setup
+        let audioCtx = null;
+        let soundNodes = { rain: null, waves: null, wind: null };
+        let gainNodes = { rain: null, waves: null, wind: null };
+
+        function getAudioContext() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    state = { ...state, ...JSON.parse(saved) };
+                }
+                applyLoadedState();
+                updateCloudStatus(true, '자동 저장 완료');
+            } catch (err) {
+                console.warn('LocalStorage error:', err);
+                updateCloudStatus(false, '세션 저장 모드');
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                updateCloudStatus(true, '자동 저장 완료');
+            } catch (err) {
+                console.warn('Save error:', err);
+                updateCloudStatus(false, '저장 오류');
+            }
+        }
+
+        function updateCloudStatus(isSuccess, text) {
+            const statusText = document.getElementById('cloudStatusText');
+            const statusContainer = document.getElementById('cloudStatus');
+            if (statusText) statusText.textContent = text;
+            if (statusContainer) {
+                statusContainer.className = isSuccess 
+                    ? "text-[10px] px-2.5 py-0.5 rounded-full glass-card text-emerald-300 flex items-center gap-1 font-medium"
+                    : "text-[10px] px-2.5 py-0.5 rounded-full glass-card text-amber-300 flex items-center gap-1 font-medium";
+            }
+        }
+
+        function applyLoadedState() {
+            if (state.theme) setTheme(state.theme, false);
+
+            if (state.distressLevel !== undefined) {
+                const slider = document.getElementById('distressSlider');
+                if (slider) {
+                    slider.value = state.distressLevel;
+                    updateDistressMeter(state.distressLevel, false);
+                }
+            }
+
+            if (state.checklists) {
+                document.querySelectorAll('[data-check-id]').forEach(cb => {
+                    const id = cb.getAttribute('data-check-id');
+                    if (state.checklists[id] !== undefined) {
+                        cb.checked = state.checklists[id];
+                        if (cb.checked) {
+                            cb.parentElement.classList.add('line-through', 'opacity-60');
+                        } else {
+                            cb.parentElement.classList.remove('line-through', 'opacity-60');
+                        }
+                    }
+                });
+            }
+
+            selectMood(state.selectedMoodEmoji || '😌');
+            renderMoodLogs(state.moodLogs || []);
+        }
+
+        // Theme Switcher
+        function setTheme(themeKey, triggerSave = true) {
+            const theme = themes[themeKey];
+            if (!theme) return;
+
+            state.theme = themeKey;
+            document.getElementById('appBody').className = `${theme.class} min-h-screen text-white flex flex-col justify-between p-3 sm:p-6 transition-all duration-1000 ease-in-out select-none`;
+            document.getElementById('themeDescription').textContent = theme.description;
+
+            if (triggerSave) saveState();
+        }
+
+        // Affirmations
+        function nextAffirmation() {
+            const text = document.getElementById('affirmationText');
+            text.style.opacity = '0';
+            setTimeout(() => {
+                currentAffirmationIndex = (currentAffirmationIndex + 1) % affirmations.length;
+                text.textContent = `"${affirmations[currentAffirmationIndex]}"`;
+                text.style.opacity = '1';
+            }, 300);
+        }
+
+        // Distress Meter Logic
+        function updateDistressMeter(val, triggerSave = true) {
+            const label = document.getElementById('distressValue');
+            const rec = document.getElementById('distressRecommendation');
+            if (label) label.textContent = `${val} / 10`;
+
+            if (rec) {
+                if (val <= 3) {
+                    rec.textContent = "편안한 상태입니다. 앰비언트 소리를 들으며 기분을 유지해 보세요.";
+                } else if (val <= 6) {
+                    rec.textContent = "적절한 불안감입니다. 4-7-8 호흡을 3회 반복하면 편안해집니다.";
+                } else {
+                    rec.textContent = "불안도가 높습니다. 5-4-3-2-1 감각 집중과 호흡법을 병행해 보세요.";
+                }
+            }
+
+            state.distressLevel = Number(val);
+            if (triggerSave) saveState();
+        }
+
+        // Tab Switching Logic
+        function switchTab(tabName) {
+            const tabs = ['breathing', 'sounds', 'canvas', 'worry', 'grounding'];
+            tabs.forEach(t => {
+                const capitalized = t.charAt(0).toUpperCase() + t.slice(1);
+                const btn = document.getElementById(`tab${capitalized}`);
+                const view = document.getElementById(`view${capitalized}`);
+                if (btn && view) {
+                    btn.classList.remove('active');
+                    view.classList.add('hidden');
+                    view.classList.remove('flex');
+                }
+            });
+
+            const activeCap = tabName.charAt(0).toUpperCase() + tabName.slice(1);
+            const activeBtn = document.getElementById(`tab${activeCap}`);
+            const activeView = document.getElementById(`view${activeCap}`);
+
+            if (activeBtn && activeView) {
+                activeBtn.classList.add('active');
+                activeView.classList.remove('hidden');
+                activeView.classList.add('flex');
+            }
+
+            if (tabName === 'canvas') {
+                if (!canvas) initCanvas();
+                setTimeout(resizeCanvas, 50);
+            }
+        }
+
+        let fullStarCanvas = null;
+        let fullStarCtx = null;
+        let fullStars = [];
+        let isFullStarMode = false;
+
+        function openFullStarlightMode() {
+            const overlay = document.getElementById('fullStarlightOverlay');
+            if (!overlay) return;
+
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+            isFullStarMode = true;
+
+            if (!fullStarCanvas) {
+                initFullStarCanvas();
+            } else {
+                resizeFullStarCanvas();
+            }
+        }
+
+        function closeFullStarlightMode() {
+            const overlay = document.getElementById('fullStarlightOverlay');
+            if (!overlay) return;
+
+            overlay.classList.add('hidden');
+            overlay.classList.remove('flex');
+            isFullStarMode = false;
+        }
+
+        function initFullStarCanvas() {
+            fullStarCanvas = document.getElementById('fullStarCanvas');
+            if (fullStarCanvas) {
+                fullStarCtx = fullStarCanvas.getContext('2d');
+                fullStarCanvas.onclick = createStarOnTouch;
+                fullStarCanvas.ontouchstart = (e) => {
+                    e.preventDefault();
+                    createStarOnTouch(e);
+                };
+                resizeFullStarCanvas();
+                generateInitialStars();
+            }
+        }
+
+        function resizeFullStarCanvas() {
+            if (!fullStarCanvas) return;
+            fullStarCanvas.width = window.innerWidth;
+            fullStarCanvas.height = window.innerHeight;
+        }
+
+        function generateInitialStars() {
+            fullStars = [];
+            const count = Math.floor((window.innerWidth * window.innerHeight) / 8000);
+            for (let i = 0; i < count; i++) {
+                fullStars.push({
+                    x: Math.random() * window.innerWidth,
+                    y: Math.random() * window.innerHeight,
+                    size: Math.random() * 2 + 1,
+                    alpha: Math.random(),
+                    speed: Math.random() * 0.02 + 0.005
+                });
+            }
+        }
+
+        function createStarOnTouch(e) {
+            if (!fullStarCanvas) return;
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+            fullStars.push({
+                x: clientX,
+                y: clientY,
+                size: Math.random() * 3 + 2.5,
+                alpha: 1,
+                speed: 0.01,
+                userCreated: true
+            });
+        }
+
+        function animateFullStars() {
+            if (isFullStarMode && fullStarCtx && fullStarCanvas) {
+                fullStarCtx.clearRect(0, 0, fullStarCanvas.width, fullStarCanvas.height);
+                fullStars.forEach((star) => {
+                    star.alpha += star.speed;
+                    if (star.alpha > 1 || star.alpha < 0.2) {
+                        star.speed = -star.speed;
+                    }
+
+                    fullStarCtx.beginPath();
+                    fullStarCtx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+                    fullStarCtx.fillStyle = star.userCreated ? `rgba(255, 230, 150, ${star.alpha})` : `rgba(255, 255, 255, ${star.alpha})`;
+                    fullStarCtx.shadowBlur = star.userCreated ? 12 : 5;
+                    fullStarCtx.shadowColor = 'white';
+                    fullStarCtx.fill();
+                });
+            }
+            requestAnimationFrame(animateFullStars);
+        }
+        animateFullStars();
+
+        let canvas = null;
+        let ctx = null;
+        let ripples = [];
+
+        function initCanvas() {
+            canvas = document.getElementById('zenCanvas');
+            if (canvas) {
+                ctx = canvas.getContext('2d');
+                canvas.onclick = handleCanvasTouch;
+                canvas.ontouchstart = (e) => {
+                    e.preventDefault();
+                    handleCanvasTouch(e);
+                };
+                resizeCanvas();
+            }
+        }
+
+        function resizeCanvas() {
+            if (!canvas || !canvas.parentElement) return;
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+        }
+
+        class Ripple {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.radius = 5;
+                this.maxRadius = 120;
+                this.alpha = 1;
+                this.color = `hsl(${Math.random() * 60 + 170}, 80%, 75%)`;
+            }
+
+            draw() {
+                if (!ctx) return;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.strokeStyle = this.color;
+                ctx.globalAlpha = this.alpha;
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.globalAlpha = 1;
+            }
+
+            update() {
+                this.radius += 2.2;
+                this.alpha -= 0.015;
+            }
+        }
+
+        function animateCanvas() {
+            if (ctx && canvas) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ripples.forEach((ripple, index) => {
+                    ripple.update();
+                    ripple.draw();
+                    if (ripple.alpha <= 0) {
+                        ripples.splice(index, 1);
+                    }
+                });
+            }
+            requestAnimationFrame(animateCanvas);
+        }
+        animateCanvas();
+
+        function handleCanvasTouch(e) {
+            if (!canvas) return;
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+            const x = clientX - rect.left;
+            const y = clientY - rect.top;
+
+            ripples.push(new Ripple(x, y));
+            playChimeNote(y / (canvas.height || 1));
+        }
+
+        function playChimeNote(yRatio) {
+            const ctxAudio = getAudioContext();
+            const notes = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25];
+            const noteIndex = Math.floor((1 - yRatio) * notes.length);
+            const freq = notes[Math.max(0, Math.min(notes.length - 1, noteIndex))];
+
+            const osc = ctxAudio.createOscillator();
+            const gain = ctxAudio.createGain();
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, ctxAudio.currentTime);
+
+            gain.gain.setValueAtTime(0.15, ctxAudio.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, ctxAudio.currentTime + 2.5);
+
+            osc.connect(gain);
+            gain.connect(ctxAudio.destination);
+
+            osc.start();
+            osc.stop(ctxAudio.currentTime + 2.6);
+        }
+
+        function clearCanvas() {
+            ripples = [];
+            if (ctx && canvas) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+        }
+
+        // Relaxing Melody Music Box
+        let isMusicBoxPlaying = false;
+        let musicBoxInterval = null;
+        const melodyScale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33];
+
+        function toggleMusicBox() {
+            const btnText = document.getElementById('musicBoxText');
+            if (isMusicBoxPlaying) {
+                isMusicBoxPlaying = false;
+                clearInterval(musicBoxInterval);
+                if (btnText) btnText.textContent = '오르골 켜기';
+            } else {
+                isMusicBoxPlaying = true;
+                if (btnText) btnText.textContent = '오르골 끄기';
+                playMusicBoxStep();
+                musicBoxInterval = setInterval(playMusicBoxStep, 1200);
+            }
+        }
+
+        function playMusicBoxStep() {
+            if (!isMusicBoxPlaying) return;
+            const ctxAudio = getAudioContext();
+            const noteFreq = melodyScale[Math.floor(Math.random() * melodyScale.length)];
+
+            const osc = ctxAudio.createOscillator();
+            const gain = ctxAudio.createGain();
+
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(noteFreq, ctxAudio.currentTime);
+
+            gain.gain.setValueAtTime(0.08, ctxAudio.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, ctxAudio.currentTime + 2.0);
+
+            osc.connect(gain);
+            gain.connect(ctxAudio.destination);
+
+            osc.start();
+            osc.stop(ctxAudio.currentTime + 2.1);
+        }
+
+        // Sound Synthesizers
+        function setSoundVolume(type, value) {
+            const ctx = getAudioContext();
+            const vol = value / 100;
+            const volLabel = document.getElementById(`vol${type.charAt(0).toUpperCase() + type.slice(1)}`);
+            if (volLabel) volLabel.textContent = value > 0 ? `${value}%` : 'Off';
+
+            if (!soundNodes[type] && value > 0) {
+                createSoundGenerator(type);
+            }
+
+            if (gainNodes[type]) {
+                gainNodes[type].gain.setTargetAtTime(vol * 0.15, ctx.currentTime, 0.1);
+            }
+        }
+
+        function createSoundGenerator(type) {
+            const ctx = getAudioContext();
+            const bufferSize = ctx.sampleRate * 2;
+            const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+            const output = noiseBuffer.getChannelData(0);
+
+            for (let i = 0; i < bufferSize; i++) {
+                output[i] = Math.random() * 2 - 1;
+            }
+
+            const whiteNoise = ctx.createBufferSource();
+            whiteNoise.buffer = noiseBuffer;
+            whiteNoise.loop = true;
+
+            const gain = ctx.createGain();
+            gain.gain.value = 0;
+
+            if (type === 'rain') {
+                const filter = ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.value = 800;
+                whiteNoise.connect(filter);
+                filter.connect(gain);
+            } else if (type === 'waves') {
+                const filter = ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.value = 350;
+
+                const lfo = ctx.createOscillator();
+                lfo.frequency.value = 0.12;
+                const lfoGain = ctx.createGain();
+                lfoGain.gain.value = 200;
+                lfo.connect(lfoGain);
+                lfoGain.connect(filter.frequency);
+                lfo.start();
+
+                whiteNoise.connect(filter);
+                filter.connect(gain);
+            } else if (type === 'wind') {
+                const filter = ctx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.value = 400;
+                filter.Q.value = 3.0;
+
+                const lfo = ctx.createOscillator();
+                lfo.frequency.value = 0.2;
+                const lfoGain = ctx.createGain();
+                lfoGain.gain.value = 150;
+                lfo.connect(lfoGain);
+                lfoGain.connect(filter.frequency);
+                lfo.start();
+
+                whiteNoise.connect(filter);
+                filter.connect(gain);
+            }
+
+            gain.connect(ctx.destination);
+            whiteNoise.start();
+
+            soundNodes[type] = whiteNoise;
+            gainNodes[type] = gain;
+        }
+
+        function playSingingBowl() {
+            const ctx = getAudioContext();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(432, ctx.currentTime);
+
+            gain.gain.setValueAtTime(0.3, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 5.0);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc.start();
+            osc.stop(ctx.currentTime + 5.1);
+        }
+
+        function stopAllSounds() {
+            ['rain', 'waves', 'wind'].forEach(type => {
+                setSoundVolume(type, 0);
+                const slider = document.querySelector(`input[oninput*="'${type}'"]`);
+                if (slider) slider.value = 0;
+            });
+        }
+
+        function toggleBreathing() {
+            isBreathing ? stopBreathing() : startBreathing();
+        }
+
+        function startBreathing() {
+            isBreathing = true;
+            document.getElementById('breathCircle').classList.add('animate-breathe');
+            document.getElementById('toggleBreathingBtn').innerHTML = '<i class="fa-solid fa-pause text-xs"></i><span>호흡 멈추기</span>';
+            runBreathingCycle();
+        }
+
+        function stopBreathing() {
+            isBreathing = false;
+            document.getElementById('breathCircle').classList.remove('animate-breathe');
+            clearTimeout(breathStepTimeout);
+            clearInterval(breathInterval);
+            document.getElementById('breathText').textContent = '마음 호흡 가이드';
+            document.getElementById('breathTimer').textContent = '시작 버튼을 눌러주세요';
+            document.getElementById('toggleBreathingBtn').innerHTML = '<i class="fa-solid fa-play text-xs"></i><span>안정 호흡 시작하기 (4-7-8)</span>';
+        }
+
+        function runBreathingCycle() {
+            if (!isBreathing) return;
+            document.getElementById('breathText').textContent = '숨 들이쉬기';
+            countDown(4, () => {
+                if (!isBreathing) return;
+                document.getElementById('breathText').textContent = '숨 참기';
+                countDown(7, () => {
+                    if (!isBreathing) return;
+                    document.getElementById('breathText').textContent = '천천히 내쉬기';
+                    countDown(8, () => {
+                        if (!isBreathing) return;
+                        runBreathingCycle();
+                    });
+                });
+            });
+        }
+
+        function countDown(seconds, onComplete) {
+            let remaining = seconds;
+            document.getElementById('breathTimer').textContent = `${remaining}초`;
+            clearInterval(breathInterval);
+            breathInterval = setInterval(() => {
+                remaining--;
+                if (remaining > 0) {
+                    document.getElementById('breathTimer').textContent = `${remaining}초`;
+                } else {
+                    clearInterval(breathInterval);
+                    if (onComplete) onComplete();
+                }
+            }, 1000);
+        }
+
+        // Worry Dissolver
+        function dissolveWorry() {
+            const input = document.getElementById('worryInput');
+            const worryBox = document.getElementById('worryBox');
+            const dissolveBtn = document.getElementById('dissolveBtn');
+
+            if (!input.value.trim()) return;
+
+            dissolveBtn.disabled = true;
+            worryBox.classList.add('dissolving');
+
+            setTimeout(() => {
+                input.value = '';
+                worryBox.classList.remove('dissolving');
+                dissolveBtn.disabled = false;
+            }, 2200);
+        }
+
+        // Mood Journal
+        function selectMood(emoji) {
+            state.selectedMoodEmoji = emoji;
+            document.querySelectorAll('.mood-btn').forEach(btn => {
+                if (btn.getAttribute('data-mood') === emoji) {
+                    btn.classList.add('bg-white/30', 'border-white');
+                } else {
+                    btn.classList.remove('bg-white/30', 'border-white');
+                }
+            });
+            saveState();
+        }
+
+        function saveMoodLog() {
+            const input = document.getElementById('journalInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const time = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+            const logObj = {
+                id: Date.now().toString(),
+                emoji: state.selectedMoodEmoji || '😌',
+                text: text,
+                time: time
+            };
+
+            state.moodLogs.unshift(logObj);
+            input.value = '';
+
+            renderMoodLogs(state.moodLogs);
+            saveState();
+        }
+
+        function deleteMoodLog(logId) {
+            state.moodLogs = state.moodLogs.filter(log => log.id !== logId);
+            renderMoodLogs(state.moodLogs);
+            saveState();
+        }
+
+        function renderMoodLogs(logs) {
+            const container = document.getElementById('journalLogs');
+            if (!container) return;
+
+            if (!logs || logs.length === 0) {
+                container.innerHTML = `<p class="text-white/50 text-center py-2">아직 작성된 마음 기록이 없습니다.</p>`;
+                return;
+            }
+
+            container.innerHTML = logs.map(log => `
+                <div class="glass-card p-2 rounded-xl flex items-center justify-between">
+                    <span class="mr-2">${log.emoji} ${log.text}</span>
+                    <div class="flex items-center gap-2">
+                        <span class="text-white/50 text-[10px]">${log.time || ''}</span>
+                        <button onclick="deleteMoodLog('${log.id}')" title="삭제" class="text-white/40 hover:text-rose-300 transition-colors px-1 py-0.5">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Checklist Toggle
+        function toggleCheck(el) {
+            if (el.checked) {
+                el.parentElement.classList.add('line-through', 'opacity-60');
+            } else {
+                el.parentElement.classList.remove('line-through', 'opacity-60');
+            }
+
+            const checkStates = {};
+            document.querySelectorAll('[data-check-id]').forEach(cb => {
+                checkStates[cb.getAttribute('data-check-id')] = cb.checked;
+            });
+
+            state.checklists = checkStates;
+            saveState();
+        }
+
+        // Event Listeners & Global Initialization
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            if (isFullStarMode) {
+                resizeFullStarCanvas();
+            }
+        });
+
+        window.onload = function() {
+            initCanvas();
+            loadState();
+        };
+    </script>
+</body>
+</html>

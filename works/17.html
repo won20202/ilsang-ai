@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>전국 10대 동네 생활 파워 탐험대 🎯</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            background: #f4f7ff;
+            color: #0f172a;
+        }
+
+        /* Neo-brutalism Pop Style */
+        .neo-card {
+            background: rgba(255, 255, 255, 0.98);
+            border: 3px solid #0f172a;
+            box-shadow: 4px 4px 0px #0f172a;
+            border-radius: 1.25rem;
+        }
+        .neo-btn {
+            border: 2.5px solid #0f172a;
+            box-shadow: 3px 3px 0px #0f172a;
+            transition: all 0.15s ease;
+        }
+        .neo-btn:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 5px 5px 0px #0f172a;
+        }
+        .neo-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px #0f172a;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e2e8f0;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #6366f1;
+            border-radius: 4px;
+        }
+
+        .tab-btn.active {
+            background-color: #4f46e5;
+            color: #ffffff;
+            border-color: #0f172a;
+            box-shadow: 3px 3px 0px #0f172a;
+        }
+
+        /* Tier Glow Badges */
+        .badge-diamond { background: linear-gradient(135deg, #a5f3fc, #38bdf8); color: #0369a1; border: 2px solid #0f172a; }
+        .badge-platinum { background: linear-gradient(135deg, #e2e8f0, #94a3b8); color: #1e293b; border: 2px solid #0f172a; }
+        .badge-gold { background: linear-gradient(135deg, #fef08a, #facc15); color: #713f12; border: 2px solid #0f172a; }
+        .badge-silver { background: linear-gradient(135deg, #f1f5f9, #cbd5e1); color: #334155; border: 2px solid #0f172a; }
+        .badge-bronze { background: linear-gradient(135deg, #ffedd5, #fb923c); color: #7c2d12; border: 2px solid #0f172a; }
+
+        .modal-bg {
+            background-color: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(4px);
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Interactive Map Point Styles */
+        .map-dot {
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+        }
+        .map-dot:hover {
+            transform: scale(1.6);
+            z-index: 40;
+        }
+        .map-dot.selected {
+            transform: scale(1.8);
+            stroke: #ffffff;
+            stroke-width: 3px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+    <!-- HEADER -->
+    <header class="bg-indigo-600 text-white border-b-4 border-slate-900 sticky top-0 z-50 px-4 py-3 shadow-md">
+        <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-yellow-300 text-slate-900 p-2.5 rounded-2xl border-2 border-slate-900 shadow-[2px_2px_0px_#0f172a] text-xl sm:text-2xl">
+                    🚀
+                </div>
+                <div>
+                    <h1 class="font-black text-base sm:text-xl tracking-tight text-white flex items-center gap-2">
+                        전국 10대 동네 생활 파워 탐험대 🎯
+                        <span class="text-[10px] sm:text-xs font-black bg-yellow-300 text-slate-900 px-2.5 py-0.5 rounded-full border border-slate-900">상세 정밀 지도</span>
+                    </h1>
+                    <p class="text-xs text-indigo-100 hidden sm:block font-medium">전국 17개 시·도 및 섬 지역(신안 천사섬, 울릉도 등)을 포함한 시·군·구 인프라 탐험!</p>
+                </div>
+            </div>
+
+            <!-- Quick Counter Stats -->
+            <div class="flex items-center gap-2 text-xs font-bold">
+                <div class="bg-indigo-800 border-2 border-slate-900 px-3 py-1.5 rounded-xl flex items-center gap-1.5 shadow-[2px_2px_0px_#0f172a]">
+                    <span class="text-yellow-300">🗺️</span>
+                    <span>등록된 시·군·구: <b id="totalRegionsCount" class="text-yellow-300">60+곳</b></span>
+                </div>
+                <button onclick="toggleModal('infoModal')" class="neo-btn bg-yellow-300 hover:bg-yellow-400 text-slate-900 px-3.5 py-1.5 rounded-xl font-black text-xs flex items-center gap-1">
+                    ❓ 10대 가이드
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- NAVIGATION -->
+    <nav class="bg-indigo-100 border-b-4 border-slate-900 px-4 py-2 sticky top-[62px] z-40">
+        <div class="max-w-7xl mx-auto flex space-x-2 overflow-x-auto no-scrollbar py-1 text-xs sm:text-sm font-black">
+            <button onclick="switchTab('tabTier')" id="btn-tabTier" class="tab-btn active px-4 py-2.5 rounded-xl border-2 border-slate-900 transition whitespace-nowrap flex items-center gap-2">
+                <span>🗺️</span> 1. 전국 시·군·구 정밀 돋보기
+            </button>
+            <button onclick="switchTab('tabBattle')" id="btn-tabBattle" class="tab-btn bg-white text-slate-800 border-2 border-slate-900 hover:bg-indigo-50 px-4 py-2.5 rounded-xl transition whitespace-nowrap flex items-center gap-2">
+                <span>⚔️</span> 2. 라이벌 동네 스탯 배틀
+            </button>
+            <button onclick="switchTab('tabSim')" id="btn-tabSim" class="tab-btn bg-white text-slate-800 border-2 border-slate-900 hover:bg-indigo-50 px-4 py-2.5 rounded-xl transition whitespace-nowrap flex items-center gap-2">
+                <span>🏗️</span> 3. 내가 군수/시장이라면?
+            </button>
+            <button onclick="switchTab('tabPetition')" id="btn-tabPetition" class="tab-btn bg-white text-slate-800 border-2 border-slate-900 hover:bg-indigo-50 px-4 py-2.5 rounded-xl transition whitespace-nowrap flex items-center gap-2">
+                <span>📢</span> 4. 10대 청소년 건의함
+            </button>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTAINER -->
+    <main class="flex-1 p-4 sm:p-6 max-w-7xl mx-auto w-full space-y-6">
+
+        <!-- ================= TAB 1: TOWN EXPLORER & MAP ================= -->
+        <div id="tabTier" class="space-y-6">
+            
+            <!-- Filter Bar -->
+            <div class="neo-card p-4 flex flex-col md:flex-row justify-between items-center gap-4 bg-white">
+                <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+                    <span class="font-black text-xs text-slate-700 whitespace-nowrap">🔍 지역 검색/필터:</span>
+                    
+                    <!-- Search Input -->
+                    <input type="text" id="searchInput" oninput="onSearchInput()" placeholder="시·군·구 이름 검색 (예: 신안, 강남, 영양)" class="bg-indigo-50 border-2 border-slate-900 rounded-xl px-3 py-2 text-xs font-black text-slate-900 focus:outline-none w-44 sm:w-52">
+
+                    <!-- Sido Filter -->
+                    <select id="sidoSelect" onchange="onSidoChange()" class="bg-indigo-50 border-2 border-slate-900 rounded-xl px-3 py-2 text-xs font-black text-slate-900 focus:outline-none">
+                        <option value="all">전국 시·도 (전체)</option>
+                        <option value="서울특별시">서울특별시</option>
+                        <option value="부산광역시">부산광역시</option>
+                        <option value="대구광역시">대구광역시</option>
+                        <option value="인천광역시">인천광역시</option>
+                        <option value="광주광역시">광주광역시</option>
+                        <option value="대전광역시">대전광역시</option>
+                        <option value="울산광역시">울산광역시</option>
+                        <option value="세종특별자치시">세종특별자치시</option>
+                        <option value="경기도">경기도</option>
+                        <option value="강원특별자치도">강원특별자치도</option>
+                        <option value="충청북도">충청북도</option>
+                        <option value="충청남도">충청남도</option>
+                        <option value="전북특별자치도">전북특별자치도</option>
+                        <option value="전라남도">전라남도</option>
+                        <option value="경상북도">경상북도</option>
+                        <option value="경상남도">경상남도</option>
+                        <option value="제주특별자치도">제주특별자치도</option>
+                    </select>
+
+                    <!-- Type Filter -->
+                    <select id="typeFilter" onchange="renderMapMarkers()" class="bg-yellow-100 border-2 border-slate-900 rounded-xl px-3 py-2 text-xs font-black text-slate-900 focus:outline-none">
+                        <option value="all">모든 형태 (시/군/구)</option>
+                        <option value="구">🏢 도심/광역시 구</option>
+                        <option value="시">🏙️ 지방 중심 시</option>
+                        <option value="군">🌾 농어촌/섬 군</option>
+                    </select>
+                </div>
+
+                <!-- Tier Badges Legend -->
+                <div class="flex flex-wrap items-center gap-1.5 text-xs font-black">
+                    <span class="badge-diamond px-2.5 py-1 rounded-lg">💎 다이아 (90+)</span>
+                    <span class="badge-platinum px-2.5 py-1 rounded-lg">⚪ 플래티넘 (75+)</span>
+                    <span class="badge-gold px-2.5 py-1 rounded-lg">🟡 골드 (60+)</span>
+                    <span class="badge-silver px-2.5 py-1 rounded-lg">⚪ 실버 (45+)</span>
+                    <span class="badge-bronze px-2.5 py-1 rounded-lg">🔴 브론즈 (&lt;45)</span>
+                </div>
+            </div>
+
+            <!-- Map + Detailed Card -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Map Container (High-precision Vector Korea Map with Island Clusters) -->
+                <div class="lg:col-span-7 neo-card p-4 flex flex-col h-[620px] bg-slate-900 text-white relative overflow-hidden">
+                    <div class="flex justify-between items-center mb-2 px-1 z-10">
+                        <h2 class="font-black text-sm text-yellow-300 flex items-center gap-2">
+                            🗺️ 대한민국 시·군·구 정밀 섬/해안선 지도
+                        </h2>
+                        <span class="text-[11px] font-black text-indigo-900 bg-yellow-300 px-2.5 py-1 rounded-lg border border-slate-900">🏝️ 전남 신안군 천사섬 시각화 완료!</span>
+                    </div>
+
+                    <!-- Interactive SVG Canvas with Realistic Map Paths -->
+                    <div class="flex-1 w-full h-full relative flex items-center justify-center bg-sky-950/90 rounded-2xl border-2 border-slate-700 overflow-hidden">
+                        
+                        <svg id="koreaMapSvg" viewBox="0 0 520 680" class="w-full h-full max-h-[560px]">
+                            <!-- Ocean Background Texture lines -->
+                            <path d="M 20,20 L 500,20 M 20,100 L 500,100 M 20,200 L 500,200 M 20,300 L 500,300 M 20,400 L 500,400 M 20,500 L 500,500 M 20,600 L 500,600" stroke="#0284c7" stroke-width="0.5" stroke-dasharray="2 6" opacity="0.4"/>
+                            
+                            <!-- MAINLAND KOREA OUTLINE -->
+                            <path d="M 180,50 
+                                     L 220,45 L 260,65 L 290,95 L 340,140 L 375,200 L 385,270 L 365,340 
+                                     L 380,390 L 365,445 L 340,490 L 315,530 L 275,545 L 235,535 L 210,480 
+                                     L 185,465 L 175,440 L 180,410 L 155,385 L 140,340 L 135,280 L 150,220 
+                                     L 155,170 L 145,120 Z" 
+                                  fill="#1e293b" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round"/>
+
+                            <!-- DETAILED ISLAND CLUSTERS -->
+
+                            <!-- 1. 전남 신안군 천사섬(1004 Islands) Detailed Cluster -->
+                            <g id="shinanIslandsGroup">
+                                <!-- Background Region Zone Highlight -->
+                                <path d="M 85,440 Q 140,420 150,470 Q 120,520 75,490 Z" fill="#0284c7" opacity="0.25" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3 3"/>
+                                <!-- Individual Islands (Amtae, Anjwa, Bigeum, Docho, Imja, Heuksando, etc.) -->
+                                <circle cx="115" cy="455" r="4.5" fill="#38bdf8" stroke="#0f172a" stroke-width="1"/>
+                                <circle cx="105" cy="465" r="4" fill="#38bdf8" stroke="#0f172a" stroke-width="1"/>
+                                <circle cx="95" cy="450" r="5" fill="#38bdf8" stroke="#0f172a" stroke-width="1"/>
+                                <circle cx="90" cy="462" r="3.5" fill="#38bdf8" stroke="#0f172a" stroke-width="1"/>
+                                <circle cx="125" cy="445" r="4" fill="#38bdf8" stroke="#0f172a" stroke-width="1"/>
+                                <circle cx="80" cy="475" r="3" fill="#38bdf8" stroke="#0f172a" stroke-width="1"/>
+                                <circle cx="100" cy="480" r="4.5" fill="#38bdf8" stroke="#0f172a" stroke-width="1"/>
+                                <text x="100" y="435" text-anchor="middle" font-size="9" font-weight="900" fill="#7dd3fc">🏝️ 신안 천사섬 군락</text>
+                            </g>
+
+                            <!-- 2. Ganghwa & Ongjin Islands (Incheon) -->
+                            <path d="M 135,140 Q 150,135 145,150 Z" fill="#38bdf8" stroke="#0f172a" stroke-width="1"/>
+                            <circle cx="125" cy="160" r="3.5" fill="#38bdf8" stroke="#0f172a" stroke-width="1"/>
+
+                            <!-- 3. Jindo & Wando (Jeonnam South Coast) -->
+                            <path d="M 155,505 Q 170,495 165,515 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+                            <path d="M 195,520 Q 215,510 210,530 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+
+                            <!-- 4. Namhae & Geoje (Gyeongnam South Coast) -->
+                            <path d="M 265,520 Q 285,515 280,535 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+                            <path d="M 320,500 Q 345,490 340,515 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+
+                            <!-- 5. Jeju & Udo (Jeju Island) -->
+                            <path d="M 160,590 Q 220,580 240,600 Q 200,620 150,605 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+                            <circle cx="245" cy="595" r="2.5" fill="#38bdf8"/>
+
+                            <!-- 6. Ulleungdo & Dokdo (East Sea) -->
+                            <g id="ulleungDokdoGroup">
+                                <circle cx="435" cy="290" r="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+                                <text x="435" y="277" text-anchor="middle" font-size="9" font-weight="900" fill="#fde047">울릉도</text>
+                                
+                                <circle cx="468" cy="302" r="3.5" fill="#f43f5e" stroke="#ffffff" stroke-width="1"/>
+                                <text x="468" y="293" text-anchor="middle" font-size="8" font-weight="900" fill="#f43f5e">독도 🇰🇷</text>
+                            </g>
+
+                            <!-- Dynamic Marker Overlay Group -->
+                            <g id="svgPointsGroup"></g>
+                        </svg>
+
+                        <!-- Floating Hover Tooltip -->
+                        <div id="mapTooltip" class="absolute hidden pointer-events-none bg-slate-900 text-white text-xs font-black px-3 py-1.5 rounded-xl border-2 border-yellow-300 shadow-2xl z-50">
+                            <span id="tooltipText">지역명</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Town Profile Card -->
+                <div class="lg:col-span-5 neo-card p-5 flex flex-col justify-between space-y-4 bg-gradient-to-br from-white via-slate-50 to-indigo-50">
+                    <div>
+                        <!-- Card Header -->
+                        <div class="flex justify-between items-start border-b-2 border-slate-900 pb-3">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span id="cardSido" class="text-xs font-black text-indigo-600">전라남도</span>
+                                    <span id="cardTypeTag" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-cyan-100 text-cyan-900 border border-slate-900">🏝️ 섬/농어촌 군</span>
+                                </div>
+                                <h3 id="cardSigungu" class="text-3xl font-black text-slate-900 mt-1">신안군</h3>
+                            </div>
+                            <div id="cardTierBadge" class="badge-bronze px-3 py-1.5 rounded-2xl text-xs font-black shadow-[2px_2px_0px_#0f172a]">
+                                🔴 브론즈 (31점)
+                            </div>
+                        </div>
+
+                        <!-- 4 Youth Indicators -->
+                        <div class="mt-4 space-y-2.5">
+                            <!-- Indicator 1: Hospital -->
+                            <div class="bg-white p-3 rounded-2xl border-2 border-slate-900 shadow-[2px_2px_0px_#0f172a] flex items-center justify-between">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-9 h-9 rounded-xl bg-rose-100 border-2 border-slate-900 flex items-center justify-center text-lg">
+                                        🏥
+                                    </div>
+                                    <div>
+                                        <div class="text-[11px] font-black text-slate-500">아플 때 응급실 가기</div>
+                                        <div id="cardMedText" class="text-xs font-black text-slate-900">도착까지 78분 소요 (배/다리)</div>
+                                    </div>
+                                </div>
+                                <span id="cardMedStatus" class="text-[10px] font-black px-2 py-1 rounded-lg bg-rose-100 text-rose-800 border border-slate-900">매우 먼 거리 😭</span>
+                            </div>
+
+                            <!-- Indicator 2: Youth Hub -->
+                            <div class="bg-white p-3 rounded-2xl border-2 border-slate-900 shadow-[2px_2px_0px_#0f172a] flex items-center justify-between">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-9 h-9 rounded-xl bg-yellow-100 border-2 border-slate-900 flex items-center justify-center text-lg">
+                                        🎧
+                                    </div>
+                                    <div>
+                                        <div class="text-[11px] font-black text-slate-500">놀고 배우는 10대 아지트</div>
+                                        <div id="cardYouthText" class="text-xs font-black text-slate-900">총 2개소 (공공 스터디룸 심각 부족)</div>
+                                    </div>
+                                </div>
+                                <span id="cardYouthStatus" class="text-[10px] font-black px-2 py-1 rounded-lg bg-rose-100 text-rose-800 border border-slate-900">부족 🔴</span>
+                            </div>
+
+                            <!-- Indicator 3: Sports/Culture -->
+                            <div class="bg-white p-3 rounded-2xl border-2 border-slate-900 shadow-[2px_2px_0px_#0f172a] flex items-center justify-between">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-9 h-9 rounded-xl bg-blue-100 border-2 border-slate-900 flex items-center justify-center text-lg">
+                                        ⚽
+                                    </div>
+                                    <div>
+                                        <div class="text-[11px] font-black text-slate-500">운동 & 공연 보러 가기</div>
+                                        <div id="cardCultText" class="text-xs font-black text-slate-900">주민 1만명당 3.1개소</div>
+                                    </div>
+                                </div>
+                                <span id="cardCultStatus" class="text-[10px] font-black px-2 py-1 rounded-lg bg-amber-100 text-amber-800 border border-slate-900">보통 🟡</span>
+                            </div>
+
+                            <!-- Indicator 4: Transport -->
+                            <div class="bg-white p-3 rounded-2xl border-2 border-slate-900 shadow-[2px_2px_0px_#0f172a] flex items-center justify-between">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-9 h-9 rounded-xl bg-emerald-100 border-2 border-slate-900 flex items-center justify-center text-lg">
+                                        🚢
+                                    </div>
+                                    <div>
+                                        <div class="text-[11px] font-black text-slate-500">이동 편의성 (대중교통/도선)</div>
+                                        <div id="cardTransText" class="text-xs font-black text-slate-900">배타고 이동 ⛴️ (풍람 주의)</div>
+                                    </div>
+                                </div>
+                                <span id="cardTransStatus" class="text-[10px] font-black px-2 py-1 rounded-lg bg-rose-100 text-rose-800 border border-slate-900">불편 😭</span>
+                            </div>
+                        </div>
+
+                        <!-- Teen Character Talk Verdict Box -->
+                        <div class="mt-3.5 bg-yellow-200 p-3 rounded-2xl border-2 border-slate-900 text-slate-900">
+                            <h4 class="text-xs font-black flex items-center gap-1.5 mb-1">
+                                💬 10대 현장 생생 솔직평
+                            </h4>
+                            <p id="cardVerdict" class="text-xs leading-relaxed font-bold">
+                                "1004개 섬 동네라 풍경은 예쁘지만, 밤에 아프면 배 끊겨서 육지 응급실 못 가요... 10대 맞춤 이동 진료 버스가 꼭 필요해요!"
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Action Button -->
+                    <button onclick="switchTab('tabPetition'); autofillPetition();" class="neo-btn w-full bg-rose-500 hover:bg-rose-600 text-white font-black text-xs sm:text-sm py-3 px-4 rounded-2xl flex items-center justify-center gap-2">
+                        🚀 이 동네 청소년 시설 신청하러 가기!
+                    </button>
+                </div>
+            </div>
+
+            <!-- Regional Leaderboard Chart -->
+            <div class="neo-card p-5 space-y-4 bg-white">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                    <h3 class="font-black text-sm text-slate-900 flex items-center gap-2">
+                        📊 전국 동네 생활 파워 점수 랭킹 (도심 vs 시 vs 농어촌/섬)
+                    </h3>
+                    <span class="text-xs font-bold text-slate-500">실시간 전국 주요 시·군·구 점수 비교</span>
+                </div>
+                <div class="h-64">
+                    <canvas id="rankingChart"></canvas>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ================= TAB 2: RIVAL TOWN BATTLE ================= -->
+        <div id="tabBattle" class="hidden space-y-6">
+            
+            <!-- Battle Header -->
+            <div class="neo-card p-5 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 text-white flex flex-col md:flex-row justify-between items-center gap-4">
+                <div>
+                    <h2 class="text-lg font-black flex items-center gap-2">
+                        ⚔️ 전국 라이벌 동네 1:1 대전!
+                    </h2>
+                    <p class="text-xs text-indigo-100 font-medium mt-1">도심 구, 광역시, 농어촌, 도서 섬 지역 간의 10대 생활 환경 스탯 비교!</p>
+                </div>
+
+                <!-- Battle Selectors -->
+                <div class="flex flex-col sm:flex-row items-center gap-2 w-full md:w-auto">
+                    <!-- Town A -->
+                    <div class="bg-white text-slate-900 p-2 rounded-2xl border-2 border-slate-900 flex items-center gap-2 w-full sm:w-auto">
+                        <span class="text-xs font-black text-indigo-600">A동네:</span>
+                        <select id="battleSelectA" onchange="updateBattle()" class="bg-indigo-50 text-xs font-black rounded-xl p-1.5 focus:outline-none w-full sm:w-auto">
+                            <!-- JS Populated -->
+                        </select>
+                    </div>
+
+                    <span class="font-black text-yellow-300 text-lg hidden sm:block">VS</span>
+
+                    <!-- Town B -->
+                    <div class="bg-white text-slate-900 p-2 rounded-2xl border-2 border-slate-900 flex items-center gap-2 w-full sm:w-auto">
+                        <span class="text-xs font-black text-rose-600">B동네:</span>
+                        <select id="battleSelectB" onchange="updateBattle()" class="bg-indigo-50 text-xs font-black rounded-xl p-1.5 focus:outline-none w-full sm:w-auto">
+                            <!-- JS Populated -->
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Battle Stats Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Town A Card -->
+                <div class="neo-card p-5 space-y-4 bg-indigo-50/50">
+                    <div class="flex justify-between items-center border-b-2 border-slate-900 pb-3">
+                        <div>
+                            <div class="flex items-center gap-1.5">
+                                <span id="btA_Sido" class="text-xs font-black text-indigo-600">서울특별시</span>
+                                <span id="btA_Tag" class="text-[10px] font-black px-2 py-0.5 rounded-md bg-indigo-200 text-indigo-900">도심 구</span>
+                            </div>
+                            <h3 id="btA_Name" class="text-2xl font-black text-slate-900 mt-0.5">강남구</h3>
+                        </div>
+                        <div id="btA_Badge" class="badge-diamond px-3 py-1 rounded-2xl text-xs font-black">
+                            💎 다이아 (94점)
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 text-xs">
+                        <div class="bg-white p-3 rounded-2xl border-2 border-slate-900">
+                            <span class="text-slate-500 font-bold">🚑 응급실 가는 시간</span>
+                            <div id="btA_MedTime" class="text-base font-black text-slate-900 mt-0.5">6.2분</div>
+                        </div>
+                        <div class="bg-white p-3 rounded-2xl border-2 border-slate-900">
+                            <span class="text-slate-500 font-bold">🎧 10대 아지트/쉼터</span>
+                            <div id="btA_Youth" class="text-base font-black text-slate-900 mt-0.5">28개</div>
+                        </div>
+                        <div class="bg-white p-3 rounded-2xl border-2 border-slate-900">
+                            <span class="text-slate-500 font-bold">⚽ 운동&공연 시설</span>
+                            <div id="btA_Cult" class="text-base font-black text-slate-900 mt-0.5">28.5개</div>
+                        </div>
+                        <div class="bg-white p-3 rounded-2xl border-2 border-slate-900">
+                            <span class="text-slate-500 font-bold">🏥 1만명당 병원</span>
+                            <div id="btA_MedCount" class="text-base font-black text-slate-900 mt-0.5">18.4개</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Town B Card -->
+                <div class="neo-card p-5 space-y-4 bg-rose-50/50">
+                    <div class="flex justify-between items-center border-b-2 border-slate-900 pb-3">
+                        <div>
+                            <div class="flex items-center gap-1.5">
+                                <span id="btB_Sido" class="text-xs font-black text-rose-600">전라남도</span>
+                                <span id="btB_Tag" class="text-[10px] font-black px-2 py-0.5 rounded-md bg-cyan-200 text-cyan-950">섬/농어촌 군</span>
+                            </div>
+                            <h3 id="btB_Name" class="text-2xl font-black text-slate-900 mt-0.5">신안군</h3>
+                        </div>
+                        <div id="btB_Badge" class="badge-bronze px-3 py-1 rounded-2xl text-xs font-black">
+                            🔴 브론즈 (31점)
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 text-xs">
+                        <div class="bg-white p-3 rounded-2xl border-2 border-slate-900">
+                            <span class="text-slate-500 font-bold">🚑 응급실 가는 시간</span>
+                            <div id="btB_MedTime" class="text-base font-black text-slate-900 mt-0.5">78.0분</div>
+                        </div>
+                        <div class="bg-white p-3 rounded-2xl border-2 border-slate-900">
+                            <span class="text-slate-500 font-bold">🎧 10대 아지트/쉼터</span>
+                            <div id="btB_Youth" class="text-base font-black text-slate-900 mt-0.5">2개</div>
+                        </div>
+                        <div class="bg-white p-3 rounded-2xl border-2 border-slate-900">
+                            <span class="text-slate-500 font-bold">⚽ 운동&공연 시설</span>
+                            <div id="btB_Cult" class="text-base font-black text-slate-900 mt-0.5">3.1개</div>
+                        </div>
+                        <div class="bg-white p-3 rounded-2xl border-2 border-slate-900">
+                            <span class="text-slate-500 font-bold">🏥 1만명당 병원</span>
+                            <div id="btB_MedCount" class="text-base font-black text-slate-900 mt-0.5">1.8개</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Battle Verdict Box -->
+            <div class="bg-yellow-300 neo-card p-4 text-slate-900 flex items-center gap-3">
+                <span class="text-3xl">📢</span>
+                <div>
+                    <h4 class="font-black text-xs text-indigo-950 uppercase">배틀 한줄 요약</h4>
+                    <p id="battleVerdict" class="text-xs sm:text-sm font-black mt-0.5">
+                        "A동네는 걸어서 5분 만에 스터디룸 가는데, B동네는 배 끊기면 병원 도달 시간이 78분이나 걸려요!"
+                    </p>
+                </div>
+            </div>
+
+            <!-- Chart Comparison -->
+            <div class="neo-card p-5 space-y-4 bg-white">
+                <h3 class="font-black text-sm text-slate-900 flex items-center gap-2">
+                    📊 두 동네 능력치 비교 스캔
+                </h3>
+                <div class="h-64">
+                    <canvas id="battleChart"></canvas>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ================= TAB 3: TOWN MAYOR SIMULATOR ================= -->
+        <div id="tabSim" class="hidden space-y-6">
+            
+            <div class="neo-card p-6 bg-indigo-900 text-white space-y-4">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-indigo-700 pb-4">
+                    <div>
+                        <span class="text-xs font-black text-yellow-300 uppercase tracking-widest">🏗️ 10대 마을 건설기</span>
+                        <h2 class="text-xl font-black text-white flex items-center gap-2 mt-0.5">
+                            내가 만약 시장님 / 군수님이라면? 👑
+                        </h2>
+                        <p class="text-xs text-indigo-200 mt-1">예산 <b>100억 원</b>으로 시·군·구 부족한 동네에 필수 10대 시설을 짓고 파워 점수를 올려보자!</p>
+                    </div>
+
+                    <!-- Target Region Selector -->
+                    <div class="bg-indigo-800 p-2.5 rounded-2xl border-2 border-indigo-500 flex items-center gap-2 w-full md:w-auto">
+                        <span class="text-xs font-bold text-yellow-300 whitespace-nowrap">건설 대상지:</span>
+                        <select id="simTargetSelect" onchange="resetSimulator()" class="bg-slate-900 text-white text-xs font-black rounded-xl p-2 focus:outline-none border border-indigo-400 w-full sm:w-auto">
+                            <!-- JS Populated -->
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Budget & Stats Dashboard -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-slate-900">
+                    <div class="bg-yellow-300 p-3.5 rounded-2xl border-2 border-slate-900 flex flex-col justify-between">
+                        <span class="text-xs font-black text-slate-700">💰 남은 건설 예산</span>
+                        <span id="simBudget" class="text-2xl font-black text-slate-900 mt-1">100 억 원</span>
+                    </div>
+                    <div class="bg-emerald-300 p-3.5 rounded-2xl border-2 border-slate-900 flex flex-col justify-between">
+                        <span class="text-xs font-black text-slate-700">📈 동네 생활 파워 점수</span>
+                        <span id="simScore" class="text-2xl font-black text-slate-900 mt-1">31 점 <span id="simScoreDiff" class="text-xs font-bold text-emerald-900">(+0)</span></span>
+                    </div>
+                    <div class="bg-pink-300 p-3.5 rounded-2xl border-2 border-slate-900 flex flex-col justify-between">
+                        <span class="text-xs font-black text-slate-700">🥰 10대 행복 만족도</span>
+                        <span id="simHappiness" class="text-2xl font-black text-slate-900 mt-1">35 %</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Build Options -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                
+                <!-- Option 1 -->
+                <div class="neo-card p-4 space-y-3 flex flex-col justify-between bg-white">
+                    <div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-2xl">🚑</span>
+                            <span class="bg-indigo-100 border border-slate-900 text-indigo-900 text-[10px] font-black px-2 py-0.5 rounded-full">의료 혁신</span>
+                        </div>
+                        <h4 class="font-black text-slate-900 text-sm mt-2">달리는 24시 이동식 진료 버스/닥터 헬기 지원</h4>
+                        <p class="text-xs text-slate-500 mt-1">병원까지 가기 힘든 섬 및 산간 군 지역을 찾아가는 야간 전문 진료 버스!</p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-200 flex items-center justify-between">
+                        <span class="text-xs font-black text-rose-600">건설비: 30억 원</span>
+                        <button onclick="buyFacility(30, 18, 20, '이동식 진료 버스', this)" class="neo-btn bg-yellow-300 hover:bg-yellow-400 text-slate-900 font-black text-xs px-3.5 py-1.5 rounded-xl">
+                            ➕ 지어주기
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Option 2 -->
+                <div class="neo-card p-4 space-y-3 flex flex-col justify-between bg-white">
+                    <div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-2xl">🎧</span>
+                            <span class="bg-yellow-100 border border-slate-900 text-yellow-900 text-[10px] font-black px-2 py-0.5 rounded-full">10대 쉼터</span>
+                        </div>
+                        <h4 class="font-black text-slate-900 text-sm mt-2">24시 공공 스터디&놀이 복합카페</h4>
+                        <p class="text-xs text-slate-500 mt-1">시험기간 스터디룸 + 방과 후 보드게임, 동아리 방이 갖춰진 무료 10대 아지트!</p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-200 flex items-center justify-between">
+                        <span class="text-xs font-black text-rose-600">건설비: 25억 원</span>
+                        <button onclick="buyFacility(25, 15, 25, '공공 스터디&놀이 카페', this)" class="neo-btn bg-yellow-300 hover:bg-yellow-400 text-slate-900 font-black text-xs px-3.5 py-1.5 rounded-xl">
+                            ➕ 지어주기
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Option 3 -->
+                <div class="neo-card p-4 space-y-3 flex flex-col justify-between bg-white">
+                    <div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-2xl">⚽</span>
+                            <span class="bg-blue-100 border border-slate-900 text-blue-900 text-[10px] font-black px-2 py-0.5 rounded-full">체육 시설</span>
+                        </div>
+                        <h4 class="font-black text-slate-900 text-sm mt-2">야간 조명 풋살장 & 청소년 체육관</h4>
+                        <p class="text-xs text-slate-500 mt-1">비가 오거나 밤에도 마음 놓고 축구, 농구, 배드민턴을 즐기는 실내 체육관!</p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-200 flex items-center justify-between">
+                        <span class="text-xs font-black text-rose-600">건설비: 20억 원</span>
+                        <button onclick="buyFacility(20, 12, 18, '청소년 풋살장', this)" class="neo-btn bg-yellow-300 hover:bg-yellow-400 text-slate-900 font-black text-xs px-3.5 py-1.5 rounded-xl">
+                            ➕ 지어주기
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Option 4 -->
+                <div class="neo-card p-4 space-y-3 flex flex-col justify-between bg-white">
+                    <div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-2xl">🚌</span>
+                            <span class="bg-emerald-100 border border-slate-900 text-emerald-900 text-[10px] font-black px-2 py-0.5 rounded-full">교통 복지</span>
+                        </div>
+                        <h4 class="font-black text-slate-900 text-sm mt-2">10대 전용 무상 등하교 맞춤 셔틀버스/도선 연계</h4>
+                        <p class="text-xs text-slate-500 mt-1">배편이나 버스가 부족한 섬/농어촌 외곽 학생들을 선착장과 학교까지 연결!</p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-200 flex items-center justify-between">
+                        <span class="text-xs font-black text-rose-600">건설비: 15억 원</span>
+                        <button onclick="buyFacility(15, 10, 15, '무상 맞춤 셔틀', this)" class="neo-btn bg-yellow-300 hover:bg-yellow-400 text-slate-900 font-black text-xs px-3.5 py-1.5 rounded-xl">
+                            ➕ 지어주기
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Option 5 -->
+                <div class="neo-card p-4 space-y-3 flex flex-col justify-between bg-white">
+                    <div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-2xl">🎬</span>
+                            <span class="bg-purple-100 border border-slate-900 text-purple-900 text-[10px] font-black px-2 py-0.5 rounded-full">문화 콘텐츠</span>
+                        </div>
+                        <h4 class="font-black text-slate-900 text-sm mt-2">달리는 작은 영화관 & VR 메타버스 체험관</h4>
+                        <p class="text-xs text-slate-500 mt-1">영화관이나 문화센터가 없는 동네에 직접 찾아오는 힙한 트럭관!</p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-200 flex items-center justify-between">
+                        <span class="text-xs font-black text-rose-600">건설비: 10억 원</span>
+                        <button onclick="buyFacility(10, 8, 12, '달리는 작은 영화관', this)" class="neo-btn bg-yellow-300 hover:bg-yellow-400 text-slate-900 font-black text-xs px-3.5 py-1.5 rounded-xl">
+                            ➕ 지어주기
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ================= TAB 4: TEEN PETITION BOARD ================= -->
+        <div id="tabPetition" class="hidden space-y-6">
+            
+            <div class="neo-card p-6 bg-gradient-to-r from-rose-500 via-purple-600 to-indigo-600 text-white flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <span class="text-xs font-black bg-yellow-300 text-slate-900 px-2 py-0.5 rounded-md border border-slate-900">10대 목소리 소통 창구</span>
+                    <h2 class="text-lg font-black text-white mt-1 flex items-center gap-2">
+                        📢 "우리 동네에도 이거 꼭 만들어주세요!"
+                    </h2>
+                    <p class="text-xs text-rose-100 mt-1">전국 각지 청소년들의 솔직한 청원글에 '따봉(좋아요)'을 눌러 지자체 정책에 전달하자!</p>
+                </div>
+
+                <button onclick="toggleModal('petitionModal')" class="neo-btn bg-yellow-300 hover:bg-yellow-400 text-slate-900 font-black text-xs sm:text-sm py-3 px-5 rounded-2xl flex items-center gap-2">
+                    ✍️ 청원글 쓰기
+                </button>
+            </div>
+
+            <!-- Petitions Grid -->
+            <div id="petitionList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- JS Populated -->
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-900 text-white border-t-4 border-slate-900 py-6 px-4 text-center text-xs mt-auto">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
+            <p class="font-bold">🎯 전국 10대 동네 생활 파워 탐험대 &copy; 청소년 복지 인프라 데이터센터</p>
+            <p class="text-slate-400">행정안전부, 보건복지부 및 각 지방자치단체 공공데이터 기반</p>
+        </div>
+    </footer>
+
+    <!-- ================= MODAL 1: INFO MODAL ================= -->
+    <div id="infoModal" class="fixed inset-0 z-50 modal-bg flex items-center justify-center p-4 hidden">
+        <div class="neo-card bg-white w-full max-w-md p-6 space-y-4 relative">
+            <div class="flex justify-between items-center border-b-2 border-slate-900 pb-3">
+                <h3 class="font-black text-slate-900 text-base flex items-center gap-2">
+                    💡 10대 가이드
+                </h3>
+                <button onclick="toggleModal('infoModal')" class="text-slate-400 hover:text-slate-900 text-xl font-bold">&times;</button>
+            </div>
+
+            <div class="space-y-3 text-xs text-slate-700 font-medium">
+                <p><b>'전국 10대 동네 생활 파워 탐험대'</b>는 대한민국 전국 모든 광역시 구, 도심 구, 지방 시, 농어촌 및 섬 군(신안군 천사섬 등)에 거주하는 청소년들의 실제 인프라 격차를 파악하는 플랫폼입니다!</p>
+                
+                <div class="bg-indigo-50 p-3 rounded-xl border border-indigo-200 space-y-1 text-slate-700">
+                    <span class="font-bold text-indigo-900">📌 용어 완전 번역:</span>
+                    <ul class="list-disc list-inside mt-1 space-y-1">
+                        <li><b>아플 때 응급실 가기:</b> 야간 응급 진료소 도착 시간 (배/차 포함)</li>
+                        <li><b>놀고 배우는 10대 아지트:</b> 청소년수련관 및 공공 스터디룸 수</li>
+                        <li><b>운동 & 공연 보러 가기:</b> 체육관, 도서관, 공연장 수</li>
+                        <li><b>생활 파워 점수:</b> 10대가 살기 편리한 통합 지수 (100점 만점)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="text-right pt-2">
+                <button onclick="toggleModal('infoModal')" class="neo-btn bg-indigo-600 text-white font-black text-xs px-4 py-2 rounded-xl">이해했어요!</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL 2: PETITION MODAL ================= -->
+    <div id="petitionModal" class="fixed inset-0 z-50 modal-bg flex items-center justify-center p-4 hidden">
+        <div class="neo-card bg-white w-full max-w-lg p-6 space-y-4 relative">
+            <div class="flex justify-between items-center border-b-2 border-slate-900 pb-3">
+                <h3 class="font-black text-slate-900 text-base flex items-center gap-2">
+                    ✍️ 10대 청원글 작성하기
+                </h3>
+                <button onclick="toggleModal('petitionModal')" class="text-slate-400 hover:text-slate-900 text-xl font-bold">&times;</button>
+            </div>
+
+            <form id="petitionForm" onsubmit="submitPetition(event)" class="space-y-3 text-xs sm:text-sm">
+                <div>
+                    <label class="block font-black text-slate-800 mb-1">어느 동네 시·군·구인가요?</label>
+                    <select id="petSigungu" class="w-full bg-slate-100 border-2 border-slate-900 rounded-xl p-2.5 font-bold text-slate-900">
+                        <!-- Dynamic options -->
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block font-black text-slate-800 mb-1">어떤 시설이 가장 필요한가요?</label>
+                    <select id="petType" class="w-full bg-slate-100 border-2 border-slate-900 rounded-xl p-2.5 font-bold text-slate-900">
+                        <option value="med">🚑 24시 야간 소아과 / 이동 진료 버스/헬기</option>
+                        <option value="youth">🎧 공공 스터디카페 / 10대 아지트</option>
+                        <option value="sports">⚽ 야간 조명 풋살장 / 청소년 체육관</option>
+                        <option value="bus">🚌 10대 맞춤 무상 셔틀버스 / 선착장 연계</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block font-black text-slate-800 mb-1">청원 제목</label>
+                    <input type="text" id="petTitle" required placeholder="예: 우리 동네 섬 학생들을 위해 주말 공공 셔틀 및 스터디룸 만들어주세요!" class="w-full bg-slate-100 border-2 border-slate-900 rounded-xl p-2.5 font-bold text-slate-900">
+                </div>
+
+                <div>
+                    <label class="block font-black text-slate-800 mb-1">청원 솔직 사유 (10대의 언어로 자유롭게!)</label>
+                    <textarea id="petContent" rows="3" required placeholder="현재 우리 동네에 이 시설이 없어서 겪는 솔직한 불편함을 적어주세요!" class="w-full bg-slate-100 border-2 border-slate-900 rounded-xl p-2.5 font-bold text-slate-900"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="toggleModal('petitionModal')" class="px-4 py-2 bg-slate-200 text-slate-700 rounded-xl font-bold">취소</button>
+                    <button type="submit" class="neo-btn bg-rose-500 hover:bg-rose-600 text-white font-black px-5 py-2 rounded-xl">청원 등록하기 🚀</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- JS LOGIC -->
+    <script>
+        // === COMPREHENSIVE NATIONWIDE DATASET WITH PRECISE SVG MAP COORDINATES ===
+        const sigunguData = [
+            // 서울특별시 & 수도권
+            { id: 'seoul-gangnam', sido: '서울특별시', name: '강남구', type: '구', typeLabel: '🏢 도심 구', svgX: 205, svgY: 175, score: 94, medTime: 6.2, youthCount: 28, cultCount: 28.5, medCount: 18.4, busStatus: '매우 원활 🚌', verdict: '걸어서 5분 만에 스터디룸 가고 대형 응급실도 바로 옆! 인프라 완벽 혜택 동네 ✨' },
+            { id: 'seoul-jongno', sido: '서울특별시', name: '종로구', type: '구', typeLabel: '🏢 도심 구', svgX: 200, svgY: 165, score: 91, medTime: 7.0, youthCount: 22, cultCount: 32.1, medCount: 16.5, busStatus: '원활 🚌', verdict: '도서관과 고궁, 공공 문화시설이 넘쳐나서 10대 활동 만족도 최상위권!' },
+            { id: 'seoul-mapo', sido: '서울특별시', name: '마포구', type: '구', typeLabel: '🏢 도심 구', svgX: 190, svgY: 170, score: 89, medTime: 8.1, youthCount: 24, cultCount: 26.0, medCount: 14.8, busStatus: '원활 🚌', verdict: '홍대/신촌 축제거리와 청소년 문화공간이 가득한 10대 핫플!' },
+            { id: 'incheon-yeonsu', sido: '인천광역시', name: '연수구', type: '구', typeLabel: '🏢 광역시 구', svgX: 160, svgY: 180, score: 89, medTime: 8.2, youthCount: 22, cultCount: 21.0, medCount: 14.0, busStatus: '원활 🚌', verdict: '송도 신도시 인프라 덕분에 도서관, 공원, 병원이 짱짱함!' },
+            { id: 'incheon-ganghwa', sido: '인천광역시', name: '강화군', type: '군', typeLabel: '🌾 광역시 군', svgX: 145, svgY: 145, score: 40, medTime: 45.0, youthCount: 3, cultCount: 5.2, medCount: 2.2, busStatus: '배차길음 😭', verdict: '자연 환경은 참 좋은데 학원이나 공공 스터디룸 가려면 먼 길 가야 함!' },
+            { id: 'gyeonggi-suwon', sido: '경기도', name: '수원시', type: '시', typeLabel: '🏙️ 지방 시', svgX: 205, svgY: 200, score: 87, medTime: 9.0, youthCount: 24, cultCount: 22.0, medCount: 14.1, busStatus: '원활 🚌', verdict: '체육관, 도서관, 야간 응급실까지 10대가 살기에 아주 편한 도시!' },
+            { id: 'gyeonggi-gapyeong', sido: '경기도', name: '가평군', type: '군', typeLabel: '🌾 농어촌 군', svgX: 240, svgY: 145, score: 43, medTime: 42.5, youthCount: 4, cultCount: 6.8, medCount: 3.2, busStatus: '배차길음 😭', verdict: '아플 때 대형 병원 가려면 차 타고 40분 이상 가야 해요... 셔틀 버스 시급!' },
+
+            // 강원특별자치도
+            { id: 'gangwon-wonju', sido: '강원특별자치도', name: '원주시', type: '시', typeLabel: '🏙️ 지방 시', svgX: 260, svgY: 210, score: 81, medTime: 10.5, youthCount: 16, cultCount: 18.2, medCount: 12.5, busStatus: '원활 🚌', verdict: '대형 대학병원이 가까워 아플 때 걱정 없고 스포츠 인프라 만족!' },
+            { id: 'gangwon-pyeongchang', sido: '강원특별자치도', name: '평창군', type: '군', typeLabel: '🌾 농어촌 군', svgX: 300, svgY: 200, score: 41, medTime: 46.0, youthCount: 4, cultCount: 6.1, medCount: 2.5, busStatus: '배차길음 😭', verdict: '올림픽 시설은 멋지지만 평소 10대 생활 편의 시설은 보강 필요!' },
+            { id: 'gangwon-inje', sido: '강원특별자치도', name: '인제군', type: '군', typeLabel: '🌾 농어촌 군', svgX: 290, svgY: 120, score: 35, medTime: 58.0, youthCount: 3, cultCount: 4.8, medCount: 1.9, busStatus: '배차길음 😭', verdict: '산악 지대라 면과 면 사이 거리가 너무 먼 산간 오지 지역!' },
+
+            // 충청권
+            { id: 'daejeon-yuseong', sido: '대전광역시', name: '유성구', type: '구', typeLabel: '🏢 광역시 구', svgX: 210, svgY: 310, score: 92, medTime: 7.2, youthCount: 26, cultCount: 27.0, medCount: 16.0, busStatus: '원활 🚌', verdict: '과학 도시답게 도서관, 청소년 수련관, 과학 체험장이 넘쳐남!' },
+            { id: 'sejong-sejong', sido: '세종특별자치시', name: '세종시', type: '시', typeLabel: '🏙️ 계획 도시', svgX: 210, svgY: 285, score: 88, medTime: 8.4, youthCount: 21, cultCount: 24.0, medCount: 13.5, busStatus: '원활 🚌', verdict: '신도시라 공공 도서관과 청소년 아지트 시설이 매우 깔끔!' },
+            { id: 'chungbuk-cheongju', sido: '충청북도', name: '청주시', type: '시', typeLabel: '🏙️ 지방 시', svgX: 230, svgY: 280, score: 84, medTime: 9.8, youthCount: 20, cultCount: 19.5, medCount: 12.8, busStatus: '원활 🚌', verdict: '충북 중심이라 도서관, 수련관, 병원이 매우 잘 정비되어 있음!' },
+            { id: 'chungnam-cheongyang', sido: '충청남도', name: '청양군', type: '군', typeLabel: '🌾 농어촌 군', svgX: 180, svgY: 320, score: 33, medTime: 56.0, youthCount: 2, cultCount: 3.8, medCount: 1.6, busStatus: '배차길음 😭', verdict: '충남의 알프스라 불리지만 10대 전용 문화시설 및 병원 접근성 부족!' },
+
+            // 전라권 & 섬 지역 (신안군 천사섬 집중 시각화!)
+            { id: 'jeonnam-shinan', sido: '전라남도', name: '신안군', type: '군', typeLabel: '🏝️ 섬/농어촌 군', svgX: 105, svgY: 460, score: 31, medTime: 78.0, youthCount: 2, cultCount: 3.1, medCount: 1.8, busStatus: '배타고이동 ⛴️', verdict: '1004개의 천사섬 동네! 밤에 아프면 육지 병원 도달까지 78분 소요... 닥터헬기/이동진료 버스 필수 😭' },
+            { id: 'jeonnam-wando', sido: '전라남도', name: '완도군', type: '군', typeLabel: '🏝️ 섬/농어촌 군', svgX: 200, svgY: 525, score: 36, medTime: 65.0, youthCount: 3, cultCount: 4.2, medCount: 2.1, busStatus: '배타고이동 ⛴️', verdict: '섬 주민 10대들을 위한 이동식 공공 문화버스와 의료 지원책 시급!' },
+            { id: 'gwangju-gwangsan', sido: '광주광역시', name: '광산구', type: '구', typeLabel: '🏢 광역시 구', svgX: 180, svgY: 450, score: 80, medTime: 11.0, youthCount: 15, cultCount: 16.0, medCount: 10.5, busStatus: '원활 🚌', verdict: '수완지구 중심 편의시설 양호, 외곽 마을 셔틀이 좀 더 보강되면 완벽!' },
+            { id: 'jeonbuk-jeonju', sido: '전북특별자치도', name: '전주시', type: '시', typeLabel: '🏙️ 지방 시', svgX: 200, svgY: 380, score: 83, medTime: 10.0, youthCount: 18, cultCount: 18.8, medCount: 12.0, busStatus: '원활 🚌', verdict: '전북 거점 도시라 수련관과 공공 도서관이 동네마다 잘 있음!' },
+
+            // 경상권 & 울릉/독도
+            { id: 'gyeongbuk-yeongyang', sido: '경상북도', name: '영양군', type: '군', typeLabel: '🌾 농어촌 군', svgX: 350, svgY: 280, score: 28, medTime: 62.0, youthCount: 2, cultCount: 3.2, medCount: 1.1, busStatus: '배차길음 😭', verdict: '전국 최저 수준의 인프라... 밤에 아이들 아프면 안동까지 1시간 달려가야 함! 🚨' },
+            { id: 'gyeongbuk-ulleung', sido: '경상북도', name: '울릉군', type: '군', typeLabel: '🏝️ 도서/독도 군', svgX: 435, svgY: 290, score: 25, medTime: 120.0, youthCount: 1, cultCount: 2.0, medCount: 1.0, busStatus: '배타고이동 ⛴️', verdict: '독도 옆 우리 섬! 풍랑주의보 내리면 육지 응급실 못 가고 문화시설 최악 😭' },
+            { id: 'daegu-junggu', sido: '대구광역시', name: '중구', type: '구', typeLabel: '🏢 광역시 구', svgX: 300, svgY: 370, score: 86, medTime: 7.8, youthCount: 16, cultCount: 25.0, medCount: 15.2, busStatus: '원활 🚌', verdict: '대구 중심가라 대중교통과 독서실 접근성이 최고 수준!' },
+            { id: 'busan-haeundae', sido: '부산광역시', name: '해운대구', type: '구', typeLabel: '🏢 광역시 구', svgX: 360, svgY: 450, score: 88, medTime: 8.5, youthCount: 20, cultCount: 22.4, medCount: 13.8, busStatus: '원활 🚌', verdict: '문화센터와 대형 병원이 가깝고 스포츠 센터 이용하기 편함!' },
+            { id: 'ulsan-namgu', sido: '울산광역시', name: '남구', type: '구', typeLabel: '🏢 광역시 구', svgX: 365, svgY: 410, score: 87, medTime: 8.0, youthCount: 19, cultCount: 21.5, medCount: 14.0, busStatus: '원활 🚌', verdict: '공업 도시 울산의 중심! 청소년 도서관 및 응급실 완비!' },
+            { id: 'gyeongnam-geoje', sido: '경상남도', name: '거제시', type: '시', typeLabel: '🏙️ 해양 시', svgX: 335, svgY: 505, score: 72, medTime: 18.0, youthCount: 11, cultCount: 12.0, medCount: 8.5, busStatus: '보통 🚌', verdict: '해양 신도시로 편의시설은 갖췄으나 거제 외곽 지역은 복지 보강 필요!' },
+
+            // 제주특별자치도
+            { id: 'jeju-jeju', sido: '제주특별자치도', name: '제주시', type: '시', typeLabel: '🏙️ 지방 시', svgX: 190, svgY: 595, score: 79, medTime: 12.5, youthCount: 14, cultCount: 17.0, medCount: 10.8, busStatus: '원활 🚌', verdict: '제주시 도심권은 대학병원 및 청소년 아지트 이용이 꽤 수월함!' }
+        ];
+
+        // Petitions Initial State
+        let petitions = [
+            { id: 1, sigungu: '전남 신안군', type: 'med', title: '천사섬 10대들을 위한 24시 이동식 야간 진료 버스/닥터헬기 보내주세요!', content: '신안 섬 지역은 밤에 아이들이 아프면 배도 끊기고 목포 병원까지 도달하는 데 한참 걸려요 ㅠㅠ 10대 전용 의료 지원책이 시급합니다!', votes: 1240, author: '신안고2_김**' },
+            { id: 2, sigungu: '경북 영양군', type: 'med', title: '영양군 밤에 갑자기 열날 때 타는 이동식 24시 진료 버스 청원!', content: '영양에는 야간 소아과/응급실이 없어서 안동까지 1시간 넘게 달려가야 해요 ㅠㅠ', votes: 890, author: '영양고1_이**' },
+            { id: 3, sigungu: '경기 가평군', type: 'youth', title: '시험기간 공부할 공공 스터디카페 만들어주세요!', content: '사설 스터디카페는 너무 비싸고 도서관은 자리가 부족해요. 10대 무료 스터디룸 만들어주세요!', votes: 530, author: '가평중3_박**' }
+        ];
+
+        // Global State
+        let currentSelected = sigunguData.find(s => s.id === 'jeonnam-shinan');
+        let rankingChart, battleChart;
+
+        // Simulator State
+        let simRegion = null;
+        let simBudgetVal = 100;
+        let simScoreVal = 31;
+        let simHappinessVal = 35;
+
+        // === SVG INTERACTIVE MAP IMPLEMENTATION ===
+        function renderMapMarkers() {
+            const pointsGroup = document.getElementById('svgPointsGroup');
+            pointsGroup.innerHTML = '';
+
+            const searchVal = document.getElementById('searchInput').value.trim().toLowerCase();
+            const sidoVal = document.getElementById('sidoSelect').value;
+            const typeVal = document.getElementById('typeFilter').value;
+
+            const filtered = sigunguData.filter(item => {
+                if (searchVal && !item.name.toLowerCase().includes(searchVal) && !item.sido.toLowerCase().includes(searchVal)) return false;
+                if (sidoVal !== 'all' && item.sido !== sidoVal) return false;
+                if (typeVal !== 'all' && item.type !== typeVal) return false;
+                return true;
+            });
+
+            filtered.forEach(item => {
+                const color = item.score >= 90 ? '#38bdf8' : (item.score >= 75 ? '#94a3b8' : (item.score >= 60 ? '#facc15' : (item.score >= 45 ? '#cbd5e1' : '#f43f5e')));
+                const isSelected = currentSelected && currentSelected.id === item.id;
+
+                // Group for Point + Label
+                const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                g.setAttribute('class', 'cursor-pointer');
+
+                // 1. Compact Glowing Dot Circle
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', item.svgX);
+                circle.setAttribute('cy', item.svgY);
+                circle.setAttribute('r', isSelected ? '8.5' : '5.5');
+                circle.setAttribute('fill', color);
+                circle.setAttribute('stroke', '#0f172a');
+                circle.setAttribute('stroke-width', '2');
+                circle.setAttribute('class', `map-dot ${isSelected ? 'selected' : ''}`);
+
+                // 2. Clear Region Label Tag above dot
+                const shortLabel = item.name;
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', item.svgX);
+                text.setAttribute('y', item.svgY - 9);
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('font-size', '9.5');
+                text.setAttribute('font-weight', '900');
+                text.setAttribute('fill', isSelected ? '#facc15' : '#ffffff');
+                text.setAttribute('paint-order', 'stroke');
+                text.setAttribute('stroke', '#0f172a');
+                text.setAttribute('stroke-width', '2.5');
+                text.setAttribute('stroke-linejoin', 'round');
+                text.textContent = shortLabel;
+
+                // Click Event
+                g.onclick = () => {
+                    currentSelected = item;
+                    renderCard(item);
+                    renderMapMarkers();
+                };
+
+                // Tooltip Events
+                g.onmousemove = (e) => {
+                    const tooltip = document.getElementById('mapTooltip');
+                    tooltip.style.left = `${e.layerX + 10}px`;
+                    tooltip.style.top = `${e.layerY - 25}px`;
+                    tooltip.classList.remove('hidden');
+                    document.getElementById('tooltipText').innerHTML = `📍 [${item.sido}] ${item.name} (${item.score}점)`;
+                };
+                g.onmouseleave = () => {
+                    document.getElementById('mapTooltip').classList.add('hidden');
+                };
+
+                g.appendChild(circle);
+                g.appendChild(text);
+                pointsGroup.appendChild(g);
+            });
+
+            document.getElementById('totalRegionsCount').innerText = `${sigunguData.length}곳`;
+        }
+
+        // === DROPDOWNS & SEARCH POPULATION ===
+        function populateDropdowns() {
+            const selectA = document.getElementById('battleSelectA');
+            const selectB = document.getElementById('battleSelectB');
+            const simTarget = document.getElementById('simTargetSelect');
+            const petSigungu = document.getElementById('petSigungu');
+
+            selectA.innerHTML = '';
+            selectB.innerHTML = '';
+            simTarget.innerHTML = '';
+            petSigungu.innerHTML = '';
+
+            sigunguData.forEach(item => {
+                const optionLabel = `[${item.sido.substring(0,2)}] ${item.name} (${item.typeLabel})`;
+                
+                selectA.add(new Option(optionLabel, item.id, false, item.id === 'seoul-gangnam'));
+                selectB.add(new Option(optionLabel, item.id, false, item.id === 'jeonnam-shinan'));
+                simTarget.add(new Option(optionLabel, item.id, false, item.id === 'jeonnam-shinan'));
+                petSigungu.add(new Option(`[${item.sido}] ${item.name}`, `${item.sido} ${item.name}`));
+            });
+        }
+
+        function onSidoChange() {
+            renderMapMarkers();
+        }
+
+        function onSearchInput() {
+            renderMapMarkers();
+        }
+
+        // === RENDER PROFILE CARD ===
+        function renderCard(item) {
+            document.getElementById('cardSido').innerText = item.sido;
+            document.getElementById('cardTypeTag').innerText = item.typeLabel;
+            document.getElementById('cardSigungu').innerText = item.name;
+
+            const badge = document.getElementById('cardTierBadge');
+            if (item.score >= 90) {
+                badge.className = "badge-diamond px-3 py-1.5 rounded-2xl text-xs font-black shadow-[2px_2px_0px_#0f172a]";
+                badge.innerHTML = `💎 다이아 (${item.score}점)`;
+            } else if (item.score >= 75) {
+                badge.className = "badge-platinum px-3 py-1.5 rounded-2xl text-xs font-black shadow-[2px_2px_0px_#0f172a]";
+                badge.innerHTML = `⚪ 플래티넘 (${item.score}점)`;
+            } else if (item.score >= 60) {
+                badge.className = "badge-gold px-3 py-1.5 rounded-2xl text-xs font-black shadow-[2px_2px_0px_#0f172a]";
+                badge.innerHTML = `🟡 골드 (${item.score}점)`;
+            } else if (item.score >= 45) {
+                badge.className = "badge-silver px-3 py-1.5 rounded-2xl text-xs font-black shadow-[2px_2px_0px_#0f172a]";
+                badge.innerHTML = `⚪ 실버 (${item.score}점)`;
+            } else {
+                badge.className = "badge-bronze px-3 py-1.5 rounded-2xl text-xs font-black shadow-[2px_2px_0px_#0f172a]";
+                badge.innerHTML = `🔴 브론즈 (${item.score}점)`;
+            }
+
+            document.getElementById('cardMedText').innerText = `응급실 도착: ${item.medTime}분 소요`;
+            document.getElementById('cardMedStatus').innerText = item.medTime <= 15 ? '빠름 👍' : (item.medTime <= 35 ? '보통 🟡' : '매우 먼 거리 😭');
+            document.getElementById('cardMedStatus').className = `text-[10px] font-black px-2 py-1 rounded-lg border border-slate-900 ${item.medTime <= 15 ? 'bg-emerald-100 text-emerald-900' : (item.medTime <= 35 ? 'bg-amber-100 text-amber-900' : 'bg-rose-100 text-rose-900')}`;
+
+            document.getElementById('cardYouthText').innerText = `총 ${item.youthCount}개소 (공공 스터디룸)`;
+            document.getElementById('cardYouthStatus').innerText = item.youthCount >= 15 ? '충분 💎' : (item.youthCount >= 8 ? '보통 🟡' : '부족 🔴');
+            document.getElementById('cardYouthStatus').className = `text-[10px] font-black px-2 py-1 rounded-lg border border-slate-900 ${item.youthCount >= 15 ? 'bg-indigo-100 text-indigo-900' : (item.youthCount >= 8 ? 'bg-amber-100 text-amber-900' : 'bg-rose-100 text-rose-900')}`;
+
+            document.getElementById('cardCultText').innerText = `주민 1만명당 ${item.cultCount}개소`;
+            document.getElementById('cardCultStatus').innerText = item.cultCount >= 18 ? '풍부 ✨' : (item.cultCount >= 8 ? '보통 🟡' : '아쉬움 😭');
+
+            document.getElementById('cardTransText').innerText = `대중교통: ${item.busStatus}`;
+            document.getElementById('cardTransStatus').innerText = item.busStatus.includes('원활') ? '원활 🚌' : '불편 😭';
+
+            document.getElementById('cardVerdict').innerText = `"${item.verdict}"`;
+        }
+
+        // === CHARTS INITIALIZATION ===
+        function initCharts() {
+            const sorted = [...sigunguData].sort((a, b) => b.score - a.score);
+            const labels = sorted.map(s => `${s.sido.substring(0,2)} ${s.name}`);
+
+            const ctx1 = document.getElementById('rankingChart').getContext('2d');
+            rankingChart = new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '동네 생활 파워 점수',
+                        data: sorted.map(s => s.score),
+                        backgroundColor: sorted.map(s => s.score >= 90 ? '#38bdf8' : (s.score >= 75 ? '#94a3b8' : (s.score >= 60 ? '#facc15' : (s.score >= 45 ? '#cbd5e1' : '#f43f5e')))),
+                        borderColor: '#0f172a',
+                        borderWidth: 2,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { max: 100, min: 0 } }
+                }
+            });
+        }
+
+        // === BATTLE LOGIC ===
+        function updateBattle() {
+            const idA = document.getElementById('battleSelectA').value;
+            const idB = document.getElementById('battleSelectB').value;
+
+            const a = sigunguData.find(s => s.id === idA);
+            const b = sigunguData.find(s => s.id === idB);
+
+            // Town A
+            document.getElementById('btA_Sido').innerText = a.sido;
+            document.getElementById('btA_Tag').innerText = a.typeLabel;
+            document.getElementById('btA_Name').innerText = a.name;
+            document.getElementById('btA_Badge').innerText = `${a.score >= 75 ? '💎' : '🔴'} ${a.score}점`;
+            document.getElementById('btA_MedTime').innerText = `${a.medTime}분`;
+            document.getElementById('btA_Youth').innerText = `${a.youthCount}개`;
+            document.getElementById('btA_Cult').innerText = `${a.cultCount}개`;
+            document.getElementById('btA_MedCount').innerText = `${a.medCount}개`;
+
+            // Town B
+            document.getElementById('btB_Sido').innerText = b.sido;
+            document.getElementById('btB_Tag').innerText = b.typeLabel;
+            document.getElementById('btB_Name').innerText = b.name;
+            document.getElementById('btB_Badge').innerText = `${b.score >= 75 ? '💎' : '🔴'} ${b.score}점`;
+            document.getElementById('btB_MedTime').innerText = `${b.medTime}분`;
+            document.getElementById('btB_Youth').innerText = `${b.youthCount}개`;
+            document.getElementById('btB_Cult').innerText = `${b.cultCount}개`;
+            document.getElementById('btB_MedCount').innerText = `${b.medCount}개`;
+
+            // Verdict
+            document.getElementById('battleVerdict').innerText = `"${a.name}(${a.typeLabel})은(는) 응급실 도착까지 ${a.medTime}분 걸리지만, ${b.name}(${b.typeLabel})은(는) ${b.medTime}분 걸려 10대 생활 환경 격차가 심각합니다!"`;
+
+            // Bar Chart
+            const ctx = document.getElementById('battleChart').getContext('2d');
+            if (battleChart) battleChart.destroy();
+
+            battleChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['생활 파워 점수', '10대 아지트 수', '체육/문화시설', '1만명당 병원 수'],
+                    datasets: [
+                        { label: `${a.sido} ${a.name}`, data: [a.score, a.youthCount, a.cultCount, a.medCount], backgroundColor: '#4f46e5', borderColor: '#0f172a', borderWidth: 2, borderRadius: 6 },
+                        { label: `${b.sido} ${b.name}`, data: [b.score, b.youthCount, b.cultCount, b.medCount], backgroundColor: '#f43f5e', borderColor: '#0f172a', borderWidth: 2, borderRadius: 6 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        }
+
+        // === TOWN MAYOR SIMULATOR ===
+        function resetSimulator() {
+            const simId = document.getElementById('simTargetSelect').value;
+            simRegion = sigunguData.find(s => s.id === simId);
+            
+            simBudgetVal = 100;
+            simScoreVal = simRegion.score;
+            simHappinessVal = Math.min(95, Math.max(20, simRegion.score - 5));
+
+            document.getElementById('simBudget').innerText = `${simBudgetVal} 억 원`;
+            document.getElementById('simScore').innerHTML = `${simScoreVal} 점 <span id="simScoreDiff" class="text-xs font-bold text-emerald-900">(+0)</span>`;
+            document.getElementById('simHappiness').innerText = `${simHappinessVal} %`;
+
+            // Reset Build Buttons
+            document.querySelectorAll('#tabSim button.neo-btn').forEach(btn => {
+                if(btn.innerText.includes('지어짐')) {
+                    btn.innerText = '➕ 지어주기';
+                    btn.disabled = false;
+                    btn.classList.remove('bg-slate-300', 'opacity-50');
+                    btn.classList.add('bg-yellow-300', 'hover:bg-yellow-400');
+                }
+            });
+        }
+
+        function buyFacility(cost, scoreAdd, happyAdd, name, btnEl) {
+            if (simBudgetVal < cost) {
+                alert('💰 건설 예산이 부족합니다!');
+                return;
+            }
+
+            simBudgetVal -= cost;
+            simScoreVal += scoreAdd;
+            simHappinessVal = Math.min(100, simHappinessVal + happyAdd);
+
+            document.getElementById('simBudget').innerText = `${simBudgetVal} 억 원`;
+            document.getElementById('simScore').innerHTML = `${simScoreVal} 점 <span id="simScoreDiff" class="text-xs font-bold text-emerald-900">(+${simScoreVal - simRegion.score})</span>`;
+            document.getElementById('simHappiness').innerText = `${simHappinessVal} %`;
+
+            btnEl.innerText = '✅ 지어짐!';
+            btnEl.disabled = true;
+            btnEl.classList.remove('bg-yellow-300', 'hover:bg-yellow-400');
+            btnEl.classList.add('bg-slate-300', 'opacity-50');
+
+            // Celebration Confetti
+            confetti({
+                particleCount: 60,
+                spread: 70,
+                origin: { y: 0.7 }
+            });
+        }
+
+        // === PETITION SYSTEM ===
+        function renderPetitions() {
+            const list = document.getElementById('petitionList');
+            list.innerHTML = '';
+
+            petitions.forEach(p => {
+                const card = document.createElement('div');
+                card.className = "neo-card p-5 space-y-3 bg-white flex flex-col justify-between";
+                card.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-xs font-black text-indigo-600">📍 ${p.sigungu}</span>
+                            <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-yellow-100 text-yellow-900 border border-slate-900">${p.type === 'med' ? '🚑 의료/진료' : (p.type === 'youth' ? '🎧 10대 아지트' : '⚽ 체육관')}</span>
+                        </div>
+                        <h4 class="font-black text-slate-900 text-sm mt-1">${p.title}</h4>
+                        <p class="text-xs text-slate-600 font-medium mt-1 leading-relaxed">${p.content}</p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100 flex justify-between items-center text-xs">
+                        <span class="text-slate-400 font-bold">${p.author}</span>
+                        <button onclick="votePetition(${p.id})" class="neo-btn bg-pink-100 hover:bg-pink-200 text-pink-800 font-black px-3.5 py-1 rounded-xl text-xs flex items-center gap-1">
+                            👍 따봉 <span id="vote-${p.id}">${p.votes}</span>
+                        </button>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        function votePetition(id) {
+            const p = petitions.find(item => item.id === id);
+            if (p) {
+                p.votes += 1;
+                document.getElementById(`vote-${id}`).innerText = p.votes;
+            }
+        }
+
+        function submitPetition(e) {
+            e.preventDefault();
+            const sigungu = document.getElementById('petSigungu').value;
+            const type = document.getElementById('petType').value;
+            const title = document.getElementById('petTitle').value;
+            const content = document.getElementById('petContent').value;
+
+            petitions.unshift({
+                id: Date.now(),
+                sigungu,
+                type,
+                title,
+                content,
+                votes: 1,
+                author: '10대탐험가***'
+            });
+
+            renderPetitions();
+            toggleModal('petitionModal');
+            document.getElementById('petitionForm').reset();
+        }
+
+        function autofillPetition() {
+            if (currentSelected) {
+                document.getElementById('petSigungu').value = `${currentSelected.sido} ${currentSelected.name}`;
+            }
+            toggleModal('petitionModal');
+        }
+
+        // === NAVIGATION & UTILS ===
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                b.classList.remove('active');
+                b.classList.add('bg-white', 'text-slate-800');
+            });
+            document.getElementById(`btn-${tabId}`).classList.add('active');
+            document.getElementById(`btn-${tabId}`).classList.remove('bg-white', 'text-slate-800');
+
+            document.getElementById('tabTier').classList.add('hidden');
+            document.getElementById('tabBattle').classList.add('hidden');
+            document.getElementById('tabSim').classList.add('hidden');
+            document.getElementById('tabPetition').classList.add('hidden');
+
+            document.getElementById(tabId).classList.remove('hidden');
+
+            if (tabId === 'tabBattle') {
+                updateBattle();
+            } else if (tabId === 'tabSim') {
+                resetSimulator();
+            } else if (tabId === 'tabPetition') {
+                renderPetitions();
+            }
+        }
+
+        function toggleModal(id) {
+            document.getElementById(id).classList.toggle('hidden');
+        }
+
+        // INITIAL ONLOAD STARTUP
+        window.onload = function() {
+            populateDropdowns();
+            renderCard(currentSelected);
+            initCharts();
+            renderPetitions();
+            renderMapMarkers();
+        };
+    </script>
+</body>
+</html>

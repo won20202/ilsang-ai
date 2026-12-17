@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VocabMaster - 스마트 영어 단어장</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', '"Noto Sans KR"', 'sans-serif'],
+                    },
+                    colors: {
+                        cyber: {
+                            bg: '#0B0F19',
+                            card: 'rgba(17, 24, 39, 0.75)',
+                            border: 'rgba(255, 255, 255, 0.12)',
+                            neonBlue: '#38BDF8',
+                            neonPurple: '#A855F7',
+                            neonPink: '#EC4899',
+                            neonAmber: '#F59E0B',
+                            neonEmerald: '#10B981',
+                        }
+                    },
+                    animation: {
+                        'pulse-glow': 'pulseGlow 8s ease-in-out infinite alternate',
+                        'shake': 'shake 0.4s ease-in-out',
+                        'duo-pop': 'duoPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+                    },
+                    keyframes: {
+                        pulseGlow: {
+                            '0%': { transform: 'scale(1) translate(0, 0)', opacity: '0.6' },
+                            '50%': { transform: 'scale(1.15) translate(3%, -4%)', opacity: '0.85' },
+                            '100%': { transform: 'scale(0.95) translate(-3%, 4%)', opacity: '0.6' }
+                        },
+                        shake: {
+                            '0%, 100%': { transform: 'translateX(0)' },
+                            '20%, 60%': { transform: 'translateX(-12px)' },
+                            '40%, 80%': { transform: 'translateX(12px)' }
+                        },
+                        duoPop: {
+                            '0%': { transform: 'scale(0.3) translateY(100px)', opacity: '0' },
+                            '100%': { transform: 'scale(1) translateY(0)', opacity: '1' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #080B11;
+            color: #F3F4F6;
+            overflow-x: hidden;
+            transition: background-color 0.3s ease;
+        }
+
+        /* Screen Red Flash Effect for Wrong Quiz Answer */
+        body.wrong-flash {
+            background-color: #7f1d1d !important;
+            animation: redPulse 0.3s ease infinite alternate;
+        }
+
+        @keyframes redPulse {
+            0% { background-color: #7f1d1d; }
+            100% { background-color: #991b1b; }
+        }
+
+        /* Ambient Glowing Background Orbs */
+        .bg-glow-1 {
+            position: fixed;
+            top: -15%;
+            left: -10%;
+            width: 55vw;
+            height: 55vw;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(168, 85, 247, 0.28) 0%, rgba(56, 189, 248, 0.05) 60%, transparent 80%);
+            filter: blur(80px);
+            z-index: -2;
+            pointer-events: none;
+        }
+        .bg-glow-2 {
+            position: fixed;
+            bottom: -20%;
+            right: -10%;
+            width: 60vw;
+            height: 60vw;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.22) 0%, rgba(236, 72, 153, 0.08) 60%, transparent 80%);
+            filter: blur(90px);
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        /* Glassmorphism Classes */
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+        }
+
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .glass-input {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #F3F4F6;
+        }
+        .glass-input:focus {
+            border-color: #38BDF8;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.3);
+        }
+
+        /* 3D Flip Card Effect */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+
+        /* Speech Bubble Tail */
+        .speech-bubble-tail::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 10px 10px 0 10px;
+            border-style: solid;
+            border-color: #f87171 transparent transparent transparent;
+        }
+        .speech-bubble-tail-happy::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 10px 10px 0 10px;
+            border-style: solid;
+            border-color: #4ade80 transparent transparent transparent;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(56, 189, 248, 0.5);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-cyan-500 selection:text-slate-900">
+
+    <!-- Ambient Dynamic Background Orbs -->
+    <div class="bg-glow-1 animate-pulse-glow"></div>
+    <div class="bg-glow-2 animate-pulse-glow" style="animation-delay: -4s;"></div>
+
+    <!-- Header Navigation -->
+    <header class="bg-slate-950/70 border-b border-white/10 sticky top-0 z-40 backdrop-blur-xl">
+        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+            
+            <!-- Logo -->
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('flashcard')">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 via-indigo-500 to-fuchsia-500 p-0.5 shadow-lg shadow-indigo-500/30 flex items-center justify-center">
+                    <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center text-cyan-400">
+                        <i class="fa-solid fa-graduation-cap text-lg"></i>
+                    </div>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-lg leading-tight tracking-tight text-white flex items-center gap-1.5">
+                        VocabMaster <span id="difficulty-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 font-bold uppercase tracking-wider">초중등</span>
+                    </h1>
+                    <p class="text-[11px] text-slate-400 font-medium">초등 고학년 ~ 중학생 필수 영어 단어장</p>
+                </div>
+            </div>
+
+            <!-- Tab Buttons -->
+            <nav class="flex space-x-1 bg-slate-900/80 p-1 rounded-2xl border border-white/10 text-xs sm:text-sm font-semibold">
+                <button id="nav-flashcard" onclick="switchTab('flashcard')" class="px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl transition-all text-cyan-400 bg-slate-800 shadow-md border border-white/10">
+                    <i class="fa-solid fa-clone mr-1.5 text-xs"></i>플래시카드
+                </button>
+                <button id="nav-typing" onclick="switchTab('typing')" class="px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl transition-all text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-keyboard mr-1.5 text-xs text-fuchsia-400"></i>직접 적기
+                </button>
+                <button id="nav-quiz" onclick="switchTab('quiz')" class="px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl transition-all text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-infinity mr-1.5 text-xs text-amber-400"></i>무한 퀴즈
+                </button>
+                <button id="nav-list" onclick="switchTab('list')" class="px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl transition-all text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-list-check mr-1.5 text-xs text-emerald-400"></i>목록 & 관리
+                </button>
+            </nav>
+
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-4xl mx-auto w-full px-4 py-8 flex-grow">
+
+        <!-- Learning Dashboard Header -->
+        <div class="glass-panel p-5 rounded-3xl mb-8 flex flex-col sm:flex-row items-center justify-between gap-4 relative overflow-hidden">
+            <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-indigo-500/10 rounded-full blur-2xl pointer-events-none"></div>
+
+            <div class="w-full sm:w-auto flex-grow">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
+                        <i class="fa-solid fa-chart-pie text-cyan-400"></i> 단어 암기 마스터 달성률
+                    </span>
+                    <span id="overall-progress-text" class="text-xs font-extrabold text-cyan-400 font-mono">0% (0/0)</span>
+                </div>
+                <div class="w-full sm:w-72 bg-slate-900/90 rounded-full h-3 border border-white/10 p-0.5 overflow-hidden">
+                    <div id="overall-progress-bar" class="bg-gradient-to-r from-cyan-500 via-indigo-500 to-fuchsia-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Header Action Controls -->
+            <div class="flex items-center space-x-2 w-full sm:w-auto justify-end">
+                <button onclick="openAddModal()" class="px-3.5 py-2 text-xs font-bold bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 rounded-xl transition-all flex items-center gap-1.5">
+                    <i class="fa-solid fa-plus text-xs"></i> 단어 추가
+                </button>
+                <button onclick="openPresetModal()" class="px-3.5 py-2 text-xs font-bold bg-fuchsia-500/10 hover:bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30 rounded-xl transition-all flex items-center gap-1.5">
+                    <i class="fa-solid fa-download text-xs"></i> 프리셋 패키지
+                </button>
+            </div>
+        </div>
+
+        <!-- SECTION 1: FLASHCARD MODE -->
+        <section id="section-flashcard" class="space-y-6">
+            <!-- Filter Bar -->
+            <div class="flex justify-between items-center text-xs font-semibold">
+                <div class="flex space-x-1.5 bg-slate-900/60 p-1 rounded-2xl border border-white/10">
+                    <button onclick="setFilter('all')" id="filter-all" class="px-3 py-1.5 rounded-xl bg-slate-800 text-white font-bold">전체</button>
+                    <button onclick="setFilter('learning')" id="filter-learning" class="px-3 py-1.5 rounded-xl text-slate-400 hover:text-white">학습중</button>
+                    <button onclick="setFilter('mastered')" id="filter-mastered" class="px-3 py-1.5 rounded-xl text-slate-400 hover:text-white">암기완료</button>
+                </div>
+                <span class="text-slate-400 text-xs hidden sm:inline-flex items-center gap-1">
+                    <i class="fa-solid fa-hand-pointer text-cyan-400"></i> 카드를 클릭하면 뜻과 암기 팁이 뒤집힙니다
+                </span>
+            </div>
+
+            <!-- Empty State -->
+            <div id="flashcard-empty" class="hidden text-center py-20 glass-panel rounded-3xl">
+                <i class="fa-solid fa-folder-open text-4xl text-slate-600 mb-3"></i>
+                <p class="text-slate-300 font-bold">조건에 해당하는 단어가 없습니다.</p>
+                <p class="text-slate-500 text-xs mt-1">상단의 '단어 추가'나 '프리셋 불러오기'를 이용해 보세요.</p>
+            </div>
+
+            <!-- 3D Flashcard Box -->
+            <div id="flashcard-box" class="perspective-1000 w-full max-w-xl mx-auto h-[380px] sm:h-[420px]">
+                <div id="flashcard-inner" onclick="flipCard()" class="transform-style-3d relative w-full h-full duration-500 cursor-pointer rounded-3xl shadow-2xl">
+                    
+                    <!-- Front Side -->
+                    <div class="backface-hidden absolute w-full h-full glass-panel rounded-3xl p-7 sm:p-9 flex flex-col justify-between border border-cyan-500/20 hover:border-cyan-500/40 transition-colors">
+                        <div class="flex justify-between items-center">
+                            <span id="card-tag" class="text-xs px-3 py-1 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 font-bold uppercase tracking-wider">중등필수</span>
+                            <div class="flex items-center space-x-2">
+                                <span id="card-pos" class="text-xs text-slate-400 font-mono italic">v.</span>
+                                <button onclick="event.stopPropagation(); speakWord();" title="발음 듣기" class="w-10 h-10 rounded-2xl bg-cyan-500/10 text-cyan-400 hover:bg-cyan-500 hover:text-slate-900 transition-all flex items-center justify-center border border-cyan-500/30">
+                                    <i class="fa-solid fa-volume-high text-base"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="text-center my-auto">
+                            <h2 id="card-word" class="text-4xl sm:text-5xl font-black text-white tracking-tight drop-shadow-md">Explore</h2>
+                            <p id="card-pronun" class="text-slate-400 text-sm sm:text-base mt-2 font-mono">[ɪkˈsplɔːr] 익스플로어</p>
+                        </div>
+
+                        <div class="text-center text-xs font-semibold text-cyan-400/80 flex items-center justify-center gap-1.5">
+                            <span>뒤집어서 한글 뜻 & 암기 팁 확인하기</span>
+                            <i class="fa-solid fa-arrow-rotate-right"></i>
+                        </div>
+                    </div>
+
+                    <!-- Back Side -->
+                    <div class="backface-hidden rotate-y-180 absolute w-full h-full bg-slate-950/90 backdrop-blur-2xl rounded-3xl p-7 sm:p-9 flex flex-col justify-between border border-fuchsia-500/30 overflow-y-auto">
+                        <div class="flex justify-between items-center border-b border-white/10 pb-3">
+                            <span id="card-back-word" class="font-extrabold text-fuchsia-300 text-xl">Explore</span>
+                            <button onclick="event.stopPropagation(); speakWord();" class="text-xs text-cyan-300 font-bold bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 px-3 py-1.5 rounded-xl flex items-center gap-1">
+                                <i class="fa-solid fa-volume-high"></i> 발음 듣기
+                            </button>
+                        </div>
+
+                        <div class="my-auto space-y-3 py-2">
+                            <div>
+                                <p id="card-meaning" class="text-2xl sm:text-3xl font-extrabold text-amber-300">탐험하다, 탐구하다</p>
+                            </div>
+                            
+                            <!-- Mnemonic Box -->
+                            <div class="bg-indigo-950/60 p-3.5 rounded-2xl border border-indigo-500/30">
+                                <p class="text-xs text-amber-400 font-bold mb-1 flex items-center gap-1">
+                                    <i class="fa-solid fa-lightbulb"></i> 쉽고 재미있는 연상 암기 팁
+                                </p>
+                                <p id="card-tip" class="text-xs sm:text-sm text-indigo-100 font-medium leading-relaxed">
+                                    '익스(밖으로) 플로어(Floor/바닥)'를 다니며 새로운 세상을 탐험하다!
+                                </p>
+                            </div>
+
+                            <!-- Example Box -->
+                            <div class="bg-slate-900/80 p-3.5 rounded-2xl border border-white/10 text-left">
+                                <p id="card-example" class="text-xs sm:text-sm text-slate-200 italic font-serif">"We decided to explore the mysterious cave together."</p>
+                                <p id="card-example-trans" class="text-xs text-slate-400 mt-1 font-medium">우리는 신비로운 동굴을 함께 탐험하기로 결정했다.</p>
+                            </div>
+                        </div>
+
+                        <div class="text-center text-xs text-slate-500 font-semibold">
+                            터치하면 앞면으로 돌아갑니다
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Control Bar -->
+            <div id="flashcard-controls" class="max-w-xl mx-auto flex items-center justify-between gap-3">
+                <button onclick="markCurrentMastered(false)" class="flex-1 py-3 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-white/10 text-slate-300 font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-rotate-left text-rose-400"></i> 다시 복습
+                </button>
+
+                <div class="flex items-center space-x-2">
+                    <button onclick="prevCard()" class="w-11 h-11 rounded-2xl bg-slate-900 border border-white/10 text-slate-300 hover:bg-slate-800 flex items-center justify-center">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <span id="card-counter" class="text-xs font-bold text-cyan-400 px-2 font-mono">1 / 15</span>
+                    <button onclick="nextCard()" class="w-11 h-11 rounded-2xl bg-slate-900 border border-white/10 text-slate-300 hover:bg-slate-800 flex items-center justify-center">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                    <button onclick="shuffleCards()" title="카드 섞기" class="w-11 h-11 rounded-2xl bg-slate-900 border border-white/10 text-cyan-400 hover:bg-slate-800 flex items-center justify-center">
+                        <i class="fa-solid fa-shuffle"></i>
+                    </button>
+                </div>
+
+                <button onclick="markCurrentMastered(true)" class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-black text-xs sm:text-sm transition-all shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-check"></i> 암기 완료!
+                </button>
+            </div>
+        </section>
+
+        <!-- SECTION 2: SPELLING / TYPING TEST MODE -->
+        <section id="section-typing" class="hidden space-y-6">
+            <div class="max-w-xl mx-auto glass-panel rounded-3xl p-6 sm:p-8 border border-fuchsia-500/30 relative overflow-hidden">
+                
+                <!-- Header Indicator -->
+                <div class="flex justify-between items-center mb-6 text-xs font-bold">
+                    <span class="px-3 py-1.5 rounded-full bg-fuchsia-500/10 border border-fuchsia-500/30 text-fuchsia-300 flex items-center gap-1.5">
+                        <i class="fa-solid fa-keyboard"></i> 영어 철자 직접 적기 테스트
+                    </span>
+                    <div class="flex items-center space-x-3 text-slate-400">
+                        <span class="text-amber-400"><i class="fa-solid fa-fire mr-1"></i><span id="typing-streak" class="font-mono">0</span> 연승</span>
+                        <span id="typing-step" class="bg-slate-900/90 px-2.5 py-1 rounded-xl font-mono border border-white/10 text-cyan-400">1 / 10</span>
+                    </div>
+                </div>
+
+                <!-- Test Body -->
+                <div id="typing-body" class="space-y-5">
+                    <!-- Meaning & Mnemonic Prompt -->
+                    <div class="bg-slate-950/80 p-5 rounded-2xl border border-white/10 text-center space-y-2">
+                        <span id="typing-pos" class="text-[11px] font-bold text-fuchsia-400 uppercase tracking-widest font-mono">Part of speech</span>
+                        <h3 id="typing-meaning" class="text-2xl sm:text-3xl font-black text-amber-300">한글 뜻</h3>
+                        
+                        <p id="typing-tip" class="text-xs text-indigo-200 bg-indigo-950/60 p-2.5 rounded-xl border border-indigo-500/30 mt-2 font-medium">
+                            <i class="fa-solid fa-lightbulb text-amber-400 mr-1"></i> 암기 팁 힌트
+                        </p>
+                        
+                        <p id="typing-example" class="text-xs text-slate-300 italic font-serif mt-2">"Example sentence with ______ blank."</p>
+                    </div>
+
+                    <!-- Input Form -->
+                    <form onsubmit="handleTypingSubmit(event)" class="space-y-3">
+                        <div class="relative">
+                            <input type="text" id="typing-input" autocomplete="off" placeholder="정확한 영단어를 입력하세요..." 
+                                   class="w-full px-5 py-4 rounded-2xl glass-input font-bold text-lg sm:text-xl text-center tracking-wide focus:outline-none">
+                            <button type="button" onclick="speakTypingTarget()" title="발음 청취 힌트" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-xl bg-slate-800 text-cyan-400 hover:bg-cyan-500 hover:text-slate-950 transition-colors flex items-center justify-center">
+                                <i class="fa-solid fa-volume-high"></i>
+                            </button>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2">
+                            <button type="button" onclick="showTypingHint()" class="px-3.5 py-2 text-xs font-bold bg-slate-900 hover:bg-slate-800 border border-white/10 text-amber-300 rounded-xl transition-colors flex items-center gap-1">
+                                <i class="fa-solid fa-eye"></i> 첫 글자 힌트 (<span id="hint-count">0</span>)
+                            </button>
+                            <button type="submit" class="px-6 py-3 font-extrabold text-sm bg-gradient-to-r from-fuchsia-500 to-indigo-600 hover:from-fuchsia-400 hover:to-indigo-500 text-white rounded-xl transition-all shadow-lg shadow-fuchsia-500/20 flex items-center gap-2">
+                                <span>정답 제출하기</span> <i class="fa-solid fa-paper-plane text-xs"></i>
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Feedback Alert Message -->
+                    <div id="typing-feedback" class="hidden p-4 rounded-2xl text-center text-xs sm:text-sm font-bold border">
+                        <!-- Dynamic Correct/Incorrect Message -->
+                    </div>
+                </div>
+
+                <!-- Result Screen -->
+                <div id="typing-result" class="hidden text-center py-8 space-y-4">
+                    <div class="w-20 h-20 bg-fuchsia-500/20 border border-fuchsia-500/40 text-fuchsia-400 rounded-3xl flex items-center justify-center mx-auto text-3xl shadow-lg shadow-fuchsia-500/20">
+                        <i class="fa-solid fa-spell-check"></i>
+                    </div>
+                    <h3 class="text-2xl font-black text-white">스펠링 테스트 완료!</h3>
+                    <p id="typing-score-text" class="text-slate-300 font-medium text-sm">총 10개 중 10개를 정확하게 맞추셨습니다.</p>
+                    <button onclick="startTypingTest()" class="px-6 py-3 bg-gradient-to-r from-fuchsia-500 to-indigo-600 hover:from-fuchsia-400 hover:to-indigo-500 text-white font-extrabold rounded-2xl transition-all shadow-lg shadow-fuchsia-500/30 inline-flex items-center gap-2">
+                        <i class="fa-solid fa-rotate-right"></i> 다시 테스트하기
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECTION 3: INFINITE DUAL DIRECTION QUIZ MODE WITH DUOLINGO OVERLAY -->
+        <section id="section-quiz" class="hidden space-y-6 relative">
+            <div id="quiz-main-card" class="max-w-xl mx-auto glass-panel rounded-3xl p-6 sm:p-8 border border-cyan-500/30 text-center relative overflow-hidden transition-transform duration-300">
+                
+                <!-- Infinite Quiz Live Statistics Dashboard -->
+                <div class="grid grid-cols-4 gap-2 mb-6 text-center border-b border-white/10 pb-4">
+                    <div class="bg-slate-900/80 p-2 sm:p-2.5 rounded-2xl border border-white/5">
+                        <span class="block text-[10px] text-slate-400 font-bold uppercase">누적 정답</span>
+                        <span id="infinite-correct" class="text-base sm:text-lg font-black text-emerald-400 font-mono">0</span>
+                    </div>
+                    <div class="bg-slate-900/80 p-2 sm:p-2.5 rounded-2xl border border-white/5">
+                        <span class="block text-[10px] text-slate-400 font-bold uppercase">풀어본 문제</span>
+                        <span id="infinite-total" class="text-base sm:text-lg font-black text-cyan-400 font-mono">0</span>
+                    </div>
+                    <div class="bg-slate-900/80 p-2 sm:p-2.5 rounded-2xl border border-white/5">
+                        <span class="block text-[10px] text-slate-400 font-bold uppercase">연속 스트릭</span>
+                        <span id="infinite-streak" class="text-base sm:text-lg font-black text-amber-400 font-mono">🔥 0</span>
+                    </div>
+                    <div class="bg-slate-900/80 p-2 sm:p-2.5 rounded-2xl border border-white/5">
+                        <span class="block text-[10px] text-slate-400 font-bold uppercase">최고 스트릭</span>
+                        <span id="infinite-best-streak" class="text-base sm:text-lg font-black text-fuchsia-400 font-mono">🏆 0</span>
+                    </div>
+                </div>
+
+                <!-- Quiz Mode Header Status -->
+                <div class="flex justify-between items-center mb-5 text-xs text-slate-400 font-bold">
+                    <span id="quiz-badge" class="px-3 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 font-extrabold flex items-center gap-1.5">
+                        <!-- Dynamic Direction Badge -->
+                    </span>
+                    <span id="infinite-accuracy" class="text-xs font-bold text-slate-300 font-mono bg-slate-900/90 px-3 py-1 rounded-xl border border-white/10">
+                        정답률: 0%
+                    </span>
+                </div>
+
+                <!-- Quiz Body -->
+                <div id="quiz-body">
+                    <div class="mb-6 space-y-2">
+                        <p id="quiz-direction-prompt" class="text-xs font-bold text-slate-400 uppercase tracking-widest">올바른 정답을 선택하세요</p>
+                        <h3 id="quiz-question" class="text-3xl sm:text-4xl font-black text-white tracking-tight my-2">Question</h3>
+                        <p id="quiz-subtext" class="text-slate-400 text-xs sm:text-sm font-mono">[ pronunciation ]</p>
+                    </div>
+
+                    <!-- 4 Choice Options Grid -->
+                    <div id="quiz-options" class="grid grid-cols-1 gap-3 mb-6">
+                        <!-- Options generated dynamically -->
+                    </div>
+
+                    <!-- Audio Helper Button -->
+                    <button id="quiz-audio-btn" onclick="speakQuizWord()" class="text-xs text-cyan-400 hover:text-cyan-300 font-bold inline-flex items-center px-3.5 py-2 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 transition-colors gap-1.5">
+                        <i class="fa-solid fa-volume-high"></i> 발음 듣기 힌트
+                    </button>
+                </div>
+
+                <!-- Not Enough Words Warning State -->
+                <div id="quiz-empty-warning" class="hidden py-8 space-y-4">
+                    <div class="w-16 h-16 bg-amber-500/20 border border-amber-500/40 text-amber-400 rounded-2xl flex items-center justify-center mx-auto text-2xl">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <h3 class="text-xl font-extrabold text-white">단어가 부족합니다</h3>
+                    <p class="text-slate-300 font-medium text-xs">4지선다 무한 퀴즈를 진행하려면 최소 4개 이상의 단어가 필요합니다.</p>
+                    <button onclick="openPresetModal()" class="px-5 py-2.5 bg-cyan-500 text-slate-950 font-bold rounded-xl text-xs hover:bg-cyan-400">
+                        프리셋 단어 불러오기
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- DUOLINGO POPUP OVERLAY (Triggered on Wrong/Correct Answer) -->
+            <div id="duo-overlay" class="fixed inset-0 pointer-events-none z-50 flex items-center justify-center hidden p-4">
+                <div id="duo-box" class="animate-duo-pop flex flex-col items-center justify-center max-w-sm w-full">
+                    
+                    <!-- Speech Bubble -->
+                    <div id="duo-bubble" class="speech-bubble-tail relative bg-rose-500 text-slate-950 font-black text-2xl sm:text-3xl px-6 py-4 rounded-3xl shadow-2xl border-4 border-white mb-4 text-center tracking-tight animate-bounce">
+                        "이것도 못 풀어? 🦉🔥"
+                    </div>
+
+                    <!-- Duolingo Owl SVG Graphic -->
+                    <div class="relative w-40 h-40 sm:w-48 sm:h-48 drop-shadow-[0_15px_35px_rgba(0,0,0,0.8)]">
+                        <!-- SVG Owl Mascot -->
+                        <svg viewBox="0 0 200 200" class="w-full h-full">
+                            <!-- Body -->
+                            <path d="M 40 100 C 40 40, 160 40, 160 100 C 160 160, 140 185, 100 185 C 60 185, 40 160, 40 100 Z" fill="#78C800" stroke="#58A700" stroke-width="6"/>
+                            <!-- Belly -->
+                            <path d="M 60 110 C 60 70, 140 70, 140 110 C 140 150, 120 170, 100 170 C 80 170, 60 150, 60 110 Z" fill="#A2E000"/>
+                            <!-- Left Eye Frame -->
+                            <circle cx="72" cy="85" r="28" fill="#FFFFFF" stroke="#58A700" stroke-width="4"/>
+                            <circle id="duo-eye-left" cx="72" cy="85" r="12" fill="#202020"/>
+                            <!-- Right Eye Frame -->
+                            <circle cx="128" cy="85" r="28" fill="#FFFFFF" stroke="#58A700" stroke-width="4"/>
+                            <circle id="duo-eye-right" cx="128" cy="85" r="12" fill="#202020"/>
+                            <!-- Angry Eyebrows (Dynamic) -->
+                            <path id="duo-eyebrow-left" d="M 48 65 L 92 80" stroke="#FF4B4B" stroke-width="8" stroke-linecap="round"/>
+                            <path id="duo-eyebrow-right" d="M 152 65 L 108 80" stroke="#FF4B4B" stroke-width="8" stroke-linecap="round"/>
+                            <!-- Beak -->
+                            <path d="M 100 92 L 85 110 L 115 110 Z" fill="#FFC800" stroke="#E5A800" stroke-width="3"/>
+                            <!-- Feet -->
+                            <ellipse cx="75" cy="185" rx="14" ry="7" fill="#FF9600"/>
+                            <ellipse cx="125" cy="185" rx="14" ry="7" fill="#FF9600"/>
+                        </svg>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: WORD LIST MODE -->
+        <section id="section-list" class="hidden space-y-4">
+            <!-- Search Bar and Action Controls -->
+            <div class="flex flex-col sm:flex-row gap-3 justify-between items-center glass-panel p-4 rounded-2xl">
+                <div class="relative w-full sm:w-80">
+                    <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input type="text" id="search-input" onkeyup="renderWordList()" placeholder="단어, 뜻, 카테고리 검색..." 
+                           class="w-full pl-10 pr-4 py-2.5 rounded-xl glass-input text-xs sm:text-sm font-semibold focus:outline-none">
+                </div>
+                
+                <div class="flex items-center space-x-2 w-full sm:w-auto justify-end">
+                    <select id="list-filter" onchange="renderWordList()" class="glass-input rounded-xl px-3 py-2.5 text-xs font-bold text-slate-300 focus:outline-none">
+                        <option value="all" class="bg-slate-900">전체 단어 보기</option>
+                        <option value="learning" class="bg-slate-900">학습중인 단어</option>
+                        <option value="mastered" class="bg-slate-900">암기완료 단어</option>
+                    </select>
+                    <button onclick="confirmResetWords()" class="text-xs text-rose-400 hover:text-rose-300 px-3.5 py-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 transition-colors font-bold">
+                        <i class="fa-solid fa-arrow-rotate-left mr-1"></i> 초기화
+                    </button>
+                </div>
+            </div>
+
+            <!-- Word Item List -->
+            <div id="word-list-container" class="space-y-3">
+                <!-- Populated via JavaScript -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950/80 border-t border-white/10 py-5 text-center text-xs text-slate-500 font-medium backdrop-blur-md relative">
+        <p>VocabMaster &copy; Upper-Elementary & Middle School Smart Vocabulary Engine</p>
+        
+        <!-- CHEAT MODE / NORMAL MODE TOGGLE BUTTON (Bottom Right) -->
+        <button id="cheat-toggle-btn" onclick="toggleCheatMode()" 
+                class="absolute right-3 bottom-3 px-3.5 py-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 font-bold text-xs sm:text-sm transition-all shadow-md flex items-center gap-1.5">
+            <i class="fa-solid fa-skull text-xs"></i>
+            <span id="cheat-btn-text">치트모드</span>
+        </button>
+    </footer>
+
+    <!-- MODAL 1: ADD / EDIT CUSTOM WORD -->
+    <div id="modal-add" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center hidden p-4">
+        <div class="glass-panel w-full max-w-lg rounded-3xl p-6 sm:p-8 space-y-4 max-h-[90vh] overflow-y-auto border border-white/15 shadow-2xl">
+            <div class="flex justify-between items-center border-b border-white/10 pb-3">
+                <h3 id="modal-title" class="font-extrabold text-lg text-white">새 커스텀 단어 추가</h3>
+                <button onclick="closeAddModal()" class="text-slate-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <form id="add-word-form" onsubmit="handleAddWord(event)" class="space-y-3 text-xs sm:text-sm">
+                <input type="hidden" id="edit-word-id" value="">
+                
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="sm:col-span-2">
+                        <label class="block font-bold text-slate-300 mb-1">영어 단어 <span class="text-rose-400">*</span></label>
+                        <input type="text" id="input-word" required placeholder="예: Adventure" class="w-full px-3.5 py-2.5 rounded-xl glass-input font-bold">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">품사</label>
+                        <input type="text" id="input-pos" placeholder="예: n., v." class="w-full px-3.5 py-2.5 rounded-xl glass-input">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">한글 뜻 <span class="text-rose-400">*</span></label>
+                        <input type="text" id="input-meaning" required placeholder="예: 모험" class="w-full px-3.5 py-2.5 rounded-xl glass-input font-bold">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">발음 표기</label>
+                        <input type="text" id="input-pronun" placeholder="예: [ədˈventʃər] 어드벤처" class="w-full px-3.5 py-2.5 rounded-xl glass-input font-mono">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-300 mb-1">연상 암기 팁 (Mnemonic)</label>
+                    <input type="text" id="input-tip" placeholder="예: '어디(Ad) 벤처(Venture)'기업을 찾아 모험을 떠나볼까?" class="w-full px-3.5 py-2.5 rounded-xl glass-input">
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-300 mb-1">예문 (영어)</label>
+                    <input type="text" id="input-example" placeholder="예: They went on an exciting adventure." class="w-full px-3.5 py-2.5 rounded-xl glass-input">
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-300 mb-1">예문 번역</label>
+                    <input type="text" id="input-example-trans" placeholder="예: 그들은 흥미진진한 모험을 떠났다." class="w-full px-3.5 py-2.5 rounded-xl glass-input">
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-300 mb-1">태그 (카테고리)</label>
+                    <input type="text" id="input-tag" placeholder="예: 초등고학년, 중등필수" class="w-full px-3.5 py-2.5 rounded-xl glass-input">
+                </div>
+
+                <div class="pt-3 flex space-x-2">
+                    <button type="button" onclick="closeAddModal()" class="w-1/2 py-2.5 rounded-xl border border-white/10 font-bold text-slate-300 hover:bg-slate-800">취소</button>
+                    <button type="submit" class="w-1/2 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 text-slate-950 font-extrabold hover:brightness-110 shadow-lg shadow-cyan-500/20">저장하기</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: PRESET PACKAGES LOADER -->
+    <div id="modal-preset" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center hidden p-4">
+        <div class="glass-panel w-full max-w-md rounded-3xl p-6 sm:p-8 space-y-4 border border-white/15 shadow-2xl">
+            <div class="flex justify-between items-center border-b border-white/10 pb-3">
+                <h3 class="font-extrabold text-lg text-white">어휘 패키지 불러오기</h3>
+                <button onclick="closePresetModal()" class="text-slate-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p class="text-xs text-slate-400 font-medium">선택한 패키지의 단어들이 단어장에 즉시 추가됩니다.</p>
+
+            <div class="space-y-3 pt-2">
+                <button onclick="loadPreset('intermediate')" class="w-full p-4 rounded-2xl border border-white/10 hover:border-cyan-500/50 bg-slate-900/60 hover:bg-cyan-500/10 text-left transition-all flex items-center justify-between group">
+                    <div>
+                        <h4 class="font-bold text-white text-sm group-hover:text-cyan-400">초등 고학년~중1 대표 필수 어휘 15선</h4>
+                        <p class="text-xs text-slate-400">Explore, Protect, Adventure, Creative, Patient 등</p>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-slate-500 group-hover:text-cyan-400"></i>
+                </button>
+                <button onclick="loadPreset('middleCore')" class="w-full p-4 rounded-2xl border border-white/10 hover:border-fuchsia-500/50 bg-slate-900/60 hover:bg-fuchsia-500/10 text-left transition-all flex items-center justify-between group">
+                    <div>
+                        <h4 class="font-bold text-white text-sm group-hover:text-fuchsia-400">중2~중3 핵심 교과서 영단어</h4>
+                        <p class="text-xs text-slate-400">Encourage, Valuable, Celebrate, Decide, Support 등</p>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-slate-500 group-hover:text-fuchsia-400"></i>
+                </button>
+                <button onclick="loadPreset('dailyAction')" class="w-full p-4 rounded-2xl border border-white/10 hover:border-emerald-500/50 bg-slate-900/60 hover:bg-emerald-500/10 text-left transition-all flex items-center justify-between group">
+                    <div>
+                        <h4 class="font-bold text-white text-sm group-hover:text-emerald-400">창의력 & 생각 표현 어휘</h4>
+                        <p class="text-xs text-slate-400">Discover, Challenge, Curious, Memory, Imagine 등</p>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-slate-500 group-hover:text-emerald-400"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // Upper-Elementary & Middle School Vocabulary Collection
+        const DEFAULT_INTERMEDIATE_WORDS = [
+            {
+                id: 'm1',
+                word: 'Explore',
+                pos: 'v.',
+                meaning: '탐험하다, 탐구하다',
+                pronun: '[ɪkˈsplɔːr] 익스플로어',
+                tip: '\'익스(밖으로) 플로어(Floor/바닥)\'를 다니며 새로운 세상을 탐험하다!',
+                example: 'We decided to explore the mysterious cave together.',
+                exampleTrans: '우리는 신비로운 동굴을 함께 탐험하기로 결정했다.',
+                tag: '중등필수',
+                mastered: false
+            },
+            {
+                id: 'm2',
+                word: 'Discover',
+                pos: 'v.',
+                meaning: '발견하다, 찾아내다',
+                pronun: '[dɪˈskʌvər] 디스커버',
+                tip: '커버(Cover/덮개)를 디스(Dis/없애서) 짠! 하고 숨겨진 보물을 발견하다!',
+                example: 'Scientists discovered a new species of butterfly.',
+                exampleTrans: '과학자들은 새로운 나비 종을 발견했다.',
+                tag: '초등고학년',
+                mastered: false
+            },
+            {
+                id: 'm3',
+                word: 'Protect',
+                pos: 'v.',
+                meaning: '보호하다, 지키다',
+                pronun: '[prəˈtekt] 프로텍트',
+                tip: '\'프로(Pro) 태권도 선수\'가 위험으로부터 우리를 안전하게 보호하다!',
+                example: 'We must protect nature and save energy.',
+                exampleTrans: '우리는 자연을 보호하고 에너지를 절약해야 한다.',
+                tag: '초등고학년',
+                mastered: false
+            },
+            {
+                id: 'm4',
+                word: 'Encourage',
+                pos: 'v.',
+                meaning: '격려하다, 용기를 북돋우다',
+                pronun: '[ɪnˈkɜːrɪdʒ] 인커리지',
+                tip: '\'인(In: 안에) 커리지(Courage: 용기)\'를 불어넣어 자신감을 격려하다!',
+                example: 'My teacher always encourages me to try new things.',
+                exampleTrans: '우리 선생님은 항상 내가 새로운 것에 도전하도록 격려해주신다.',
+                tag: '중등필수',
+                mastered: false
+            },
+            {
+                id: 'm5',
+                word: 'Challenge',
+                pos: 'n./v.',
+                meaning: '도전, 도전하다',
+                pronun: '[ˈtʃælɪndʒ] 챌린지',
+                tip: '\'챌린지(Challenge) 모드\'로 어려운 목표에 자신있게 도전해봐!',
+                example: 'Climbing the high mountain was a great challenge.',
+                exampleTrans: '높은 산을 오르는 것은 큰 도전이었다.',
+                tag: '초등고학년',
+                mastered: false
+            },
+            {
+                id: 'm6',
+                word: 'Adventure',
+                pos: 'n.',
+                meaning: '모험, 신나는 경험',
+                pronun: '[ədˈventʃər] 어드벤처',
+                tip: '어디(Ad) 벤처(Venture)기업을 찾아 흥미진진한 모험을 떠나볼까?',
+                example: 'Reading books can be an exciting adventure.',
+                exampleTrans: '책을 읽는 것은 흥미진진한 모험이 될 수 있다.',
+                tag: '초등고학년',
+                mastered: false
+            },
+            {
+                id: 'm7',
+                word: 'Curious',
+                pos: 'adj.',
+                meaning: '호기심이 많은, 궁금한',
+                pronun: '[ˈkjʊriəs] 큐리어스',
+                tip: '\'큐리(Curie/호기심 많은 아기)\'처럼 궁금해서 이것저것 물어보는!',
+                example: 'The curious cat looked into the small box.',
+                exampleTrans: '호기심 많은 고양이가 작은 상자 안을 들여다보았다.',
+                tag: '중등필수',
+                mastered: false
+            },
+            {
+                id: 'm8',
+                word: 'Patient',
+                pos: 'adj./n.',
+                meaning: '인내심 있는; 환자',
+                pronun: '[ˈpeɪʃnt] 페이셔트',
+                tip: '\'폐(Pa) 션트(시원하게)\' 나을 때까지 인내심 있게 기다리는 병원의 환자!',
+                example: 'Be patient while waiting for your turn.',
+                exampleTrans: '너의 순서를 기다리는 동안 인내심을 가져라.',
+                tag: '중등필수',
+                mastered: false
+            },
+            {
+                id: 'm9',
+                word: 'Memory',
+                pos: 'n.',
+                meaning: '기억, 추억, 기억력',
+                pronun: '[ˈmeməri] 메모리',
+                tip: '컴퓨터 메모리(Memory) 카드처럼 소중한 추억을 머릿속에 저장해!',
+                example: 'I have wonderful memories of our school trip.',
+                exampleTrans: '나는 우리 수학여행의 멋진 추억들을 가지고 있다.',
+                tag: '초등고학년',
+                mastered: false
+            },
+            {
+                id: 'm10',
+                word: 'Creative',
+                pos: 'adj.',
+                meaning: '창의적인, 독창적인',
+                pronun: '[kriˈeɪtɪv] 크리에이티브',
+                tip: '크리에이터(Creator)들처럼 새로운 아이디어를 만들어 내는 창의적인 사람!',
+                example: 'She always finds creative solutions to problems.',
+                exampleTrans: '그녀는 항상 문제에 대한 창의적인 해결책을 찾아낸다.',
+                tag: '중등필수',
+                mastered: false
+            },
+            {
+                id: 'm11',
+                word: 'Valuable',
+                pos: 'adj.',
+                meaning: '소중한, 가치 있는',
+                pronun: '[ˈvæljuəbl] 밸류어블',
+                tip: '밸류(Value: 가치)가 듬뿍 들어있어 정말 소중하고 가치 있는 보물!',
+                example: 'Time is one of the most valuable things we have.',
+                exampleTrans: '시간은 우리가 가진 가장 가치 있는 것 중 하나이다.',
+                tag: '중등필수',
+                mastered: false
+            },
+            {
+                id: 'm12',
+                word: 'Imagine',
+                pos: 'v.',
+                meaning: '상상하다, 마음에 그리다',
+                pronun: '[ɪˈmædʒɪn] 이매진',
+                tip: '이미지(Image)를 머릿속으로 떠올리며 마음에 상상해보다!',
+                example: 'Can you imagine living on Mars in the future?',
+                exampleTrans: '미래에 화성에서 사는 것을 상상할 수 있니?',
+                tag: '초등고학년',
+                mastered: false
+            },
+            {
+                id: 'm13',
+                word: 'Celebrate',
+                pos: 'v.',
+                meaning: '축하하다, 기념하다',
+                pronun: '[ˈselɪbreɪt] 셀러브레이트',
+                tip: '셀럽(Celeb)의 생일 파티에서 노래 부르고 축하하다!',
+                example: 'We gathered together to celebrate her birthday.',
+                exampleTrans: '우리는 그녀의 생일을 축하하기 위해 함께 모였다.',
+                tag: '초등고학년',
+                mastered: false
+            },
+            {
+                id: 'm14',
+                word: 'Decide',
+                pos: 'v.',
+                meaning: '결정하다, 마음먹다',
+                pronun: '[dɪˈsaɪd] 디사이드',
+                tip: '디자인(Design)을 어떻게 할지 망설이다가 마침내 결정하다!',
+                example: 'It was hard to decide which ice cream to buy.',
+                exampleTrans: '어떤 아이스크림을 살지 결정하기가 어려웠다.',
+                tag: '중등필수',
+                mastered: false
+            },
+            {
+                id: 'm15',
+                word: 'Support',
+                pos: 'v./n.',
+                meaning: '지지를 보내다, 지지하다, 받치다',
+                pronun: '[səˈpɔːrt] 서포트',
+                tip: '\'서포터즈(Supporters)\'가 되어 경기장에서 열렬히 지지를 보내다!',
+                example: 'My family always supports my passion for art.',
+                exampleTrans: '우리 가족은 미술에 대한 나의 열정을 항상 지지해준다.',
+                tag: '중등필수',
+                mastered: false
+            }
+        ];
+
+        // Additional Presets & Cheat Mode Collection
+        const PRESETS = {
+            intermediate: DEFAULT_INTERMEDIATE_WORDS,
+            middleCore: [
+                { id: 'p_mid1', word: 'Achieve', pos: 'v.', meaning: '성취하다, 이루다', pronun: '[əˈtʃiːv] 어치브', tip: '아침(Achieve) 일찍 일어나 목표를 멋지게 이뤄내다!', example: 'You can achieve anything if you work hard.', exampleTrans: '열심히 노력한다면 무엇이든 성취할 수 있다.', tag: '중등교과', mastered: false },
+                { id: 'p_mid2', word: 'Confident', pos: 'adj.', meaning: '자신감 있는, 확신하는', pronun: '[ˈkɑːnfɪdənt] 칸피던트', tip: '큰 소리로 발표할 수 있을 만큼 자신감으로 가득 찬!', example: 'He was confident about passing the English test.', exampleTrans: '그는 영어 시험에 합격할 것이라고 자신만만했다.', tag: '중등교과', mastered: false }
+            ],
+            dailyAction: [
+                { id: 'p_act1', word: 'Improve', pos: 'v.', meaning: '향상시키다, 개선하다', pronun: '[ɪmˈpruːv] 임프루브', tip: '매일 프루브(Prove: 증명)하며 실력을 쑥쑥 향상시키다!', example: 'Daily practice will improve your listening skills.', exampleTrans: '매일 연습하면 당신의 듣기 실력이 향상될 것입니다.', tag: '초등고학년', mastered: false },
+                { id: 'p_act2', word: 'Brave', pos: 'adj.', meaning: '용감한', pronun: '[breɪv] 브레이브', tip: '브레이크 없이 무서움에 맞서는 용감한 영웅!', example: 'The brave firefighter saved the little puppy.', exampleTrans: '용감한 소방관이 작은 강아지를 구했다.', tag: '초등고학년', mastered: false }
+            ],
+            cheatMode: [
+                { id: 'c1', word: 'Obfuscate', pos: 'v.', meaning: '애매하게 만들다, 다루기 어렵게 헷갈리게 하다', pronun: '[ˈɑːbfəskeɪt] 오브퍼스케이트', tip: '오버(Ob)해서 스케치(uscate)하다가 핵심 내용을 헷갈리게 만들다!', example: 'Do not try to obfuscate the truth with big words.', exampleTrans: '어려운 단어로 진실을 헷갈리게 만들지 마라.', tag: '🔥치트모드', mastered: false },
+                { id: 'c2', word: 'Supercilious', pos: 'adj.', meaning: '거만한, 남을 거들먹거리며 업신여기는', pronun: '[ˌsuːpərˈsɪliəs] 슈퍼실리어스', tip: '자신이 슈퍼(Super) 대단하다고 착각해 눈썹을 찌푸리며 거만한 표정을 짓다!', example: 'He gave a supercilious smile to everyone.', exampleTrans: '그는 모든 사람에게 거만한 미소를 지었다.', tag: '🔥치트모드', mastered: false },
+                { id: 'c3', word: 'Perspicacious', pos: 'adj.', meaning: '통찰력 있는, 상황을 단번에 빠르게 파악하는', pronun: '[ˌpɜːrspɪˈkeɪʃəs] 퍼스피케이셔스', tip: '패스(Pers)를 어디로 줄지 팍(pica) 알아채는 통찰력 있는 선수!', example: 'She is a perspicacious detective who solves mysteries quickly.', exampleTrans: '그녀는 미스터리를 빠르게 해결하는 통찰력 있는 탐정이다.', tag: '🔥치트모드', mastered: false },
+                { id: 'c4', word: 'Sesquipedalian', pos: 'adj.', meaning: '엄청나게 긴 단어를 사용하는, 길고 복잡한', pronun: '[ˌseskwɪpɪˈdeɪliən] 세스퀴피데일리언', tip: '단어 자체가 발음하기도 힘들 만큼 미치도록 긴 괴물 단어!', example: 'The professor liked to use sesquipedalian terms in class.', exampleTrans: '교수님은 수업 시간에 엄청나게 긴 단어들을 사용하는 것을 좋아했다.', tag: '🔥치트모드', mastered: false },
+                { id: 'c5', word: 'Surreptitious', pos: 'adj.', meaning: '은밀한, 몰래 슬쩍 하는', pronun: '[ˌsɜːrəpˈtɪʃəs] 서렙티셔스', tip: '슬그머니 서랍(Surrep)을 열어 과자를 몰래 먹는 은밀한 행동!', example: 'They shared a surreptitious glance across the room.', exampleTrans: '그들은 방 건너편으로 은밀한 눈빛을 주고받았다.', tag: '🔥치트모드', mastered: false },
+                { id: 'c6', word: 'Inchoate', pos: 'adj.', meaning: '이제 막 시작된, 아직 미완성인', pronun: '[ɪnˈkoʊət] 인코에이트', tip: '인코딩(Inco)이 8%밖에 안 되어 아직 막 시작된 미완성 상태!', example: 'Her ideas are still inchoate and need more details.', exampleTrans: '그녀의 아이디어는 아직 미완성이라 더 구체적인 내용이 필요하다.', tag: '🔥치트모드', mastered: false },
+                { id: 'c7', word: 'Vicissitude', pos: 'adj./n.', meaning: '우여곡절, 변덕스러운 파도 같은 변화', pronun: '[vɪˈsɪsɪtuːd] 비시시튜드', tip: '비(Vi)가 오고 바람이 부는 인생의 온갖 우여곡절과 변화!', example: 'They stayed together through all the vicissitudes of life.', exampleTrans: '그들은 인생의 모든 우여곡절 속에서도 함께 버텼다.', tag: '🔥치트모드', mastered: false },
+                { id: 'c8', word: 'Pernicious', pos: 'adj.', meaning: '치명적인, 서서히 해를 입히는', pronun: '[pərˈnɪʃəs] 퍼니셔스', tip: '퍼니셔(Punisher)처럼 서서히 사람을 치명적으로 해롭게 만드는 위험!', example: 'Fake news has a pernicious influence on young students.', exampleTrans: '가짜 뉴스는 어린 학생들에게 치명적인 영향을 미친다.', tag: '🔥치트모드', mastered: false }
+            ]
+        };
+
+        // State Variables
+        let words = [];
+        let filteredIndices = [];
+        let currentIndex = 0;
+        let currentFilter = 'all';
+
+        // Typing Test States
+        let typingQueue = [];
+        let currentTypingStep = 0;
+        let typingScore = 0;
+        let typingStreak = 0;
+        let hintClickCount = 0;
+
+        // Infinite Quiz States
+        let infiniteCorrectCount = 0;
+        let infiniteTotalCount = 0;
+        let infiniteStreak = 0;
+        let infiniteBestStreak = 0;
+        let currentInfiniteTarget = null;
+        let currentInfiniteDir = 'E2K'; // 'E2K' or 'K2E'
+
+        // Cheat Mode State
+        let isCheatModeActive = false;
+
+        // Initialize App
+        window.onload = function() {
+            loadWordsFromStorage();
+            updateOverallProgress();
+            setFilter('all');
+        };
+
+        // Storage Operations
+        function loadWordsFromStorage() {
+            const stored = localStorage.getItem('vocab_master_mid_words');
+            if (stored) {
+                try {
+                    words = JSON.parse(stored);
+                } catch (e) {
+                    words = [...DEFAULT_INTERMEDIATE_WORDS];
+                }
+            } else {
+                words = [...DEFAULT_INTERMEDIATE_WORDS];
+                saveWordsToStorage();
+            }
+        }
+
+        function saveWordsToStorage() {
+            localStorage.setItem('vocab_master_mid_words', JSON.stringify(words));
+            updateOverallProgress();
+        }
+
+        function updateOverallProgress() {
+            if (words.length === 0) {
+                document.getElementById('overall-progress-text').innerText = '0% (0/0)';
+                document.getElementById('overall-progress-bar').style.width = '0%';
+                return;
+            }
+            const masteredCount = words.filter(w => w.mastered).length;
+            const percent = Math.round((masteredCount / words.length) * 100);
+            
+            document.getElementById('overall-progress-text').innerText = `${percent}% (${masteredCount}/${words.length})`;
+            document.getElementById('overall-progress-bar').style.width = `${percent}%`;
+        }
+
+        // Tab Navigation Switcher
+        function switchTab(tab) {
+            const tabs = ['flashcard', 'typing', 'quiz', 'list'];
+            tabs.forEach(t => {
+                const sec = document.getElementById(`section-${t}`);
+                const btn = document.getElementById(`nav-${t}`);
+                if (t === tab) {
+                    sec.classList.remove('hidden');
+                    btn.className = "px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl transition-all text-cyan-400 bg-slate-800 shadow-md border border-white/10 font-bold";
+                } else {
+                    sec.classList.add('hidden');
+                    btn.className = "px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl transition-all text-slate-400 hover:text-white font-semibold";
+                }
+            });
+
+            if (tab === 'typing') startTypingTest();
+            if (tab === 'quiz') startInfiniteQuiz();
+            if (tab === 'list') renderWordList();
+        }
+
+        // --- FLASHCARD MODE LOGIC ---
+        function setFilter(filter) {
+            currentFilter = filter;
+            ['all', 'learning', 'mastered'].forEach(f => {
+                const b = document.getElementById(`filter-${f}`);
+                if (f === filter) {
+                    b.className = "px-3 py-1.5 rounded-xl bg-slate-800 text-white font-bold border border-white/10";
+                } else {
+                    b.className = "px-3 py-1.5 rounded-xl text-slate-400 hover:text-white font-semibold";
+                }
+            });
+
+            applyFilter();
+        }
+
+        function applyFilter() {
+            filteredIndices = [];
+            words.forEach((w, idx) => {
+                if (currentFilter === 'all') filteredIndices.push(idx);
+                else if (currentFilter === 'learning' && !w.mastered) filteredIndices.push(idx);
+                else if (currentFilter === 'mastered' && w.mastered) filteredIndices.push(idx);
+            });
+
+            currentIndex = 0;
+            renderFlashcard();
+        }
+
+        function renderFlashcard() {
+            const box = document.getElementById('flashcard-box');
+            const controls = document.getElementById('flashcard-controls');
+            const empty = document.getElementById('flashcard-empty');
+            const inner = document.getElementById('flashcard-inner');
+
+            inner.classList.remove('rotate-y-180');
+
+            if (filteredIndices.length === 0) {
+                box.classList.add('hidden');
+                controls.classList.add('hidden');
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            box.classList.remove('hidden');
+            controls.classList.remove('hidden');
+            empty.classList.add('hidden');
+
+            const item = words[filteredIndices[currentIndex]];
+
+            document.getElementById('card-tag').innerText = item.tag || '중등필수';
+            document.getElementById('card-pos').innerText = item.pos || '';
+            document.getElementById('card-word').innerText = item.word;
+            document.getElementById('card-pronun').innerText = item.pronun || '';
+            
+            document.getElementById('card-back-word').innerText = item.word;
+            document.getElementById('card-meaning').innerText = item.meaning;
+            document.getElementById('card-tip').innerText = item.tip || '작성된 암기 팁이 없습니다.';
+            document.getElementById('card-example').innerText = item.example ? `"${item.example}"` : '';
+            document.getElementById('card-example-trans').innerText = item.exampleTrans || '';
+
+            document.getElementById('card-counter').innerText = `${currentIndex + 1} / ${filteredIndices.length}`;
+        }
+
+        function flipCard() {
+            document.getElementById('flashcard-inner').classList.toggle('rotate-y-180');
+        }
+
+        function nextCard() {
+            if (filteredIndices.length === 0) return;
+            currentIndex = (currentIndex + 1) % filteredIndices.length;
+            renderFlashcard();
+        }
+
+        function prevCard() {
+            if (filteredIndices.length === 0) return;
+            currentIndex = (currentIndex - 1 + filteredIndices.length) % filteredIndices.length;
+            renderFlashcard();
+        }
+
+        function shuffleCards() {
+            for (let i = filteredIndices.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [filteredIndices[i], filteredIndices[j]] = [filteredIndices[j], filteredIndices[i]];
+            }
+            currentIndex = 0;
+            renderFlashcard();
+        }
+
+        function markCurrentMastered(status) {
+            if (filteredIndices.length === 0) return;
+            const targetIdx = filteredIndices[currentIndex];
+            words[targetIdx].mastered = status;
+            saveWordsToStorage();
+
+            if (currentFilter !== 'all') {
+                applyFilter();
+            } else {
+                nextCard();
+            }
+        }
+
+        // --- TTS SOUND SYSTEM ---
+        function speakWord() {
+            if (filteredIndices.length === 0) return;
+            const item = words[filteredIndices[currentIndex]];
+            speakText(item.word);
+        }
+
+        function speakTypingTarget() {
+            if (!typingQueue[currentTypingStep]) return;
+            speakText(typingQueue[currentTypingStep].word);
+        }
+
+        function speakQuizWord() {
+            if (!currentInfiniteTarget) return;
+            speakText(currentInfiniteTarget.word);
+        }
+
+        function speakText(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.85;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function speakKoreanText(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'ko-KR';
+                utterance.rate = 1.0;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        // --- SECTION 2: SPELLING / TYPING TEST MODE ---
+        function startTypingTest() {
+            if (words.length === 0) {
+                document.getElementById('typing-body').classList.add('hidden');
+                document.getElementById('typing-result').classList.remove('hidden');
+                document.getElementById('typing-score-text').innerText = '테스트를 진행하려면 먼저 단어를 추가해주세요!';
+                return;
+            }
+
+            document.getElementById('typing-body').classList.remove('hidden');
+            document.getElementById('typing-result').classList.add('hidden');
+
+            const totalQ = Math.min(10, words.length);
+            typingQueue = [...words].sort(() => 0.5 - Math.random()).slice(0, totalQ);
+
+            currentTypingStep = 0;
+            typingScore = 0;
+            typingStreak = 0;
+            document.getElementById('typing-streak').innerText = '0';
+
+            renderTypingQuestion();
+        }
+
+        function renderTypingQuestion() {
+            const target = typingQueue[currentTypingStep];
+            hintClickCount = 0;
+
+            document.getElementById('typing-step').innerText = `${currentTypingStep + 1} / ${typingQueue.length}`;
+            document.getElementById('typing-pos').innerText = target.pos || 'VOCABULARY';
+            document.getElementById('typing-meaning').innerText = target.meaning;
+            document.getElementById('typing-tip').innerHTML = `<i class="fa-solid fa-lightbulb text-amber-400 mr-1"></i> ${target.tip || '암기 팁이 없습니다.'}`;
+            
+            // Blanked Example Sentence
+            if (target.example) {
+                const regex = new RegExp(target.word, 'gi');
+                const blanked = target.example.replace(regex, '______');
+                document.getElementById('typing-example').innerText = `"${blanked}"`;
+                document.getElementById('typing-example').classList.remove('hidden');
+            } else {
+                document.getElementById('typing-example').classList.add('hidden');
+            }
+
+            const input = document.getElementById('typing-input');
+            input.value = '';
+            input.focus();
+
+            const feedback = document.getElementById('typing-feedback');
+            feedback.classList.add('hidden');
+            document.getElementById('hint-count').innerText = '0';
+        }
+
+        function showTypingHint() {
+            const target = typingQueue[currentTypingStep];
+            const input = document.getElementById('typing-input');
+            
+            hintClickCount++;
+            document.getElementById('hint-count').innerText = hintClickCount;
+
+            const wordLen = target.word.length;
+            const revealedChars = Math.min(hintClickCount, wordLen);
+            
+            input.placeholder = target.word.substring(0, revealedChars) + '•'.repeat(wordLen - revealedChars);
+            input.focus();
+        }
+
+        function handleTypingSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('typing-input');
+            const feedback = document.getElementById('typing-feedback');
+            const target = typingQueue[currentTypingStep];
+
+            const userAns = input.value.trim().toLowerCase();
+            const correctAns = target.word.trim().toLowerCase();
+
+            feedback.classList.remove('hidden');
+
+            if (userAns === correctAns) {
+                // Correct Answer
+                feedback.className = "p-4 rounded-2xl text-center text-xs sm:text-sm font-bold border border-emerald-500/40 bg-emerald-500/20 text-emerald-300 animate-bounce";
+                feedback.innerHTML = `<i class="fa-solid fa-circle-check mr-1.5"></i> 정답입니다! <strong>${target.word}</strong> ${target.pronun || ''}`;
+                
+                speakText(target.word);
+                typingScore++;
+                typingStreak++;
+                document.getElementById('typing-streak').innerText = typingStreak;
+
+                setTimeout(() => {
+                    currentTypingStep++;
+                    if (currentTypingStep < typingQueue.length) {
+                        renderTypingQuestion();
+                    } else {
+                        showTypingResult();
+                    }
+                }, 1200);
+
+            } else {
+                // Wrong Answer
+                feedback.className = "p-4 rounded-2xl text-center text-xs sm:text-sm font-bold border border-rose-500/40 bg-rose-500/20 text-rose-300 animate-shake";
+                feedback.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1.5"></i> 오답입니다! 올바른 스펠링: <strong class="text-white underline">${target.word}</strong>`;
+                
+                typingStreak = 0;
+                document.getElementById('typing-streak').innerText = '0';
+
+                setTimeout(() => {
+                    currentTypingStep++;
+                    if (currentTypingStep < typingQueue.length) {
+                        renderTypingQuestion();
+                    } else {
+                        showTypingResult();
+                    }
+                }, 2000);
+            }
+        }
+
+        function showTypingResult() {
+            document.getElementById('typing-body').classList.add('hidden');
+            document.getElementById('typing-result').classList.remove('hidden');
+            document.getElementById('typing-score-text').innerText = `총 ${typingQueue.length}개 단어 중 ${typingScore}개를 정확히 맞추셨습니다! (${Math.round((typingScore/typingQueue.length)*100)}점)`;
+        }
+
+        // --- SECTION 3: INFINITE DUAL DIRECTION QUIZ MODE WITH DUOLINGO OVERLAY ---
+        function startInfiniteQuiz() {
+            if (words.length < 4) {
+                document.getElementById('quiz-body').classList.add('hidden');
+                document.getElementById('quiz-empty-warning').classList.remove('hidden');
+                return;
+            }
+
+            document.getElementById('quiz-body').classList.remove('hidden');
+            document.getElementById('quiz-empty-warning').classList.add('hidden');
+
+            renderNextInfiniteQuestion();
+        }
+
+        function updateInfiniteStats() {
+            document.getElementById('infinite-correct').innerText = infiniteCorrectCount;
+            document.getElementById('infinite-total').innerText = infiniteTotalCount;
+            document.getElementById('infinite-streak').innerText = `🔥 ${infiniteStreak}`;
+            document.getElementById('infinite-best-streak').innerText = `🏆 ${infiniteBestStreak}`;
+
+            const accuracy = infiniteTotalCount === 0 ? 0 : Math.round((infiniteCorrectCount / infiniteTotalCount) * 100);
+            document.getElementById('infinite-accuracy').innerText = `정답률: ${accuracy}%`;
+        }
+
+        function renderNextInfiniteQuestion() {
+            if (words.length < 4) return;
+
+            // Pick random target word
+            const randIdx = Math.floor(Math.random() * words.length);
+            currentInfiniteTarget = words[randIdx];
+
+            // Alternate direction randomly
+            currentInfiniteDir = Math.random() < 0.5 ? 'E2K' : 'K2E';
+
+            const badge = document.getElementById('quiz-badge');
+            const prompt = document.getElementById('quiz-direction-prompt');
+            const questionText = document.getElementById('quiz-question');
+            const subText = document.getElementById('quiz-subtext');
+            const audioBtn = document.getElementById('quiz-audio-btn');
+
+            if (currentInfiniteDir === 'E2K') {
+                badge.innerHTML = '<i class="fa-solid fa-infinity"></i> 🔤 영어 ➔ 🇰🇷 한글';
+                badge.className = "px-3 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 font-extrabold flex items-center gap-1.5";
+                prompt.innerText = "이 영단어의 알맞은 한글 뜻을 고르세요";
+                questionText.innerText = currentInfiniteTarget.word;
+                subText.innerText = `${currentInfiniteTarget.pos || ''} ${currentInfiniteTarget.pronun || ''}`;
+                subText.classList.remove('hidden');
+                audioBtn.classList.remove('hidden');
+            } else {
+                badge.innerHTML = '<i class="fa-solid fa-infinity"></i> 🇰🇷 한글 ➔ 🔤 영어';
+                badge.className = "px-3 py-1.5 rounded-full bg-fuchsia-500/10 border border-fuchsia-500/30 text-fuchsia-300 font-extrabold flex items-center gap-1.5";
+                prompt.innerText = "이 뜻에 해당하는 알맞은 영단어를 고르세요";
+                questionText.innerText = currentInfiniteTarget.meaning;
+                subText.classList.add('hidden');
+                audioBtn.classList.add('hidden');
+            }
+
+            // Generate 4 options (1 correct, 3 wrong choices)
+            let options = [currentInfiniteTarget];
+            const others = words.filter(w => w.id !== currentInfiniteTarget.id).sort(() => 0.5 - Math.random());
+            for (let i = 0; i < Math.min(3, others.length); i++) {
+                options.push(others[i]);
+            }
+            options.sort(() => 0.5 - Math.random());
+
+            const container = document.getElementById('quiz-options');
+            container.innerHTML = '';
+
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "w-full py-3.5 px-4 rounded-2xl border border-white/10 glass-card hover:border-cyan-500/50 hover:bg-cyan-500/10 text-white font-bold text-sm sm:text-base transition-all text-left flex justify-between items-center";
+                btn.onclick = () => checkInfiniteQuizAnswer(opt.id === currentInfiniteTarget.id, btn);
+                
+                if (currentInfiniteDir === 'E2K') {
+                    btn.innerHTML = `<span>${opt.meaning}</span>`;
+                } else {
+                    btn.innerHTML = `
+                        <span>${opt.word}</span>
+                        <span class="text-xs text-slate-400 font-mono">${opt.pos || ''} ${opt.pronun || ''}</span>
+                    `;
+                }
+                container.appendChild(btn);
+            });
+
+            updateInfiniteStats();
+        }
+
+        function checkInfiniteQuizAnswer(isCorrect, buttonElem) {
+            const btns = document.querySelectorAll('#quiz-options button');
+            btns.forEach(b => b.disabled = true);
+
+            infiniteTotalCount++;
+
+            const card = document.getElementById('quiz-main-card');
+            const overlay = document.getElementById('duo-overlay');
+            const bubble = document.getElementById('duo-bubble');
+            const ebLeft = document.getElementById('duo-eyebrow-left');
+            const ebRight = document.getElementById('duo-eyebrow-right');
+
+            if (isCorrect) {
+                // CORRECT ANSWER
+                buttonElem.classList.remove('border-white/10');
+                buttonElem.classList.add('bg-emerald-500', 'text-slate-950', 'border-emerald-400');
+                
+                infiniteCorrectCount++;
+                infiniteStreak++;
+                if (infiniteStreak > infiniteBestStreak) {
+                    infiniteBestStreak = infiniteStreak;
+                }
+
+                // Happy Duolingo Celebration
+                bubble.innerText = "오~ 좀 치는데? 🎉";
+                bubble.className = "speech-bubble-tail-happy relative bg-emerald-400 text-slate-950 font-black text-2xl sm:text-3xl px-6 py-4 rounded-3xl shadow-2xl border-4 border-white mb-4 text-center tracking-tight animate-bounce";
+                ebLeft.setAttribute('d', 'M 48 75 Q 70 55 92 75');
+                ebRight.setAttribute('d', 'M 108 75 Q 130 55 152 75');
+
+                overlay.classList.remove('hidden');
+                speakKoreanText("오 좀 치는데!");
+
+                setTimeout(() => {
+                    overlay.classList.add('hidden');
+                    renderNextInfiniteQuestion();
+                }, 1200);
+
+            } else {
+                // WRONG ANSWER -> FULL RED SCREEN FLASH & ANGRY DUOLINGO POPUP
+                buttonElem.classList.remove('border-white/10');
+                buttonElem.classList.add('bg-rose-500', 'text-white', 'border-rose-400');
+                card.classList.add('animate-shake');
+                document.body.classList.add('wrong-flash');
+
+                infiniteStreak = 0;
+
+                // Angry Duolingo Popup
+                bubble.innerText = "이것도 못 풀어? 🦉🔥";
+                bubble.className = "speech-bubble-tail relative bg-rose-500 text-slate-950 font-black text-2xl sm:text-3xl px-6 py-4 rounded-3xl shadow-2xl border-4 border-white mb-4 text-center tracking-tight animate-bounce";
+                ebLeft.setAttribute('d', 'M 48 65 L 92 80');
+                ebRight.setAttribute('d', 'M 152 65 L 108 80');
+
+                overlay.classList.remove('hidden');
+                speakKoreanText("이것도 못 풀어?");
+
+                setTimeout(() => {
+                    document.body.classList.remove('wrong-flash');
+                    card.classList.remove('animate-shake');
+                    overlay.classList.add('hidden');
+                    renderNextInfiniteQuestion();
+                }, 1800);
+            }
+
+            updateInfiniteStats();
+        }
+
+        // --- WORD LIST MODE ---
+        function renderWordList() {
+            const container = document.getElementById('word-list-container');
+            const search = document.getElementById('search-input').value.toLowerCase();
+            const filter = document.getElementById('list-filter').value;
+
+            container.innerHTML = '';
+
+            const list = words.filter(w => {
+                const matchSearch = w.word.toLowerCase().includes(search) || 
+                                    w.meaning.toLowerCase().includes(search) || 
+                                    (w.tag && w.tag.toLowerCase().includes(search));
+                const matchFilter = filter === 'all' || 
+                                    (filter === 'mastered' && w.mastered) || 
+                                    (filter === 'learning' && !w.mastered);
+                return matchSearch && matchFilter;
+            });
+
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 glass-panel rounded-2xl text-slate-400 text-xs font-semibold">
+                        검색 결과가 없거나 저장된 단어가 없습니다.
+                    </div>
+                `;
+                return;
+            }
+
+            list.forEach(w => {
+                const item = document.createElement('div');
+                item.className = "glass-panel p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-cyan-500/40 transition-colors";
+                item.innerHTML = `
+                    <div class="flex items-start space-x-3">
+                        <button onclick="toggleMastered('${w.id}')" title="암기 상태 전환" class="mt-0.5 text-lg ${w.mastered ? 'text-emerald-400' : 'text-slate-600 hover:text-slate-400'}">
+                            <i class="fa-solid ${w.mastered ? 'fa-circle-check' : 'fa-circle'}"></i>
+                        </button>
+                        <div>
+                            <div class="flex items-center space-x-2">
+                                <h4 class="font-extrabold text-white text-base">${w.word}</h4>
+                                <span class="text-xs text-fuchsia-400 font-mono">${w.pos || ''}</span>
+                                <span class="text-xs font-mono text-slate-400">${w.pronun || ''}</span>
+                                <span class="text-[10px] px-2 py-0.5 bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 rounded-md font-bold">${w.tag || '일반'}</span>
+                            </div>
+                            <p class="text-xs sm:text-sm font-bold text-amber-300 mt-0.5">${w.meaning}</p>
+                            ${w.tip ? `<p class="text-xs text-indigo-200 mt-1"><i class="fa-solid fa-lightbulb text-amber-400 mr-1"></i>${w.tip}</p>` : ''}
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-1.5 justify-end pt-2 sm:pt-0 border-t sm:border-t-0 border-white/10">
+                        <button onclick="speakText('${w.word}')" title="발음 듣기" class="w-8 h-8 rounded-lg bg-slate-900 border border-white/10 hover:border-cyan-500 text-slate-300 hover:text-cyan-400 flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </button>
+                        <button onclick="openEditModal('${w.id}')" title="단어 수정" class="w-8 h-8 rounded-lg bg-slate-900 border border-white/10 hover:border-amber-500 text-slate-300 hover:text-amber-400 flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </button>
+                        <button onclick="deleteWord('${w.id}')" title="단어 삭제" class="w-8 h-8 rounded-lg bg-slate-900 border border-white/10 hover:border-rose-500 text-slate-300 hover:text-rose-400 flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function toggleMastered(id) {
+            const target = words.find(w => w.id === id);
+            if (target) {
+                target.mastered = !target.mastered;
+                saveWordsToStorage();
+                renderWordList();
+                applyFilter();
+            }
+        }
+
+        function deleteWord(id) {
+            words = words.filter(w => w.id !== id);
+            saveWordsToStorage();
+            renderWordList();
+            applyFilter();
+        }
+
+        function confirmResetWords() {
+            if (confirm('정말로 초중등 필수 어휘 패키지로 초기화하시겠습니까?')) {
+                words = [...DEFAULT_INTERMEDIATE_WORDS];
+                isCheatModeActive = false;
+                updateCheatButtonUI();
+                saveWordsToStorage();
+                renderWordList();
+                applyFilter();
+            }
+        }
+
+        // --- MODAL CONTROLS ---
+        function openAddModal() {
+            document.getElementById('modal-title').innerText = "새 커스텀 단어 추가";
+            document.getElementById('edit-word-id').value = "";
+            document.getElementById('add-word-form').reset();
+            document.getElementById('modal-add').classList.remove('hidden');
+        }
+
+        function openEditModal(id) {
+            const item = words.find(w => w.id === id);
+            if (!item) return;
+
+            document.getElementById('modal-title').innerText = "단어 정보 수정";
+            document.getElementById('edit-word-id').value = item.id;
+            document.getElementById('input-word').value = item.word;
+            document.getElementById('input-pos').value = item.pos || "";
+            document.getElementById('input-meaning').value = item.meaning;
+            document.getElementById('input-pronun').value = item.pronun || "";
+            document.getElementById('input-tip').value = item.tip || "";
+            document.getElementById('input-example').value = item.example || "";
+            document.getElementById('input-example-trans').value = item.exampleTrans || "";
+            document.getElementById('input-tag').value = item.tag || "";
+
+            document.getElementById('modal-add').classList.remove('hidden');
+        }
+
+        function closeAddModal() {
+            document.getElementById('modal-add').classList.add('hidden');
+            document.getElementById('add-word-form').reset();
+        }
+
+        function handleAddWord(e) {
+            e.preventDefault();
+            const editId = document.getElementById('edit-word-id').value;
+
+            if (editId) {
+                const target = words.find(w => w.id === editId);
+                if (target) {
+                    target.word = document.getElementById('input-word').value.trim();
+                    target.pos = document.getElementById('input-pos').value.trim();
+                    target.meaning = document.getElementById('input-meaning').value.trim();
+                    target.pronun = document.getElementById('input-pronun').value.trim();
+                    target.tip = document.getElementById('input-tip').value.trim();
+                    target.example = document.getElementById('input-example').value.trim();
+                    target.exampleTrans = document.getElementById('input-example-trans').value.trim();
+                    target.tag = document.getElementById('input-tag').value.trim() || '커스텀';
+                }
+            } else {
+                const newWord = {
+                    id: Date.now().toString(),
+                    word: document.getElementById('input-word').value.trim(),
+                    pos: document.getElementById('input-pos').value.trim(),
+                    meaning: document.getElementById('input-meaning').value.trim(),
+                    pronun: document.getElementById('input-pronun').value.trim(),
+                    tip: document.getElementById('input-tip').value.trim(),
+                    example: document.getElementById('input-example').value.trim(),
+                    exampleTrans: document.getElementById('input-example-trans').value.trim(),
+                    tag: document.getElementById('input-tag').value.trim() || '커스텀',
+                    mastered: false
+                };
+                words.unshift(newWord);
+            }
+
+            saveWordsToStorage();
+            closeAddModal();
+            applyFilter();
+            renderWordList();
+        }
+
+        function openPresetModal() {
+            document.getElementById('modal-preset').classList.remove('hidden');
+        }
+        function closePresetModal() {
+            document.getElementById('modal-preset').classList.add('hidden');
+        }
+
+        function loadPreset(key) {
+            const presetItems = PRESETS[key] || [];
+
+            presetItems.forEach(item => {
+                if (!words.some(w => w.word.toLowerCase() === item.word.toLowerCase())) {
+                    words.push({ ...item, id: Date.now().toString() + Math.random().toString(36).substr(2, 4) });
+                }
+            });
+
+            saveWordsToStorage();
+            closePresetModal();
+            applyFilter();
+            renderWordList();
+        }
+
+        // --- CHEAT MODE TOGGLE SYSTEM ---
+        function toggleCheatMode() {
+            if (!isCheatModeActive) {
+                // ACTIVATE CHEAT MODE (SAT/GRE Words)
+                isCheatModeActive = true;
+                words = [...PRESETS.cheatMode];
+                saveWordsToStorage();
+                updateCheatButtonUI();
+                applyFilter();
+                renderWordList();
+
+                // Trigger Duolingo Threat Overlay
+                const overlay = document.getElementById('duo-overlay');
+                const bubble = document.getElementById('duo-bubble');
+                const ebLeft = document.getElementById('duo-eyebrow-left');
+                const ebRight = document.getElementById('duo-eyebrow-right');
+
+                bubble.innerText = "감당할 수 있겠어? 🔥😈";
+                bubble.className = "speech-bubble-tail relative bg-purple-600 text-white font-black text-2xl sm:text-3xl px-6 py-4 rounded-3xl shadow-2xl border-4 border-amber-400 mb-4 text-center tracking-tight animate-bounce";
+                ebLeft.setAttribute('d', 'M 48 60 L 92 80');
+                ebRight.setAttribute('d', 'M 152 60 L 108 80');
+
+                overlay.classList.remove('hidden');
+                document.body.classList.add('wrong-flash');
+                speakKoreanText("감당할 수 있겠어?");
+
+                setTimeout(() => {
+                    document.body.classList.remove('wrong-flash');
+                    overlay.classList.add('hidden');
+                }, 2500);
+
+            } else {
+                // DEACTIVATE CHEAT MODE (Restore Normal Words)
+                isCheatModeActive = false;
+                words = [...DEFAULT_INTERMEDIATE_WORDS];
+                saveWordsToStorage();
+                updateCheatButtonUI();
+                applyFilter();
+                renderWordList();
+
+                // Trigger Duolingo Relief Popup
+                const overlay = document.getElementById('duo-overlay');
+                const bubble = document.getElementById('duo-bubble');
+                const ebLeft = document.getElementById('duo-eyebrow-left');
+                const ebRight = document.getElementById('duo-eyebrow-right');
+
+                bubble.innerText = "겁먹었구나? 😉✨";
+                bubble.className = "speech-bubble-tail-happy relative bg-cyan-500 text-slate-950 font-black text-2xl sm:text-3xl px-6 py-4 rounded-3xl shadow-2xl border-4 border-white mb-4 text-center tracking-tight animate-bounce";
+                ebLeft.setAttribute('d', 'M 48 75 Q 70 55 92 75');
+                ebRight.setAttribute('d', 'M 108 75 Q 130 55 152 75');
+
+                overlay.classList.remove('hidden');
+                speakKoreanText("겁먹었구나?");
+
+                setTimeout(() => {
+                    overlay.classList.add('hidden');
+                }, 1800);
+            }
+        }
+
+        function updateCheatButtonUI() {
+            const btn = document.getElementById('cheat-toggle-btn');
+            const text = document.getElementById('cheat-btn-text');
+            const badge = document.getElementById('difficulty-badge');
+
+            if (isCheatModeActive) {
+                btn.className = "absolute right-3 bottom-3 px-3.5 py-1.5 rounded-xl border border-cyan-500/40 bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 font-bold text-xs sm:text-sm transition-all shadow-md flex items-center gap-1.5";
+                btn.innerHTML = `<i class="fa-solid fa-rotate-left text-xs"></i> <span>일반모드 (취소)</span>`;
+                badge.innerText = "SAT/GRE 극상";
+                badge.className = "text-[10px] px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 font-bold uppercase tracking-wider";
+            } else {
+                btn.className = "absolute right-3 bottom-3 px-3.5 py-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 font-bold text-xs sm:text-sm transition-all shadow-md flex items-center gap-1.5";
+                btn.innerHTML = `<i class="fa-solid fa-skull text-xs"></i> <span>치트모드</span>`;
+                badge.innerText = "초중등";
+                badge.className = "text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 font-bold uppercase tracking-wider";
+            }
+        }
+    </script>
+</body>
+</html>

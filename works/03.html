@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta name="robots" content="noindex, nofollow">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>클린 스트리트 Pro - 지능형 가상 관제 & AI 무단투기 신고 플랫폼</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- FontAwesome Icons CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  
+  <style>
+    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+    * { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif; }
+    
+    .pulse-live {
+      animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    @keyframes scan {
+      0% { top: 0%; }
+      50% { top: 100%; }
+      100% { top: 0%; }
+    }
+    .scan-line {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: rgba(239, 68, 68, 0.85);
+      box-shadow: 0 0 12px rgba(239, 68, 68, 1);
+      animation: scan 2.5s linear infinite;
+    }
+
+    .pin-bounce {
+      animation: bounce 1s infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    /* custom scrollbar */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between select-none">
+
+  <!-- 상단 헤더 -->
+  <header class="bg-slate-900/95 backdrop-blur border-b border-slate-800 sticky top-0 z-40 px-4 py-3 shadow-2xl">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="p-2.5 bg-gradient-to-tr from-indigo-600 to-violet-600 text-white rounded-xl shadow-lg shadow-indigo-500/20">
+          <i class="fa-solid fa-shield-cat text-xl"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-base md:text-lg text-white flex items-center gap-2">
+            클린 스트리트 Pro (지능형 관제 센터)
+            <span class="px-2.5 py-0.5 text-xs bg-red-500/20 text-red-400 border border-red-500/30 rounded-full pulse-live flex items-center gap-1 font-semibold">
+              <span class="w-1.5 h-1.5 bg-red-500 rounded-full"></span> 24H 실시간 감시중
+            </span>
+          </h1>
+          <p class="text-xs text-slate-400">AI 기반 쓰레기 무단투기 자동 인식 및 실시간 과태료 처리 플랫폼</p>
+        </div>
+      </div>
+      
+      <div class="flex items-center gap-2">
+        <button onclick="toggleHeatmap()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs md:text-sm px-3 py-2 rounded-lg font-medium transition flex items-center gap-1.5 border border-slate-700">
+          <i class="fa-solid fa-fire text-amber-400"></i> <span id="heatmap-btn-text">위험구역 열지도</span>
+        </button>
+        <button onclick="openMultiCCTVModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs md:text-sm px-3 py-2 rounded-lg font-medium transition flex items-center gap-1.5 border border-slate-700">
+          <i class="fa-solid fa-border-all text-indigo-400"></i> 멀티 CCTV (4분할)
+        </button>
+        <button onclick="openReportModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs md:text-sm px-3.5 py-2 rounded-lg font-medium shadow-md shadow-indigo-600/30 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-circle-plus"></i> 무단투기 신고
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 레이아웃 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 grid grid-cols-1 lg:grid-cols-4 gap-4">
+    
+    <!-- 좌측 사이드바: 통계 및 CCTV 제어 -->
+    <section class="lg:col-span-1 flex flex-col gap-4">
+      
+      <!-- 실시간 통계 카운터 -->
+      <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4 shadow-lg">
+        <h2 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3 flex items-center justify-between">
+          <span><i class="fa-solid fa-chart-line text-indigo-400"></i> 오늘 관제 요약</span>
+          <span class="text-[10px] text-emerald-400 font-mono">LIVE</span>
+        </h2>
+        <div class="grid grid-cols-2 gap-2 text-center">
+          <div class="bg-slate-950/60 p-3 rounded-lg border border-slate-800">
+            <span class="text-[11px] text-slate-400">AI / 시민 적발</span>
+            <p id="stat-detected" class="text-xl font-bold text-red-400 mt-0.5">14건</p>
+          </div>
+          <div class="bg-slate-950/60 p-3 rounded-lg border border-slate-800">
+            <span class="text-[11px] text-slate-400">단속 완료율</span>
+            <p id="stat-resolved" class="text-xl font-bold text-emerald-400 mt-0.5">85.7%</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Smart CCTV 목록 -->
+      <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4 flex-1 flex flex-col shadow-lg">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+            <i class="fa-solid fa-camera-web text-indigo-400"></i> 가상 CCTV 감시망
+          </h2>
+          <span class="text-[10px] bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded-full border border-indigo-500/30">4대 가동중</span>
+        </div>
+        
+        <div class="space-y-2 overflow-y-auto max-h-[280px] pr-1">
+          <!-- CCTV ITEM 1 -->
+          <div onclick="selectCCTV(1)" class="p-3 bg-slate-950/60 hover:bg-slate-800/80 border border-slate-800 rounded-lg cursor-pointer transition flex items-center justify-between group">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span class="text-xs font-medium text-slate-200 group-hover:text-indigo-300">#01 중앙 상업 지구</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-0.5"><i class="fa-solid fa-eye text-slate-500"></i> 상가 뒤편 야간 관제</p>
+            </div>
+            <i class="fa-solid fa-play text-slate-500 group-hover:text-indigo-400 text-xs"></i>
+          </div>
+
+          <!-- CCTV ITEM 2 -->
+          <div onclick="selectCCTV(2)" class="p-3 bg-slate-950/60 hover:bg-slate-800/80 border border-slate-800 rounded-lg cursor-pointer transition flex items-center justify-between group">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span class="text-xs font-medium text-slate-200 group-hover:text-indigo-300">#02 주택 밀집 구역</span>
+              </div>
+              <p class="text-[11px] text-amber-400 mt-0.5"><i class="fa-solid fa-triangle-exclamation"></i> 상습 투기 빈번 구역</p>
+            </div>
+            <i class="fa-solid fa-play text-slate-500 group-hover:text-indigo-400 text-xs"></i>
+          </div>
+
+          <!-- CCTV ITEM 3 -->
+          <div onclick="selectCCTV(3)" class="p-3 bg-slate-950/60 hover:bg-slate-800/80 border border-slate-800 rounded-lg cursor-pointer transition flex items-center justify-between group">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span class="text-xs font-medium text-slate-200 group-hover:text-indigo-300">#03 테헤란로 공원입구</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-0.5"><i class="fa-solid fa-eye text-slate-500"></i> 산책로 입구 관제</p>
+            </div>
+            <i class="fa-solid fa-play text-slate-500 group-hover:text-indigo-400 text-xs"></i>
+          </div>
+
+          <!-- CCTV ITEM 4 -->
+          <div onclick="selectCCTV(4)" class="p-3 bg-slate-950/60 hover:bg-slate-800/80 border border-slate-800 rounded-lg cursor-pointer transition flex items-center justify-between group">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span class="text-xs font-medium text-slate-200 group-hover:text-indigo-300">#04 주차장 및 재활용장</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-0.5"><i class="fa-solid fa-eye text-slate-500"></i> 대형 폐기물 포착 구역</p>
+            </div>
+            <i class="fa-solid fa-play text-slate-500 group-hover:text-indigo-400 text-xs"></i>
+          </div>
+        </div>
+
+        <!-- AI 테스트 버튼 -->
+        <button onclick="triggerAiSimulation()" class="mt-4 w-full bg-gradient-to-r from-red-600/30 to-orange-600/30 hover:from-red-600/40 hover:to-orange-600/40 border border-red-500/40 text-red-200 py-2.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-2 shadow-lg">
+          <i class="fa-solid fa-bolt text-red-400"></i> [AI 테스트] 무단투기 포착 실행
+        </button>
+      </div>
+
+    </section>
+
+    <!-- 중앙/우측: 독립형 SVG 가상 지도 -->
+    <section class="lg:col-span-3 flex flex-col gap-4">
+      <div class="relative bg-slate-900 rounded-xl overflow-hidden border border-slate-800 shadow-xl flex-1 flex flex-col min-h-[460px]">
+        
+        <!-- 지도 상단 툴바 -->
+        <div class="absolute top-3 left-3 z-10 bg-slate-950/85 backdrop-blur border border-slate-800 px-3.5 py-2 rounded-lg text-xs flex items-center gap-4 shadow-xl">
+          <span class="font-semibold text-slate-300">SVG 가상 지도</span>
+          <span class="flex items-center gap-1.5 text-slate-300">
+            <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span> CCTV 카메라
+          </span>
+          <span class="flex items-center gap-1.5 text-slate-300">
+            <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span> 무단투기 발생 지점
+          </span>
+        </div>
+
+        <!-- 독립형 가상 SVG 지형 레이어 -->
+        <div class="w-full h-full min-h-[460px] bg-slate-950 relative overflow-hidden flex items-center justify-center" id="virtual-map-container">
+          
+          <svg class="w-full h-full absolute inset-0 text-slate-800/40" width="100%" height="100%">
+            <defs>
+              <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="currentColor" stroke-width="1"/>
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#grid)" />
+            
+            <!-- 도로 네트워크 -->
+            <path d="M 0 160 Q 300 190 600 160 T 1200 160" fill="none" stroke="#1e293b" stroke-width="36"/>
+            <path d="M 0 160 Q 300 190 600 160 T 1200 160" fill="none" stroke="#334155" stroke-width="30" stroke-dasharray="10,10"/>
+            
+            <path d="M 460 0 L 460 600" fill="none" stroke="#1e293b" stroke-width="36"/>
+            <path d="M 460 0 L 460 600" fill="none" stroke="#334155" stroke-width="30" stroke-dasharray="10,10"/>
+            
+            <!-- 구역 구획 -->
+            <rect x="60" y="30" width="200" height="100" rx="8" fill="#064e3b" opacity="0.35" stroke="#047857" stroke-width="1"/>
+            <text x="80" y="85" fill="#10b981" font-size="12" font-weight="bold">#03 테헤란 공원구역</text>
+
+            <rect x="560" y="220" width="230" height="150" rx="8" fill="#1e1b4b" opacity="0.4" stroke="#4338ca" stroke-width="1"/>
+            <text x="590" y="300" fill="#818cf8" font-size="12" font-weight="bold">#02 주택 밀집 구역</text>
+
+            <rect x="100" y="240" width="220" height="150" rx="8" fill="#312e81" opacity="0.35" stroke="#6366f1" stroke-width="1"/>
+            <text x="130" y="320" fill="#a5b4fc" font-size="12" font-weight="bold">#01 중앙 상업 지구</text>
+
+            <rect x="560" y="30" width="220" height="110" rx="8" fill="#3f6212" opacity="0.3" stroke="#65a30d" stroke-width="1"/>
+            <text x="580" y="85" fill="#a3e635" font-size="12" font-weight="bold">#04 주차장 & 재활용장</text>
+          </svg>
+
+          <!-- 위험구역 Heatmap 오버레이 레이어 -->
+          <div id="heatmap-overlay" class="absolute inset-0 pointer-events-none transition-opacity duration-500 opacity-0 z-0">
+            <div class="absolute top-1/4 left-1/4 w-48 h-48 bg-red-600/30 rounded-full blur-3xl"></div>
+            <div class="absolute bottom-1/4 right-1/4 w-60 h-60 bg-amber-500/25 rounded-full blur-3xl"></div>
+          </div>
+
+          <!-- 동적 인터랙티브 핀 마커 레이어 -->
+          <div id="map-markers-layer" class="absolute inset-0 w-full h-full pointer-events-auto z-10">
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- 사건 조치 현황 리스트 -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-lg">
+        <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3 flex items-center justify-between">
+          <span><i class="fa-solid fa-list-check text-indigo-400"></i> 최근 무단투기 포착 및 조치 리스트</span>
+          <span class="text-[11px] text-slate-500">실시간 동기화</span>
+        </h3>
+        
+        <div id="incident-list-container" class="space-y-2 max-h-[140px] overflow-y-auto pr-1">
+          <!-- JS dynamic render -->
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- 단일 CCTV LIVE 모달 창 -->
+  <div id="cctv-modal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-4xl overflow-hidden shadow-2xl flex flex-col">
+      <div class="px-5 py-3.5 bg-slate-800/80 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2.5 h-2.5 bg-red-500 rounded-full animate-ping"></span>
+          <h3 id="modal-cctv-title" class="font-bold text-slate-100 text-sm md:text-base">CCTV LIVE - #01 중앙 상업 지구</h3>
+        </div>
+        <button onclick="closeCCTVModal()" class="text-slate-400 hover:text-white transition text-lg px-2">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3">
+        <!-- Live CCTV 뷰포트 (이미지 복원 + 엑박 예외처리) -->
+        <div class="md:col-span-2 relative bg-black aspect-video flex items-center justify-center overflow-hidden border-r border-slate-800">
+          <img id="cctv-feed-img" 
+               src="https://images.unsplash.com/photo-1517649763962-0c623266010b?auto=format&fit=crop&w=800&q=80" 
+               onerror="handleImageError(this)" 
+               class="w-full h-full object-cover opacity-90 transition-transform duration-300" 
+               alt="CCTV Feed" />
+
+          <div class="scan-line"></div>
+
+          <div class="absolute top-3 left-3 bg-slate-900/85 text-emerald-400 font-mono text-xs px-2.5 py-1 rounded border border-slate-800 flex items-center gap-2">
+            <span class="w-2 h-2 bg-emerald-500 rounded-full"></span>
+            <span id="cctv-clock">2026-11-04 14:00:00</span>
+          </div>
+
+          <div id="ai-bounding-box" class="absolute border-2 border-red-500 bg-red-500/20 text-red-300 text-[10px] px-1.5 py-0.5 font-mono hidden rounded shadow-lg" style="top:35%; left:30%; width:30%; height:35%;">
+            <span class="bg-red-600 text-white px-1.5 py-0.5 rounded text-[9px] font-bold">무단투기 AI 포착 98.4%</span>
+          </div>
+        </div>
+
+        <!-- 컨트롤 패널 -->
+        <div class="p-4 bg-slate-900/60 flex flex-col justify-between gap-4">
+          <div>
+            <h4 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">카메라 PTZ 방향 조절</h4>
+            <div class="grid grid-cols-3 gap-1.5 text-center max-w-[180px] mx-auto my-2">
+              <div></div>
+              <button onclick="movePTZ('up')" class="bg-slate-800 hover:bg-slate-700 p-2.5 rounded-lg text-slate-300 active:bg-indigo-600 transition"><i class="fa-solid fa-chevron-up"></i></button>
+              <div></div>
+              <button onclick="movePTZ('left')" class="bg-slate-800 hover:bg-slate-700 p-2.5 rounded-lg text-slate-300 active:bg-indigo-600 transition"><i class="fa-solid fa-chevron-left"></i></button>
+              <button onclick="resetPTZ()" class="bg-slate-950 hover:bg-slate-800 text-slate-400 p-2.5 rounded-lg transition"><i class="fa-solid fa-rotate"></i></button>
+              <button onclick="movePTZ('right')" class="bg-slate-800 hover:bg-slate-700 p-2.5 rounded-lg text-slate-300 active:bg-indigo-600 transition"><i class="fa-solid fa-chevron-right"></i></button>
+              <div></div>
+              <button onclick="movePTZ('down')" class="bg-slate-800 hover:bg-slate-700 p-2.5 rounded-lg text-slate-300 active:bg-indigo-600 transition"><i class="fa-solid fa-chevron-down"></i></button>
+              <div></div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <button onclick="playWarningAudio()" class="w-full bg-amber-600 hover:bg-amber-500 text-white py-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-volume-high"></i> 현장 스피커 경고 방송
+            </button>
+            <button onclick="runDumpingDetectionInModal()" class="w-full bg-red-600 hover:bg-red-500 text-white py-2 rounded-lg text-xs font-semibold shadow-lg shadow-red-600/30 transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-triangle-exclamation"></i> AI 무단투기 포착 시뮬레이션
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 멀티 4분할 CCTV 모달 -->
+  <div id="multi-cctv-modal" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-5xl p-4 shadow-2xl flex flex-col gap-3">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+        <h3 class="font-bold text-white text-base flex items-center gap-2">
+          <i class="fa-solid fa-border-all text-indigo-400"></i> 멀티 CCTV 4분할 통합 관제
+        </h3>
+        <button onclick="closeMultiCCTVModal()" class="text-slate-400 hover:text-white text-lg px-2"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 aspect-video max-h-[70vh]">
+        <div class="relative bg-black rounded-lg overflow-hidden border border-slate-800 group">
+          <img src="https://images.unsplash.com/photo-1517649763962-0c623266010b?auto=format&fit=crop&w=600&q=80" onerror="handleImageError(this)" class="w-full h-full object-cover opacity-80" />
+          <span class="absolute top-2 left-2 bg-slate-900/80 text-emerald-400 text-[10px] px-2 py-0.5 rounded font-mono">#01 중앙 상업 지구</span>
+        </div>
+        <div class="relative bg-black rounded-lg overflow-hidden border border-slate-800 group">
+          <img src="https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=600&q=80" onerror="handleImageError(this)" class="w-full h-full object-cover opacity-80" />
+          <span class="absolute top-2 left-2 bg-slate-900/80 text-amber-400 text-[10px] px-2 py-0.5 rounded font-mono">#02 주택 밀집 구역</span>
+        </div>
+        <div class="relative bg-black rounded-lg overflow-hidden border border-slate-800 group">
+          <img src="https://images.unsplash.com/photo-1477959858617-67f30ac4ce78?auto=format&fit=crop&w=600&q=80" onerror="handleImageError(this)" class="w-full h-full object-cover opacity-80" />
+          <span class="absolute top-2 left-2 bg-slate-900/80 text-emerald-400 text-[10px] px-2 py-0.5 rounded font-mono">#03 테헤란 공원구역</span>
+        </div>
+        <div class="relative bg-black rounded-lg overflow-hidden border border-slate-800 group">
+          <img src="https://images.unsplash.com/photo-1506521782020-195cf8a8171b?auto=format&fit=crop&w=600&q=80" onerror="handleImageError(this)" class="w-full h-full object-cover opacity-80" />
+          <span class="absolute top-2 left-2 bg-slate-900/80 text-emerald-400 text-[10px] px-2 py-0.5 rounded font-mono">#04 주차장 & 재활용장</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 시민 신고 모달 -->
+  <div id="report-modal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-lg p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4 border-b border-slate-800 pb-3">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-bullhorn text-indigo-400"></i> 무단투기 현장 시민 신고
+        </h3>
+        <button onclick="closeReportModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <form id="report-form" onsubmit="handleReportSubmit(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">발생 구역 선택</label>
+          <select id="report-zone" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-indigo-500">
+            <option value="1">#01 중앙 상업 지구</option>
+            <option value="2">#02 주택 밀집 구역</option>
+            <option value="3">#03 테헤란 공원구역</option>
+            <option value="4">#04 주차장 및 재활용장</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">투기 유형 (예상 과태료 법적기준)</label>
+          <select id="report-type" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-indigo-500">
+            <option value="종량제 미사용 (과태료 10만원)">종량제 봉투 미사용 (과태료 10만원)</option>
+            <option value="대형 폐기물 방치 (과태료 10~30만원)">대형 폐기물 스티커 미부착 (과태료 10~30만원)</option>
+            <option value="담배꽁초 투기 (과태료 5만원)">담배꽁초 및 소형 쓰레기 (과태료 5만원)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">상세 현장 설명</label>
+          <textarea id="report-desc" rows="3" required class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-indigo-500">골목 모퉁이에 대형 가구가 무단 방치되어 있습니다.</textarea>
+        </div>
+
+        <div class="pt-2 flex gap-2">
+          <button type="button" onclick="closeReportModal()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 py-2.5 rounded-lg text-sm font-medium transition">취소</button>
+          <button type="submit" class="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white py-2.5 rounded-lg text-sm font-medium shadow-md shadow-indigo-600/30 transition">신고 등록</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 푸터 -->
+  <footer class="bg-slate-950 border-t border-slate-900 py-3 px-4 text-center text-xs text-slate-500">
+    클린 스트리트 Pro - 지능형 관제 플랫폼 &copy; 2026
+  </footer>
+
+  <!-- 자바스크립트 로직 -->
+  <script>
+    let activeCCTVId = 1;
+    let heatmapActive = false;
+    let ptzScale = 1;
+    let ptzTranslate = { x: 0, y: 0 };
+
+    // 안전한 대체 이미지
+    const fallbackImage = "https://images.unsplash.com/photo-1577495508048-b635879837f1?auto=format&fit=crop&w=800&q=80";
+
+    function handleImageError(imgElem) {
+      imgElem.onerror = null;
+      imgElem.src = fallbackImage;
+    }
+
+    const cctvList = [
+      { id: 1, name: "중앙 상업 지구", x: 210, y: 310, img: "https://images.unsplash.com/photo-1517649763962-0c623266010b?auto=format&fit=crop&w=800&q=80" },
+      { id: 2, name: "주택 밀집 구역", x: 670, y: 290, img: "https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=800&q=80" },
+      { id: 3, name: "테헤란 공원구역", x: 160, y: 80, img: "https://images.unsplash.com/photo-1477959858617-67f30ac4ce78?auto=format&fit=crop&w=800&q=80" },
+      { id: 4, name: "주차장 & 재활용장", x: 670, y: 85, img: "https://images.unsplash.com/photo-1506521782020-195cf8a8171b?auto=format&fit=crop&w=800&q=80" }
+    ];
+
+    let incidentList = [
+      { id: 101, title: "종량제 미사용 투기", status: "접수", zone: "#01 상업지구", x: 240, y: 300, time: "13:42" },
+      { id: 102, title: "대형 가구 무단 방치", status: "출동중", zone: "#02 주택구역", x: 640, y: 320, time: "11:15" },
+      { id: 103, title: "담배꽁초 상습 투기", status: "조치완료", zone: "#03 공원구역", x: 180, y: 95, time: "09:30" }
+    ];
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderMapMarkers();
+      renderIncidentList();
+      startClock();
+    });
+
+    // 지도 핀 마커 렌더링
+    function renderMapMarkers() {
+      const container = document.getElementById('map-markers-layer');
+      container.innerHTML = '';
+
+      cctvList.forEach(cctv => {
+        const div = document.createElement('div');
+        div.className = 'absolute cursor-pointer transform -translate-x-1/2 -translate-y-1/2 group z-20';
+        div.style.left = `${(cctv.x / 900) * 100}%`;
+        div.style.top = `${(cctv.y / 460) * 100}%`;
+        div.onclick = () => selectCCTV(cctv.id);
+
+        div.innerHTML = `
+          <div class="bg-indigo-600 text-white p-2.5 rounded-full shadow-lg border-2 border-white flex items-center justify-center w-9 h-9 hover:scale-110 transition">
+            <i class="fa-solid fa-video text-xs"></i>
+          </div>
+          <div class="hidden group-hover:block absolute top-10 left-1/2 transform -translate-x-1/2 bg-slate-900 text-white text-[10px] px-2 py-1 rounded shadow-md whitespace-nowrap border border-slate-700 z-30">
+            CCTV #${cctv.id} ${cctv.name}
+          </div>
+        `;
+        container.appendChild(div);
+      });
+
+      incidentList.forEach(inc => {
+        const div = document.createElement('div');
+        div.className = 'absolute cursor-pointer transform -translate-x-1/2 -translate-y-1/2 pin-bounce z-10';
+        div.style.left = `${(inc.x / 900) * 100}%`;
+        div.style.top = `${(inc.y / 460) * 100}%`;
+
+        let statusColor = "bg-red-500";
+        if(inc.status === '출동중') statusColor = "bg-amber-500";
+        if(inc.status === '조치완료') statusColor = "bg-emerald-500";
+
+        div.innerHTML = `
+          <div class="${statusColor} text-white p-2 rounded-full shadow-lg border-2 border-white flex items-center justify-center w-8 h-8">
+            <i class="fa-solid fa-triangle-exclamation text-xs"></i>
+          </div>
+          <div class="bg-slate-900/90 text-slate-200 border border-slate-700 text-[10px] px-2 py-0.5 rounded mt-1 whitespace-nowrap shadow font-semibold">
+            ${inc.title} [${inc.status}]
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    // 인시던트 조치 리스트 렌더링
+    function renderIncidentList() {
+      const container = document.getElementById('incident-list-container');
+      container.innerHTML = '';
+
+      incidentList.slice().reverse().forEach(inc => {
+        const div = document.createElement('div');
+        div.className = 'p-2.5 bg-slate-950/60 border border-slate-800 rounded-lg flex items-center justify-between text-xs';
+        
+        let badgeClass = "bg-red-500/20 text-red-400 border-red-500/30";
+        if (inc.status === '출동중') badgeClass = "bg-amber-500/20 text-amber-400 border-amber-500/30";
+        if (inc.status === '조치완료') badgeClass = "bg-emerald-500/20 text-emerald-400 border-emerald-500/30";
+
+        div.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="text-slate-400 font-mono text-[11px]">${inc.time}</span>
+            <span class="font-medium text-slate-200">${inc.title}</span>
+            <span class="text-[10px] text-slate-500">(${inc.zone})</span>
+          </div>
+          <button onclick="cycleStatus(${inc.id})" class="px-2 py-0.5 text-[10px] rounded border ${badgeClass} font-semibold transition hover:opacity-80">
+            ${inc.status} (변경)
+          </button>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function cycleStatus(id) {
+      const inc = incidentList.find(i => i.id === id);
+      if (inc) {
+        if (inc.status === '접수') inc.status = '출동중';
+        else if (inc.status === '출동중') inc.status = '조치완료';
+        else inc.status = '접수';
+        renderIncidentList();
+        renderMapMarkers();
+      }
+    }
+
+    function selectCCTV(id) {
+      activeCCTVId = id;
+      openCCTVModal(id);
+    }
+
+    function openCCTVModal(id) {
+      const cctv = cctvList.find(c => c.id === id) || cctvList[0];
+      document.getElementById('modal-cctv-title').innerText = `CCTV LIVE - #${cctv.id} ${cctv.name}`;
+      
+      const imgElem = document.getElementById('cctv-feed-img');
+      imgElem.src = cctv.img;
+      resetPTZ();
+      
+      document.getElementById('ai-bounding-box').classList.add('hidden');
+      document.getElementById('cctv-modal').classList.remove('hidden');
+    }
+
+    function closeCCTVModal() {
+      document.getElementById('cctv-modal').classList.add('hidden');
+    }
+
+    function openMultiCCTVModal() {
+      document.getElementById('multi-cctv-modal').classList.remove('hidden');
+    }
+
+    function closeMultiCCTVModal() {
+      document.getElementById('multi-cctv-modal').classList.add('hidden');
+    }
+
+    function movePTZ(dir) {
+      const img = document.getElementById('cctv-feed-img');
+      if (dir === 'up') ptzTranslate.y += 20;
+      if (dir === 'down') ptzTranslate.y -= 20;
+      if (dir === 'left') ptzTranslate.x += 20;
+      if (dir === 'right') ptzTranslate.x -= 20;
+      img.style.transform = `scale(1.2) translate(${ptzTranslate.x}px, ${ptzTranslate.y}px)`;
+    }
+
+    function resetPTZ() {
+      ptzTranslate = { x: 0, y: 0 };
+      const img = document.getElementById('cctv-feed-img');
+      img.style.transform = `scale(1) translate(0px, 0px)`;
+    }
+
+    function playWarningAudio() {
+      try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(440, audioCtx.currentTime + 0.5);
+        gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.5);
+      } catch(e){}
+      alert("🔊 현장 스피커 경고 방송 송출: '경고합니다. 이곳은 쓰레기 무단투기 금지 구역입니다.'");
+    }
+
+    function runDumpingDetectionInModal() {
+      document.getElementById('ai-bounding-box').classList.remove('hidden');
+      const cctv = cctvList.find(c => c.id === activeCCTVId) || cctvList[0];
+      const now = new Date();
+      const timeStr = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+
+      incidentList.push({
+        id: Date.now(),
+        title: `[AI 적발] ${cctv.name}`,
+        status: "접수",
+        zone: `#0${cctv.id}`,
+        x: cctv.x + Math.floor((Math.random() - 0.5) * 60),
+        y: cctv.y + Math.floor((Math.random() - 0.5) * 60),
+        time: timeStr
+      });
+
+      renderMapMarkers();
+      renderIncidentList();
+
+      const statElem = document.getElementById('stat-detected');
+      let currentVal = parseInt(statElem.innerText);
+      statElem.innerText = `${currentVal + 1}건`;
+
+      playWarningAudio();
+    }
+
+    function triggerAiSimulation() {
+      selectCCTV(2);
+      setTimeout(() => {
+        runDumpingDetectionInModal();
+      }, 400);
+    }
+
+    function toggleHeatmap() {
+      heatmapActive = !heatmapActive;
+      const overlay = document.getElementById('heatmap-overlay');
+      const btnText = document.getElementById('heatmap-btn-text');
+      if (heatmapActive) {
+        overlay.classList.remove('opacity-0');
+        overlay.classList.add('opacity-100');
+        btnText.innerText = "열지도 끄기";
+      } else {
+        overlay.classList.remove('opacity-100');
+        overlay.classList.add('opacity-0');
+        btnText.innerText = "위험구역 열지도";
+      }
+    }
+
+    function openReportModal() {
+      document.getElementById('report-modal').classList.remove('hidden');
+    }
+
+    function closeReportModal() {
+      document.getElementById('report-modal').classList.add('hidden');
+    }
+
+    function handleReportSubmit(e) {
+      e.preventDefault();
+      const zoneId = parseInt(document.getElementById('report-zone').value);
+      const cctv = cctvList.find(c => c.id === zoneId) || cctvList[0];
+      const typeStr = document.getElementById('report-type').value;
+
+      const now = new Date();
+      const timeStr = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+
+      incidentList.push({
+        id: Date.now(),
+        title: typeStr.split(' ')[0],
+        status: "접수",
+        zone: `#0${zoneId}`,
+        x: cctv.x + Math.floor((Math.random() - 0.5) * 80),
+        y: cctv.y + Math.floor((Math.random() - 0.5) * 80),
+        time: timeStr
+      });
+
+      renderMapMarkers();
+      renderIncidentList();
+      closeReportModal();
+
+      alert("신고가 정상 접수되었습니다. 관제 모니터링 시스템에 마킹되었습니다.");
+    }
+
+    function startClock() {
+      setInterval(() => {
+        const now = new Date();
+        const str = now.toISOString().replace('T', ' ').substring(0, 19);
+        const elem = document.getElementById('cctv-clock');
+        if(elem) elem.innerText = str;
+      }, 1000);
+    }
+  </script>
+</body>
+</html>

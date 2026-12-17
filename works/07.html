@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>실시간 스마트 버스 도착 정보 안내</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #f8fafc;
+            --card-bg: #ffffff;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --accent-green: #10b981;
+            --accent-yellow: #f59e0b;
+            --accent-red: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        header {
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 1.5rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .traffic-status-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: #f1f5f9;
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--accent-green);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 1.5rem;
+            flex: 1;
+        }
+
+        /* Preset Station Selector Chips */
+        .preset-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .preset-title {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .chips-grid {
+            display: flex;
+            gap: 0.6rem;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+            scrollbar-width: thin;
+        }
+
+        .chip-btn {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            padding: 0.6rem 1.1rem;
+            border-radius: 24px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+        }
+
+        .chip-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background-color: #eff6ff;
+        }
+
+        .chip-btn.active {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 2px 4px rgba(37, 99, 235, 0.2);
+        }
+
+        .chip-btn.etc-btn {
+            background-color: #f8fafc;
+            border-style: dashed;
+            color: #475569;
+        }
+
+        /* Search / Main Info Bar */
+        .search-bar {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-input-wrap {
+            flex: 1;
+            position: relative;
+        }
+
+        .search-input-wrap i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.8rem 1rem 0.8rem 2.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            font-size: 0.95rem;
+            background-color: var(--card-bg);
+            outline: none;
+            transition: border 0.2s;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary);
+        }
+
+        /* Bus List Layout */
+        .bus-list-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .bus-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1rem;
+        }
+
+        .bus-card {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 1.25rem;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        }
+
+        .bus-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.06);
+            border-color: #cbd5e1;
+        }
+
+        .bus-card.active {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+        }
+
+        .bus-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .bus-number-badge {
+            font-size: 1.2rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .bus-type-tag {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.6rem;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .type-blue { background: #dbeafe; color: #1e40af; }
+        .type-green { background: #dcfce7; color: #166534; }
+        .type-red { background: #fee2e2; color: #991b1b; }
+        .type-yellow { background: #fef3c7; color: #92400e; }
+
+        .bus-eta-main {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .bus-meta-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px dashed var(--border);
+        }
+
+        /* Modal Base */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 800px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal-header {
+            padding: 1.2rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .close-btn {
+            background: #f1f5f9;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Search Station Modal Specifics */
+        .city-tabs {
+            display: flex;
+            gap: 0.5rem;
+            overflow-x: auto;
+            margin-bottom: 1rem;
+            padding-bottom: 0.4rem;
+        }
+
+        .city-tab-btn {
+            padding: 0.4rem 0.9rem;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            background: white;
+            font-size: 0.85rem;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .city-tab-btn.active {
+            background: var(--text-dark);
+            color: white;
+            border-color: var(--text-dark);
+        }
+
+        .station-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 0.75rem;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .station-item-card {
+            padding: 0.8rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+        .station-item-card:hover {
+            border-color: var(--primary);
+            background-color: #f8fafc;
+        }
+
+        .station-item-name {
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .station-item-city {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* 2D Navigation Map Modal View */
+        .map-modal-card {
+            max-width: 950px;
+            height: 85vh;
+        }
+
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            height: 450px;
+            background: #eef2f6;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        #navCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .canvas-controls {
+            position: absolute;
+            right: 15px;
+            top: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 10;
+        }
+
+        .ctrl-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background: white;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-dark);
+            font-weight: bold;
+        }
+
+        .map-legend {
+            position: absolute;
+            left: 15px;
+            bottom: 15px;
+            background: rgba(255, 255, 255, 0.92);
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            display: flex;
+            gap: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            z-index: 10;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 4px;
+            border-radius: 2px;
+        }
+
+        /* Fixed Bottom Floating ETA Banner */
+        .floating-eta-bar {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.95);
+            color: white;
+            padding: 0.9rem 1.8rem;
+            border-radius: 50px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+            display: none;
+            align-items: center;
+            gap: 1.5rem;
+            z-index: 2000;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.1);
+            width: 90%;
+            max-width: 550px;
+        }
+
+        .floating-eta-bar.active {
+            display: flex;
+            animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideUp {
+            from { transform: translate(-50%, 40px); opacity: 0; }
+            to { transform: translate(-50%, 0); opacity: 1; }
+        }
+
+        .floating-info {
+            flex: 1;
+        }
+
+        .floating-title {
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+
+        .floating-eta {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #38bdf8;
+        }
+
+        .floating-detail-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="header-top">
+            <div class="logo">
+                <i class="fa-solid fa-bus-simple"></i>
+                <span>스마트 버스 실시간 타임</span>
+            </div>
+            <div class="traffic-status-badge">
+                <div class="pulse-dot"></div>
+                <span id="liveTrafficState">실시간 교통망 자동 분석 중</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        
+        <!-- Preset Quick Station Selector -->
+        <div class="preset-section">
+            <div class="preset-title">
+                <i class="fa-solid fa-location-dot"></i>
+                <span id="selectedRegionTitle">서울특별시</span> 주요 정류장 선택
+            </div>
+            <div class="chips-grid" id="presetChipsGrid">
+                <!-- Dynamically generated preset chips -->
+            </div>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="search-bar">
+            <div class="search-input-wrap">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="busSearchInput" class="search-input" placeholder="버스 번호 검색 (예: 140, 1000)...">
+            </div>
+        </div>
+
+        <!-- Bus Arrival Cards List -->
+        <div class="bus-list-title">
+            <span><strong id="currentStationLabel">강남역</strong> 버스 도착 정보</span>
+            <span style="font-size:0.85rem; color:var(--text-muted); font-weight:normal;" id="stationSubText">실시간 정체 반영 갱신 완료</span>
+        </div>
+
+        <div class="bus-grid" id="busGrid">
+            <!-- Dynamically populated bus cards -->
+        </div>
+    </div>
+
+    <!-- Station Selection Modal (기타/전국 검색) -->
+    <div class="modal-overlay" id="stationModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 style="font-size:1.1rem;"><i class="fa-solid fa-map-location-dot"></i> 전국 정류장 및 역 통합 검색</h3>
+                <button class="close-btn" id="closeStationModalBtn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="search-input-wrap" style="margin-bottom:1rem;">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="modalStationSearch" class="search-input" placeholder="정류장 또는 지하철역 검색 (예: 서면, 동대구, 판교, 유성)...">
+                </div>
+                
+                <!-- City Filter Tabs -->
+                <div class="city-tabs" id="cityTabs">
+                    <button class="city-tab-btn active" data-city="ALL">전체</button>
+                    <button class="city-tab-btn" data-city="서울">서울</button>
+                    <button class="city-tab-btn" data-city="부산">부산</button>
+                    <button class="city-tab-btn" data-city="대구">대구</button>
+                    <button class="city-tab-btn" data-city="인천">인천</button>
+                    <button class="city-tab-btn" data-city="광주">광주</button>
+                    <button class="city-tab-btn" data-city="대전">대전</button>
+                    <button class="city-tab-btn" data-city="울산">울산</button>
+                    <button class="city-tab-btn" data-city="경기">경기</button>
+                    <button class="city-tab-btn" data-city="세종">세종</button>
+                </div>
+
+                <div class="station-grid" id="modalStationGrid">
+                    <!-- 180+ stations dynamically filtered here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Map View Modal -->
+    <div class="modal-overlay" id="mapModal">
+        <div class="modal-card map-modal-card">
+            <div class="modal-header">
+                <div>
+                    <h3 id="mapModalTitle" style="font-size:1.1rem; color:var(--text-dark);">1000번 버스 실시간 주행 지도</h3>
+                    <p id="mapModalSub" style="font-size:0.8rem; color:var(--text-muted);">실시간 실제 초(Second) 연동 주행 엔진 작동 중</p>
+                </div>
+                <button class="close-btn" id="closeMapModalBtn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body" style="padding:1rem;">
+                <div class="canvas-container">
+                    <canvas id="navCanvas"></canvas>
+                    
+                    <div class="canvas-controls">
+                        <button class="ctrl-btn" id="zoomInBtn"><i class="fa-solid fa-plus"></i></button>
+                        <button class="ctrl-btn" id="zoomOutBtn"><i class="fa-solid fa-minus"></i></button>
+                        <button class="ctrl-btn" id="recenterBtn"><i class="fa-solid fa-location-crosshairs"></i></button>
+                    </div>
+
+                    <div class="map-legend">
+                        <div class="legend-item"><div class="legend-color" style="background:#10b981;"></div>원활 (~40km/h)</div>
+                        <div class="legend-item"><div class="legend-color" style="background:#f59e0b;"></div>서행 (~20km/h)</div>
+                        <div class="legend-item"><div class="legend-color" style="background:#ef4444;"></div>정체 (~10km/h)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Center-Bottom Fixed Floating Arrival Panel -->
+    <div class="floating-eta-bar" id="floatingEtaBar">
+        <div class="floating-info">
+            <div class="floating-title" id="floatBusName">140번 버스 (서울)</div>
+            <div class="floating-eta" id="floatEtaText">약 4분 20초 후 도착 예정</div>
+        </div>
+        <button class="floating-detail-btn" id="floatActionBtn">실시간 지도 보기</button>
+    </div>
+
+    <script>
+        // --- 1. COMPREHENSIVE REGIONAL DATABASE (Must be defined first) ---
+        const REGIONAL_STATIONS = {
+            '서울': [
+                '강남역', '홍대입구역', '서울역', '잠실역', '고속터미널역', '명동역', '여의도역', '신촌역', '혜화역', '건대입구역',
+                '왕십리역', '신도림역', '영등포역', '사당역', '합정역', '종로3가역', '동대문역', '용산역', '성수역', '노량진역',
+                '수유역', '천호역', '청량리역', '가산디지털단지역', '목동역'
+            ],
+            '부산': [
+                '서면역', '해운대역', '부산역', '남포역', '사상역', '연산역', '동래역', '경성대·부경대역', '덕천역', '센텀시티역',
+                '광안역', '자갈치역', '하단역', '수영역', '양정역', '부산대역', '노포역', '범일역', '범내골역', '명륜역',
+                '장산역', '화명역', '다대포해수욕장역', '미남역', '구포역'
+            ],
+            '대구': [
+                '동대구역', '반월당역', '대구역', '중앙로역', '범어역', '상인역', '칠곡운암역', '영대병원역', '죽전역', '계명대역',
+                '신매역', '안심역', '용산역', '서문시장역', '두류역', '대명역', '현풍시외버스터미널', '월촌역', '칠성시장역', '아양교역',
+                '성당못역', '큰고개역', '만촌역', '수성구청역', '설화명곡역'
+            ],
+            '인천': [
+                '인천대입구역', '부평역', '구월동(인천터미널역)', '송도달빛축제공원역', '검암역', '청라국제도시역', '주안역', '동인천역', '계양역', '작전역',
+                '인천시청역', '예술회관역', '원인재역', '동춘역', '테크노파크역', '간석역', '제물포역', '계산역', '서구청역', '가정역',
+                '운서역', '영종역', '석남역', '부평구청역', '검단사거리역'
+            ],
+            '광주': [
+                '상무역', '광주송정역', '금남로4가역', '문화전당역', '유스퀘어(버스터미널)', '농성역', '남광주역', '첨단지구', '전남대후문', '조선대',
+                '양동시장역', '돌고개역', '화정역', '운천역', '공항역', '평동역', '첨단2지구', '수완지구', '봉선동', '일곡지구',
+                '운암동', '풍암지구', '문흥지구', '쌍촌역', '학동증심사입구역'
+            ],
+            '대전': [
+                '대전역', '서대전역', '유성온천역', '정부청사역', '탄방역', '둔산동', '대전시청역', '용문역', '오룡역', '중구청역',
+                '서대전네거리역', '반석역', '노은역', '월평역', '갈마역', '갑천역', '신탄진역', '대전복합터미널', '대전대', '충남대',
+                '도안신도시', '관저동', '전민동', '관평동(테크노)', '가오동'
+            ],
+            '울산': [
+                '울산역(KTX)', '태화강역', '삼산동터미널', '울산대', '공업탑', '성남동', '무거동', '신복로터리', '울산시청', '동구일화',
+                '방어진', '울산공항', '대왕암공원', '번영로', '남구청', '화봉동', '언양터미널', '야음동', '달동', '남창역', '덕신', '전하동', '남목', '유곡동', '웅촌'
+            ],
+            '경기': [
+                '수원역', '판교역', '정자역', '서현역', '부천역', '범계역', '평촌역', '일산 마두역', '정발산역', '의정부역',
+                '구리역', '하남검단산역', '남양주 다산역', '용인 기흥역', '동탄역', '안산 중앙역', '시흥 오이도역', '김포 구래역', '파주 야당역', '평택역',
+                '광명역', '성남역', '야탑역', '의왕역', '군포역'
+            ],
+            '세종': [
+                '세종터미널', '정부세종청사', '도담동', '아름동', '나성동', '보람동', '한솔동', '새롬동', '소담동', '다정동',
+                '반곡동', '종촌동', '고운동', '조치원역', '국립세종수목원', '국책연구단지', '세종충남대병원', '해밀동', '집현동', '어진동', '부강면', '금남면', '장군면', '전의면', '연서면'
+            ]
+        };
+
+        const REGIONAL_BUSES = {
+            '서울': [
+                { id: '101', name: '140번', type: '간선', color: 'blue', tagClass: 'type-blue', baseDist: 4200 },
+                { id: '102', name: '7016번', type: '지선', color: 'green', tagClass: 'type-green', baseDist: 2800 },
+                { id: '103', name: '9401번', type: '광역', color: 'red', tagClass: 'type-red', baseDist: 8500 },
+                { id: '104', name: 'N13번', type: '심야', color: 'yellow', tagClass: 'type-yellow', baseDist: 5100 },
+                { id: '105', name: '472번', type: '간선', color: 'blue', tagClass: 'type-blue', baseDist: 3900 }
+            ],
+            '부산': [
+                { id: '201', name: '1000번', type: '급행', color: 'red', tagClass: 'type-red', baseDist: 6200 },
+                { id: '202', name: '1004번', type: '급행', color: 'red', tagClass: 'type-red', baseDist: 7400 },
+                { id: '203', name: '20번', type: '시내', color: 'blue', tagClass: 'type-blue', baseDist: 3100 },
+                { id: '204', name: '88번', type: '시내', color: 'blue', tagClass: 'type-blue', baseDist: 2900 },
+                { id: '205', name: '307번', type: '좌석', color: 'green', tagClass: 'type-green', baseDist: 4800 }
+            ],
+            '대구': [
+                { id: '301', name: '급행1번', type: '급행', color: 'red', tagClass: 'type-red', baseDist: 5800 },
+                { id: '302', name: '503번', type: '간선', color: 'blue', tagClass: 'type-blue', baseDist: 3600 },
+                { id: '303', name: '724번', type: '간선', color: 'blue', tagClass: 'type-blue', baseDist: 4100 },
+                { id: '304', name: '순환3-1번', type: '순환', color: 'green', tagClass: 'type-green', baseDist: 3300 },
+                { id: '305', name: '650번', type: '간선', color: 'blue', tagClass: 'type-blue', baseDist: 3700 }
+            ],
+            '인천': [
+                { id: '401', name: '8번', type: '시내', color: 'blue', tagClass: 'type-blue', baseDist: 3400 },
+                { id: '402', name: '800번', type: '좌석', color: 'green', tagClass: 'type-green', baseDist: 6900 },
+                { id: '403', name: 'M6405번', type: '광역', color: 'red', tagClass: 'type-red', baseDist: 9200 },
+                { id: '404', name: '14-1번', type: '시내', color: 'blue', tagClass: 'type-blue', baseDist: 2600 }
+            ],
+            '광주': [
+                { id: '501', name: '첨단09번', type: '급행', color: 'red', tagClass: 'type-red', baseDist: 5100 },
+                { id: '502', name: '수완12번', type: '간선', color: 'blue', tagClass: 'type-blue', baseDist: 3800 },
+                { id: '503', name: '좌석02번', type: '좌석', color: 'green', tagClass: 'type-green', baseDist: 6400 }
+            ],
+            '대전': [
+                { id: '601', name: '102번', type: '시내', color: 'blue', tagClass: 'type-blue', baseDist: 3300 },
+                { id: '602', name: '급행1번', type: '급행', color: 'red', tagClass: 'type-red', baseDist: 5500 },
+                { id: '603', name: '1001번', type: 'BRT', color: 'red', tagClass: 'type-red', baseDist: 7800 }
+            ],
+            '울산': [
+                { id: '701', name: '5002번', type: '리무진', color: 'red', tagClass: 'type-red', baseDist: 8800 },
+                { id: '702', name: '401번', type: '시내', color: 'blue', tagClass: 'type-blue', baseDist: 3600 }
+            ],
+            '경기': [
+                { id: '801', name: 'G6000번', type: '직행', color: 'red', tagClass: 'type-red', baseDist: 9100 },
+                { id: '802', name: '7770번', type: '직행', color: 'red', tagClass: 'type-red', baseDist: 8200 }
+            ],
+            '세종': [
+                { id: '901', name: 'B0번', type: 'BRT', color: 'red', tagClass: 'type-red', baseDist: 4600 },
+                { id: '902', name: 'B2번', type: 'BRT', color: 'red', tagClass: 'type-red', baseDist: 5300 }
+            ]
+        };
+
+        const LANDMARK_DB = {
+            '강남역': ['카카오프렌즈 강남', 'CGV 강남', '올리브영 강남타운', '신세계백화점 강남점', '무신사 스탠다드'],
+            '홍대입구역': ['AK플라자 홍대', '연남동 연트럴파크', '무신사 테라스 홍대', 'KT&G 상상마당'],
+            '서울역': ['롯데아울렛 서울역점', '문화역서울284', '남산서울타워입구', '그랜드 하얏트'],
+            '서면역': ['롯데백화점 부산본점', '서면 삼정타워', '서면 지하상가', '올리브영 서면중앙점'],
+            '해운대역': ['해운대 해수욕장', '해운대시장', '그랜드 조선 부산', '시그니엘 부산'],
+            '동대구역': ['신세계백화점 대구점', '동대구역 복합환승센터', '아쿠아리움 대구'],
+            '반월당역': ['현대백화점 더현대 대구', '동성로 로데오거리', '대구 약령시'],
+            '대전역': ['성심당 본점', '성심당 대전역점', '대전 중앙시장', '대전 트래블라운지'],
+            '유성온천역': ['유성 온천공원', '충남대학교 대덕캠퍼스', '유성족욕체험장'],
+            '판교역': ['현대백화점 판교점', '카카오 아지트', '판교 테크노밸리', '네이버 사옥'],
+            '수원역': ['스타필드 수원', '롯데몰 수원점', '수원역 로데오거리', 'AK플라자 수원']
+        };
+
+        const DEFAULT_LANDMARKS = ['스타벅스', 'CGV 극장', '올리브영', 'CU 편의점', '파리바게뜨'];
+
+        // --- 2. APP STATE ---
+        let state = {
+            currentRegion: '서울',
+            currentStation: '강남역',
+            activeBusId: null,
+            modalFilterCity: 'ALL',
+            trafficSegments: [
+                { ratio: 0.35, congestion: 'SMOOTH', factor: 1.0, color: '#10b981' },
+                { ratio: 0.35, congestion: 'SLOW', factor: 1.8, color: '#f59e0b' },
+                { ratio: 0.30, congestion: 'HEAVY', factor: 3.2, color: '#ef4444' }
+            ],
+            busesRealState: {},
+            zoomLevel: 1.0,
+            panOffset: { x: 0, y: 0 }
+        };
+
+        // Initialize Real-time Bus Tracking Clock (1 Real Second Interval)
+        function initBusRealClockTracker() {
+            Object.keys(REGIONAL_BUSES).forEach(region => {
+                REGIONAL_BUSES[region].forEach(bus => {
+                    if (!state.busesRealState[bus.id]) {
+                        const totalSecs = calculateAdjustedETA(bus.baseDist);
+                        state.busesRealState[bus.id] = {
+                            remainingMeters: bus.baseDist,
+                            totalDist: bus.baseDist,
+                            remainingSeconds: totalSecs,
+                            totalSeconds: totalSecs,
+                            currentPosRatio: 0.0
+                        };
+                    }
+                });
+            });
+
+            setInterval(tickRealClock, 1000);
+        }
+
+        function tickRealClock() {
+            Object.keys(state.busesRealState).forEach(busId => {
+                const bState = state.busesRealState[busId];
+                if (bState.remainingSeconds > 0) {
+                    bState.remainingSeconds -= 1;
+                    
+                    const currRatio = bState.currentPosRatio;
+                    let speedFactor = 1.0;
+                    if (currRatio < 0.35) speedFactor = state.trafficSegments[0].factor;
+                    else if (currRatio < 0.70) speedFactor = state.trafficSegments[1].factor;
+                    else speedFactor = state.trafficSegments[2].factor;
+
+                    const actualSpeedMps = 11.1 / speedFactor;
+                    bState.remainingMeters = Math.max(0, bState.remainingMeters - actualSpeedMps);
+                    bState.currentPosRatio = Math.min(1.0, 1.0 - (bState.remainingMeters / bState.totalDist));
+                } else {
+                    bState.remainingMeters = bState.totalDist;
+                    bState.remainingSeconds = calculateAdjustedETA(bState.totalDist);
+                    bState.currentPosRatio = 0.0;
+                }
+            });
+
+            renderBusCards();
+            updateFloatingBanner();
+        }
+
+        // --- 3. DYNAMIC TRAFFIC AUTO-UPDATE ENGINE (Every 15s) ---
+        function randomizeTrafficConditions() {
+            const types = [
+                { congestion: 'SMOOTH', factor: 1.0, color: '#10b981' },
+                { congestion: 'SLOW', factor: 1.8, color: '#f59e0b' },
+                { congestion: 'HEAVY', factor: 3.2, color: '#ef4444' }
+            ];
+            
+            state.trafficSegments.forEach(seg => {
+                const pick = types[Math.floor(Math.random() * types.length)];
+                seg.congestion = pick.congestion;
+                seg.factor = pick.factor;
+                seg.color = pick.color;
+            });
+
+            const heavyCount = state.trafficSegments.filter(s => s.congestion === 'HEAVY').length;
+            const slowCount = state.trafficSegments.filter(s => s.congestion === 'SLOW').length;
+
+            const trafficBadge = document.getElementById('liveTrafficState');
+            if (heavyCount >= 2) {
+                trafficBadge.innerHTML = `<span style="color:var(--accent-red); font-weight:700;">도로 상황: 극심한 정체 구간 발생</span>`;
+            } else if (slowCount >= 2 || heavyCount === 1) {
+                trafficBadge.innerHTML = `<span style="color:var(--accent-yellow); font-weight:700;">도로 상황: 일부 구간 서행 중</span>`;
+            } else {
+                trafficBadge.innerHTML = `<span style="color:var(--accent-green); font-weight:700;">도로 상황: 전반적 원활</span>`;
+            }
+
+            renderBusCards();
+            updateFloatingBanner();
+        }
+
+        setInterval(randomizeTrafficConditions, 15000);
+
+        // --- 4. TIME & ETA CALCULATIONS ---
+        function calculateAdjustedETA(baseMeters) {
+            let totalMeters = baseMeters;
+            let timeSeconds = 0;
+
+            state.trafficSegments.forEach(seg => {
+                const segDist = totalMeters * seg.ratio;
+                const baseSpeedMps = 11.1;
+                const actualSpeedMps = baseSpeedMps / seg.factor;
+                timeSeconds += segDist / actualSpeedMps;
+            });
+
+            return Math.round(timeSeconds);
+        }
+
+        function formatTimeText(totalSeconds) {
+            if (totalSeconds <= 0) return "잠시 후 도착 예정";
+            const mins = Math.floor(totalSeconds / 60);
+            const secs = totalSeconds % 60;
+            const now = new Date();
+            now.setSeconds(now.getSeconds() + totalSeconds);
+            const timeStr = now.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+
+            if (mins === 0) {
+                return `약 ${secs}초 후 도착 (${timeStr})`;
+            }
+            return `약 ${mins}분 ${secs}초 후 도착 (${timeStr})`;
+        }
+
+        function updateFloatingBanner() {
+            if (!state.activeBusId) return;
+            const busList = REGIONAL_BUSES[state.currentRegion] || REGIONAL_BUSES['서울'];
+            const bus = busList.find(b => b.id === state.activeBusId);
+            if (!bus) return;
+
+            const bState = state.busesRealState[bus.id];
+            if (bState) {
+                document.getElementById('floatBusName').innerText = `${bus.name} (${state.currentStation} 방향)`;
+                document.getElementById('floatEtaText').innerText = formatTimeText(bState.remainingSeconds);
+            }
+        }
+
+        // --- 5. RENDER FUNCTIONS ---
+        function initPresetChips() {
+            const grid = document.getElementById('presetChipsGrid');
+            const stations = REGIONAL_STATIONS[state.currentRegion] || REGIONAL_STATIONS['서울'];
+            const top5 = stations.slice(0, 5);
+
+            let html = top5.map(st => `
+                <button class="chip-btn ${st === state.currentStation ? 'active' : ''}" onclick="selectStation('${st}')">
+                    ${st}
+                </button>
+            `).join('');
+
+            html += `
+                <button class="chip-btn etc-btn" onclick="openStationModal()">
+                    <i class="fa-solid fa-sliders"></i> 기타 (전국 검색)
+                </button>
+            `;
+
+            grid.innerHTML = html;
+            document.getElementById('selectedRegionTitle').innerText = state.currentRegion + '광역시/도';
+        }
+
+        function selectStation(stationName) {
+            state.currentStation = stationName;
+            
+            for (const [region, list] of Object.entries(REGIONAL_STATIONS)) {
+                if (list.includes(stationName)) {
+                    state.currentRegion = region;
+                    break;
+                }
+            }
+
+            document.getElementById('currentStationLabel').innerText = stationName;
+            initPresetChips();
+            renderBusCards();
+        }
+
+        function renderBusCards(filterText = '') {
+            const grid = document.getElementById('busGrid');
+            const busList = REGIONAL_BUSES[state.currentRegion] || REGIONAL_BUSES['서울'];
+
+            const filtered = busList.filter(b => b.name.includes(filterText));
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div style="grid-column: 1/-1; text-align:center; padding:3rem; color:var(--text-muted);">검색된 버스가 없습니다.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(bus => {
+                const bState = state.busesRealState[bus.id] || { remainingSeconds: calculateAdjustedETA(bus.baseDist), remainingMeters: bus.baseDist };
+                const etaFormatted = formatTimeText(bState.remainingSeconds);
+                const remainingStops = Math.max(1, Math.ceil(bState.remainingMeters / 700));
+
+                return `
+                    <div class="bus-card ${state.activeBusId === bus.id ? 'active' : ''}" onclick="openMapModal('${bus.id}')">
+                        <div class="bus-card-header">
+                            <div class="bus-number-badge">
+                                <i class="fa-solid fa-bus" style="color:var(--primary);"></i>
+                                <span>${bus.name}</span>
+                            </div>
+                            <span class="bus-type-tag ${bus.tagClass}">${bus.type}</span>
+                        </div>
+                        <div class="bus-eta-main">${etaFormatted}</div>
+                        <div class="bus-meta-info">
+                            <span><i class="fa-solid fa-map-pin"></i> ${remainingStops}개 정류장 남음 (${Math.round(bState.remainingMeters)}m)</span>
+                            <span>실시간 위치 <i class="fa-solid fa-chevron-right"></i></span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- 6. MODAL & SEARCH HANDLERS ---
+        function openStationModal() {
+            document.getElementById('stationModal').classList.add('active');
+            renderModalStationGrid();
+        }
+
+        function closeStationModal() {
+            document.getElementById('stationModal').classList.remove('active');
+        }
+
+        function renderModalStationGrid() {
+            const grid = document.getElementById('modalStationGrid');
+            const searchKeyword = document.getElementById('modalStationSearch').value.trim();
+            const filterCity = state.modalFilterCity;
+
+            let matches = [];
+
+            for (const [city, list] of Object.entries(REGIONAL_STATIONS)) {
+                if (filterCity !== 'ALL' && filterCity !== city) continue;
+                list.forEach(st => {
+                    if (!searchKeyword || st.includes(searchKeyword) || city.includes(searchKeyword)) {
+                        matches.push({ station: st, city: city });
+                    }
+                });
+            }
+
+            if (matches.length === 0) {
+                grid.innerHTML = `<div style="grid-column: 1/-1; text-align:center; padding:2rem; color:var(--text-muted);">검색 결과가 없습니다.</div>`;
+                return;
+            }
+
+            grid.innerHTML = matches.map(item => `
+                <div class="station-item-card" onclick="selectStationFromModal('${item.station}')">
+                    <div class="station-item-name">${item.station}</div>
+                    <div class="station-item-city"><i class="fa-solid fa-location-dot"></i> ${item.city}</div>
+                </div>
+            `).join('');
+        }
+
+        function selectStationFromModal(stName) {
+            closeStationModal();
+            selectStation(stName);
+        }
+
+        // --- 7. REAL-SPEED 2D NAVIGATION CANVAS MAP ENGINE ---
+        let canvas, ctx, animFrameId;
+
+        function openMapModal(busId) {
+            state.activeBusId = busId;
+            const busList = REGIONAL_BUSES[state.currentRegion] || REGIONAL_BUSES['서울'];
+            const bus = busList.find(b => b.id === busId);
+
+            document.getElementById('mapModalTitle').innerText = `${bus.name} (${state.currentRegion}) 실시간 실제주행 지도`;
+            document.getElementById('mapModal').classList.add('active');
+
+            const bState = state.busesRealState[bus.id];
+            if (bState) {
+                document.getElementById('floatBusName').innerText = `${bus.name} (${state.currentStation} 방향)`;
+                document.getElementById('floatEtaText').innerText = formatTimeText(bState.remainingSeconds);
+                document.getElementById('floatingEtaBar').classList.add('active');
+            }
+
+            initCanvas();
+        }
+
+        function closeMapModal() {
+            document.getElementById('mapModal').classList.remove('active');
+            if (animFrameId) cancelAnimationFrame(animFrameId);
+        }
+
+        function initCanvas() {
+            canvas = document.getElementById('navCanvas');
+            ctx = canvas.getContext('2d');
+            resizeCanvas();
+            
+            state.zoomLevel = 1.0;
+            state.panOffset = { x: 0, y: 0 };
+
+            if (animFrameId) cancelAnimationFrame(animFrameId);
+            animateMap();
+        }
+
+        function resizeCanvas() {
+            if (!canvas) return;
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+        }
+
+        function animateMap() {
+            if (!document.getElementById('mapModal').classList.contains('active')) return;
+
+            renderNavigationMap();
+            animFrameId = requestAnimationFrame(animateMap);
+        }
+
+        function renderNavigationMap() {
+            const w = canvas.width;
+            const h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            ctx.save();
+            ctx.translate(w / 2 + state.panOffset.x, h / 2 + state.panOffset.y);
+            ctx.scale(state.zoomLevel, state.zoomLevel);
+            ctx.translate(-w / 2, -h / 2);
+
+            drawRegionalTerrain(w, h);
+
+            const routePoints = [
+                { x: w * 0.12, y: h * 0.75, name: '출발 차고지' },
+                { x: w * 0.38, y: h * 0.60, name: '이전 정류장 A' },
+                { x: w * 0.65, y: h * 0.38, name: '이전 정류장 B' },
+                { x: w * 0.88, y: h * 0.22, name: state.currentStation }
+            ];
+
+            for (let i = 0; i < routePoints.length - 1; i++) {
+                const p1 = routePoints[i];
+                const p2 = routePoints[i + 1];
+                const segInfo = state.trafficSegments[i] || state.trafficSegments[0];
+
+                ctx.beginPath();
+                ctx.moveTo(p1.x, p1.y);
+                ctx.lineTo(p2.x, p2.y);
+                ctx.strokeStyle = 'rgba(0, 0, 0, 0.1)';
+                ctx.lineWidth = 18;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(p1.x, p1.y);
+                ctx.lineTo(p2.x, p2.y);
+                ctx.strokeStyle = segInfo.color;
+                ctx.lineWidth = 12;
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(p1.x, p1.y);
+                ctx.lineTo(p2.x, p2.y);
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([8, 8]);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+
+            routePoints.forEach((pt, idx) => {
+                const isTarget = idx === routePoints.length - 1;
+
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, isTarget ? 10 : 7, 0, Math.PI * 2);
+                ctx.fillStyle = isTarget ? '#2563eb' : '#ffffff';
+                ctx.fill();
+                ctx.strokeStyle = isTarget ? '#ffffff' : '#475569';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                ctx.font = isTarget ? 'bold 14px Pretendard' : '12px Pretendard';
+                ctx.fillStyle = isTarget ? '#1e40af' : '#475569';
+                ctx.fillText(pt.name, pt.x - 30, pt.y + 24);
+            });
+
+            drawLandmarks(w, h);
+
+            const busId = state.activeBusId;
+            const bState = state.busesRealState[busId] || { currentPosRatio: 0.0 };
+            
+            const busPos = getPathPoint(routePoints, bState.currentPosRatio);
+
+            ctx.save();
+            ctx.translate(busPos.x, busPos.y);
+            
+            ctx.beginPath();
+            ctx.ellipse(0, 12, 16, 6, 0, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+            ctx.fill();
+
+            ctx.fillStyle = '#2563eb';
+            ctx.beginPath();
+            ctx.roundRect(-16, -16, 32, 26, 6);
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.font = '900 14px "Font Awesome 6 Free"';
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('\uf207', 0, -3);
+
+            ctx.restore();
+
+            ctx.restore();
+        }
+
+        function getPathPoint(points, realProgressRatio) {
+            const numSegments = points.length - 1;
+            const scaled = realProgressRatio * numSegments;
+            const segIndex = Math.min(Math.floor(scaled), numSegments - 1);
+            const segProgress = scaled - segIndex;
+
+            const p1 = points[segIndex];
+            const p2 = points[segIndex + 1];
+
+            return {
+                x: p1.x + (p2.x - p1.x) * segProgress,
+                y: p1.y + (p2.y - p1.y) * segProgress
+            };
+        }
+
+        function drawRegionalTerrain(w, h) {
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillRect(0, 0, w, h);
+
+            ctx.fillStyle = '#cbd5e1';
+            ctx.beginPath();
+            
+            if (state.currentRegion === '부산' || state.currentRegion === '울산') {
+                ctx.moveTo(w * 0.6, 0);
+                ctx.quadraticCurveTo(w * 0.7, h * 0.5, w * 0.9, h);
+                ctx.lineTo(w, h);
+                ctx.lineTo(w, 0);
+            } else {
+                ctx.moveTo(0, h * 0.55);
+                ctx.bezierCurveTo(w * 0.3, h * 0.45, w * 0.6, h * 0.65, w, h * 0.5);
+                ctx.lineTo(w, h * 0.62);
+                ctx.bezierCurveTo(w * 0.6, h * 0.77, w * 0.3, h * 0.57, 0, h * 0.67);
+            }
+            ctx.fill();
+        }
+
+        function drawLandmarks(w, h) {
+            const landmarks = LANDMARK_DB[state.currentStation] || DEFAULT_LANDMARKS;
+            const coords = [
+                { x: w * 0.25, y: h * 0.30 },
+                { x: w * 0.50, y: h * 0.22 },
+                { x: w * 0.70, y: h * 0.68 },
+                { x: w * 0.32, y: h * 0.82 }
+            ];
+
+            landmarks.slice(0, 4).forEach((lm, i) => {
+                const pos = coords[i];
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(pos.x - 40, pos.y - 12, 90, 24, 12);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.font = '10px Pretendard';
+                ctx.fillStyle = '#334155';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(`🏢 ${lm}`, pos.x + 5, pos.y);
+            });
+        }
+
+        // --- 8. INITIALIZATION & EVENT LISTENERS ---
+        window.addEventListener('load', () => {
+            initBusRealClockTracker();
+            initPresetChips();
+            renderBusCards();
+
+            document.getElementById('busSearchInput').addEventListener('input', (e) => {
+                renderBusCards(e.target.value.trim());
+            });
+
+            document.getElementById('closeStationModalBtn').addEventListener('click', closeStationModal);
+            document.getElementById('modalStationSearch').addEventListener('input', renderModalStationGrid);
+
+            document.getElementById('cityTabs').addEventListener('click', (e) => {
+                if (e.target.classList.contains('city-tab-btn')) {
+                    document.querySelectorAll('.city-tab-btn').forEach(btn => btn.classList.remove('active'));
+                    e.target.classList.add('active');
+                    state.modalFilterCity = e.target.dataset.city;
+                    renderModalStationGrid();
+                }
+            });
+
+            document.getElementById('closeMapModalBtn').addEventListener('click', closeMapModal);
+            document.getElementById('zoomInBtn').addEventListener('click', () => { state.zoomLevel = Math.min(state.zoomLevel + 0.25, 2.5); });
+            document.getElementById('zoomOutBtn').addEventListener('click', () => { state.zoomLevel = Math.max(state.zoomLevel - 0.25, 0.75); });
+            document.getElementById('recenterBtn').addEventListener('click', () => { state.zoomLevel = 1.0; state.panOffset = { x: 0, y: 0 }; });
+
+            document.getElementById('floatActionBtn').addEventListener('click', () => {
+                if (state.activeBusId) openMapModal(state.activeBusId);
+            });
+        });
+    </script>
+</body>
+</html>

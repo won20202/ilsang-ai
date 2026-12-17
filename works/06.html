@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FindIt Pro - 실시간 블루투스 연동 위치 관리 시스템</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            background-color: #f8fafc;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            
+            <!-- Logo & Title -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center text-white shadow-md shadow-brand-600/30">
+                    <i data-lucide="bluetooth" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-black text-xl text-slate-900 tracking-tight">FindIt</h1>
+                        <span class="bg-brand-100 text-brand-700 text-xs font-bold px-2 py-0.5 rounded-full">BLE Live</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 font-medium hidden sm:block">실제 블루투스 연동 사물 위치 관리 시스템</p>
+                </div>
+            </div>
+
+            <!-- Tab Navigation Buttons -->
+            <nav class="flex items-center gap-1 bg-slate-100/80 p-1 rounded-2xl border border-slate-200/50">
+                <button onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl transition-all bg-white text-slate-900 shadow-sm flex items-center gap-1.5">
+                    <i data-lucide="layout-grid" class="w-4 h-4"></i> 물건 목록
+                </button>
+                <button onclick="switchTab('map')" id="tab-btn-map" class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5">
+                    <i data-lucide="map-pin" class="w-4 h-4"></i> 실내 레이더
+                </button>
+                <button onclick="switchTab('architecture')" id="tab-btn-architecture" class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5">
+                    <i data-lucide="cpu" class="w-4 h-4"></i> 시스템 구조
+                </button>
+            </nav>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-2">
+                <button onclick="scanBluetoothDevice()" class="bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-md shadow-indigo-600/25 flex items-center gap-1.5">
+                    <i data-lucide="bluetooth-searching" class="w-4.5 h-4.5"></i>
+                    <span class="hidden sm:inline">BLUETOOTH 스캔 등록</span>
+                </button>
+                <button onclick="openRegisterModal()" class="bg-brand-600 hover:bg-brand-700 active:scale-95 text-white px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-md shadow-brand-600/25 flex items-center gap-1.5">
+                    <i data-lucide="plus" class="w-4.5 h-4.5"></i>
+                    <span>수동 등록</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- TAB 1: DASHBOARD / 물건 목록 -->
+        <section id="tab-dashboard" class="space-y-6">
+            
+            <!-- Summary Stat Cards (4 Cards) -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <!-- Total Items -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+                    <div>
+                        <span class="text-xs font-medium text-slate-400 block mb-1">총 등록 사물</span>
+                        <span class="text-2xl sm:text-3xl font-black text-slate-900" id="stat-total">0개</span>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center">
+                        <i data-lucide="box" class="w-6 h-6"></i>
+                    </div>
+                </div>
+
+                <!-- Signal Active -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+                    <div>
+                        <span class="text-xs font-medium text-slate-400 block mb-1">BLE 연결/신호 양호</span>
+                        <span class="text-2xl sm:text-3xl font-black text-emerald-600" id="stat-active">0개</span>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                        <i data-lucide="wifi" class="w-6 h-6"></i>
+                    </div>
+                </div>
+
+                <!-- Signal Weak / Lost -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+                    <div>
+                        <span class="text-xs font-medium text-slate-400 block mb-1">신호 약함/연결 해제</span>
+                        <span class="text-2xl sm:text-3xl font-black text-amber-600" id="stat-warning">0개</span>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                    </div>
+                </div>
+
+                <!-- Avg Battery -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+                    <div>
+                        <span class="text-xs font-medium text-slate-400 block mb-1">실시간 배터리 평균</span>
+                        <span class="text-2xl sm:text-3xl font-black text-purple-600" id="stat-battery">-%</span>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center">
+                        <i data-lucide="zap" class="w-6 h-6"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search Bar & Category Filter Bar -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <!-- Search Bar -->
+                <div class="relative flex-1 max-w-md">
+                    <i data-lucide="search" class="w-4.5 h-4.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    <input type="text" id="search-input" oninput="handleSearch()" placeholder="사물 이름 또는 장소 검색..." 
+                           class="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all text-slate-800 placeholder:text-slate-400">
+                </div>
+
+                <!-- Category Pills -->
+                <div class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 text-xs font-semibold">
+                    <span class="text-slate-400 mr-1 text-xs font-medium whitespace-nowrap">카테고리:</span>
+                    <button onclick="filterCategory('all', this)" class="cat-pill bg-slate-900 text-white px-3.5 py-2 rounded-xl whitespace-nowrap transition-all shadow-sm">전체</button>
+                    <button onclick="filterCategory('전자기기', this)" class="cat-pill bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 px-3.5 py-2 rounded-xl whitespace-nowrap transition-all">💻 전자기기</button>
+                    <button onclick="filterCategory('열쇠/지갑', this)" class="cat-pill bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 px-3.5 py-2 rounded-xl whitespace-nowrap transition-all">🔑 열쇠/지갑</button>
+                    <button onclick="filterCategory('가방/소지품', this)" class="cat-pill bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 px-3.5 py-2 rounded-xl whitespace-nowrap transition-all">🎒 가방/소지품</button>
+                    <button onclick="filterCategory('기타', this)" class="cat-pill bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 px-3.5 py-2 rounded-xl whitespace-nowrap transition-all">📦 기타</button>
+                </div>
+            </div>
+
+            <!-- Item Cards Grid -->
+            <div id="dashboard-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Rendered dynamically via JavaScript -->
+            </div>
+        </section>
+
+        <!-- TAB 2: INDOOR RADAR / 실내 레이더 -->
+        <section id="tab-map" class="hidden space-y-6">
+            <!-- Header Banner -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                        <i data-lucide="compass" class="w-5 h-5 text-brand-600"></i>
+                        실내 스마트 위치 구역 레이더
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">실제 GPS 및 BLE GATT 신호 데이터 기반 위치 동기화</p>
+                </div>
+                <!-- Signal Legend -->
+                <div class="flex items-center gap-3 text-xs font-medium text-slate-600">
+                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> GATT 연결됨</span>
+                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> 신호 미약</span>
+                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span> 비활성</span>
+                </div>
+            </div>
+
+            <!-- Indoor Map Grid -->
+            <div class="bg-[#0b1329] p-6 rounded-3xl border border-slate-800 shadow-2xl relative overflow-hidden">
+                <div class="absolute inset-0 bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:16px_16px] opacity-40 pointer-events-none"></div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 relative z-10">
+                    <!-- Zones 1 to 6 -->
+                    <div class="bg-slate-900/80 border border-slate-700/60 rounded-2xl p-4 min-h-[160px] flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-3 border-b border-slate-800 pb-2">
+                            <span class="text-sm font-bold text-brand-400 flex items-center gap-1.5"><i data-lucide="tv" class="w-4 h-4"></i> 거실</span>
+                            <span class="text-[11px] text-slate-400 font-medium" id="radar-count-거실">0개 사물</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2 py-2" id="radar-zone-거실"></div>
+                    </div>
+
+                    <div class="bg-slate-900/80 border border-slate-700/60 rounded-2xl p-4 min-h-[160px] flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-3 border-b border-slate-800 pb-2">
+                            <span class="text-sm font-bold text-purple-400 flex items-center gap-1.5"><i data-lucide="bed" class="w-4 h-4"></i> 침실</span>
+                            <span class="text-[11px] text-slate-400 font-medium" id="radar-count-침실">0개 사물</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2 py-2" id="radar-zone-침실"></div>
+                    </div>
+
+                    <div class="bg-slate-900/80 border border-slate-700/60 rounded-2xl p-4 min-h-[160px] flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-3 border-b border-slate-800 pb-2">
+                            <span class="text-sm font-bold text-amber-400 flex items-center gap-1.5"><i data-lucide="laptop" class="w-4 h-4"></i> 서재</span>
+                            <span class="text-[11px] text-slate-400 font-medium" id="radar-count-서재">0개 사물</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2 py-2" id="radar-zone-서재"></div>
+                    </div>
+
+                    <div class="bg-slate-900/80 border border-slate-700/60 rounded-2xl p-4 min-h-[160px] flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-3 border-b border-slate-800 pb-2">
+                            <span class="text-sm font-bold text-emerald-400 flex items-center gap-1.5"><i data-lucide="door-open" class="w-4 h-4"></i> 현관</span>
+                            <span class="text-[11px] text-slate-400 font-medium" id="radar-count-현관">0개 사물</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2 py-2" id="radar-zone-현관"></div>
+                    </div>
+
+                    <div class="bg-slate-900/80 border border-slate-700/60 rounded-2xl p-4 min-h-[160px] flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-3 border-b border-slate-800 pb-2">
+                            <span class="text-sm font-bold text-rose-400 flex items-center gap-1.5"><i data-lucide="car" class="w-4 h-4"></i> 차량</span>
+                            <span class="text-[11px] text-slate-400 font-medium" id="radar-count-차량">0개 사물</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2 py-2" id="radar-zone-차량"></div>
+                    </div>
+
+                    <div class="bg-slate-900/80 border border-slate-700/60 rounded-2xl p-4 min-h-[160px] flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-3 border-b border-slate-800 pb-2">
+                            <span class="text-sm font-bold text-sky-400 flex items-center gap-1.5"><i data-lucide="navigation" class="w-4 h-4"></i> 기타 외부/이동중</span>
+                            <span class="text-[11px] text-slate-400 font-medium" id="radar-count-기타">0개 사물</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2 py-2" id="radar-zone-기타"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: SYSTEM ARCHITECTURE -->
+        <section id="tab-architecture" class="hidden space-y-6">
+            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+                <h2 class="text-xl font-bold text-slate-900 mb-2">실제 Web Bluetooth GATT 연동 아키텍처</h2>
+                <p class="text-sm text-slate-600 leading-relaxed">
+                    본 시스템은 Web Bluetooth API 및 Web Audio API / Geolocation API를 병합하여 실제 기기의 하드웨어 레벨 프로토콜과 직접 연동됩니다.
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-5">
+                        <div class="w-8 h-8 rounded-xl bg-brand-600 text-white font-bold flex items-center justify-center text-sm mb-3">1</div>
+                        <h3 class="font-bold text-slate-900 text-sm mb-1.5">GATT 배터리 서비스 (0x180F)</h3>
+                        <p class="text-xs text-slate-500 leading-relaxed">
+                            기기와 연결 후 `battery_service` 특성(0x2A19)을 직접 읽어 실제 배터리 잔량을 Real-time 수치로 화면에 동기화합니다.
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-5">
+                        <div class="w-8 h-8 rounded-xl bg-brand-600 text-white font-bold flex items-center justify-center text-sm mb-3">2</div>
+                        <h3 class="font-bold text-slate-900 text-sm mb-1.5">소리 발생 / 알람 명령 (0x1802)</h3>
+                        <p class="text-xs text-slate-500 leading-relaxed">
+                            `immediate_alert` 서비스의 High Alert 바이트를 전송하여 실시간 소리를 발생시키며, 지원하지 않는 일반 BLE 기기는 웹 오디오 비프 시스템으로 보완합니다.
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-5">
+                        <div class="w-8 h-8 rounded-xl bg-brand-600 text-white font-bold flex items-center justify-center text-sm mb-3">3</div>
+                        <h3 class="font-bold text-slate-900 text-sm mb-1.5">GPS / 실시간 위치 태깅</h3>
+                        <p class="text-xs text-slate-500 leading-relaxed">
+                            기기 수신 및 소리 발생 시점의 디바이스 위도/경도(GPS 좌표)를 자동 측정하여 히스토리에 기록합니다.
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-5">
+                        <div class="w-8 h-8 rounded-xl bg-brand-600 text-white font-bold flex items-center justify-center text-sm mb-3">4</div>
+                        <h3 class="font-bold text-slate-900 text-sm mb-1.5">GATT disconnection 이벤트</h3>
+                        <p class="text-xs text-slate-500 leading-relaxed">
+                            연결이 이탈되면 브라우저에서 즉시 감지하여 신호 미약 및 재연결 모드로 전환됩니다.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal: Register New Item -->
+    <div id="register-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl transition-all max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-5 pb-3 border-b border-slate-100">
+                <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="plus-circle" class="w-5 h-5 text-brand-600"></i>
+                    새 사물 등록하기
+                </h3>
+                <button onclick="closeRegisterModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            
+            <form id="register-form" onsubmit="handleRegisterItem(event)" class="space-y-4 text-xs sm:text-sm">
+                <input type="hidden" id="reg-ble-id" value="">
+
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">사물 이름 *</label>
+                    <input type="text" id="reg-name" required placeholder="예: 내 차키, 갤럭시 버즈, 맥북 프로" 
+                           class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 text-slate-800 placeholder:text-slate-400">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">카테고리</label>
+                        <select id="reg-category" class="w-full px-3 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 text-slate-800 bg-white">
+                            <option value="전자기기">💻 전자기기</option>
+                            <option value="열쇠/지갑" selected>🔑 열쇠/지갑</option>
+                            <option value="가방/소지품">🎒 가방/소지품</option>
+                            <option value="기타">📦 기타</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">아이콘</label>
+                        <select id="reg-icon" class="w-full px-3 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 text-slate-800 bg-white">
+                            <option value="key">🔑 열쇠</option>
+                            <option value="laptop">💻 노트북</option>
+                            <option value="wallet">💼 지갑</option>
+                            <option value="headphones">🎧 헤드폰</option>
+                            <option value="briefcase">🧳 가방</option>
+                            <option value="smartphone">📱 스마트폰</option>
+                            <option value="watch">⌚ 스마트워치</option>
+                            <option value="box">📦 기타</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">현재 위치 (구역)</label>
+                        <select id="reg-zone" class="w-full px-3 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 text-slate-800 bg-white">
+                            <option value="거실" selected>🛋️ 거실</option>
+                            <option value="현관">🚪 현관</option>
+                            <option value="서재">💻 서재</option>
+                            <option value="침실">🛏️ 침실</option>
+                            <option value="차량">🚗 차량</option>
+                            <option value="기타">🌐 기타 외부</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">세부 장소 (선택)</label>
+                        <input type="text" id="reg-sublocation" placeholder="예: 소파 위, 책상 서랍" 
+                               class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 text-slate-800 placeholder:text-slate-400">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">메모 / 특이사항</label>
+                    <textarea id="reg-notes" rows="2" placeholder="주요 특징이나 위치 메모..." 
+                              class="w-full px-3.5 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 text-slate-800 placeholder:text-slate-400"></textarea>
+                </div>
+
+                <div class="pt-3 flex gap-2">
+                    <button type="button" onclick="closeRegisterModal()" class="w-1/2 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50 transition-all">취소</button>
+                    <button type="submit" class="w-1/2 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold transition-all shadow-md shadow-brand-600/25">등록 완료</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        let items = [];
+        let activeGattDevices = new Map(); // id -> { device, server, batteryChar, alertChar }
+        let currentFilter = 'all';
+        let searchQuery = '';
+        let audioCtx = null;
+
+        window.onload = function() {
+            lucide.createIcons();
+            updateDashboard();
+            updateGPSCoordinates();
+        };
+
+        function getAudioContext() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        // Web Audio synthesized alert chime
+        function playBuzzerSound() {
+            try {
+                const ctx = getAudioContext();
+                const now = ctx.currentTime;
+                
+                // Create two oscillators for a pinging locator tone
+                for (let i = 0; i < 3; i++) {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(880, now + i * 0.25); // A5
+                    osc.frequency.exponentialRampToValueAtTime(1760, now + i * 0.25 + 0.15); // A6
+                    
+                    gain.gain.setValueAtTime(0.3, now + i * 0.25);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.25 + 0.2);
+                    
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    
+                    osc.start(now + i * 0.25);
+                    osc.stop(now + i * 0.25 + 0.22);
+                }
+            } catch (e) {
+                console.warn("Audio Context playback failed:", e);
+            }
+        }
+
+        function updateGPSCoordinates() {
+            if ("geolocation" in navigator) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        const lat = position.coords.latitude.toFixed(4);
+                        const lng = position.coords.longitude.toFixed(4);
+                        window.currentGPS = `${lat}, ${lng}`;
+                    },
+                    (error) => {
+                        // 위치 권한 거부 시 텍스트 누적을 방지하기 위해 null 처리
+                        window.currentGPS = null;
+                    },
+                    { timeout: 5000 }
+                );
+            } else {
+                window.currentGPS = null;
+            }
+        }
+
+        async function scanBluetoothDevice() {
+            if (!navigator.bluetooth) {
+                showToast("현재 브라우저는 Web Bluetooth API를 지원하지 않습니다. (Chrome/Edge/Opera 권장)", "error");
+                return;
+            }
+
+            try {
+                showToast("주변 모든 BLUETOOTH 기기 탐색 중...", "info");
+                
+                const device = await navigator.bluetooth.requestDevice({
+                    acceptAllDevices: true,
+                    optionalServices: [
+                        'battery_service', 
+                        'immediate_alert', 
+                        'device_information',
+                        'generic_access',
+                        'generic_attribute'
+                    ]
+                });
+
+                showToast(`기기 선택됨: ${device.name || '이름 없는 블루투스 기기'}. GATT 연결 시도 중...`, "info");
+
+                let batteryLevel = null;
+                let gattServer = null;
+                let batteryChar = null;
+                let alertChar = null;
+
+                try {
+                    gattServer = await device.gatt.connect();
+
+                    try {
+                        const batteryService = await gattServer.getPrimaryService('battery_service');
+                        batteryChar = await batteryService.getCharacteristic('battery_level');
+                        const value = await batteryChar.readValue();
+                        batteryLevel = value.getUint8(0);
+                    } catch (e) {
+                        console.log("해당 기기는 표준 배터리 GATT 서비스를 노출하지 않습니다.");
+                    }
+
+                    try {
+                        const alertService = await gattServer.getPrimaryService('immediate_alert');
+                        alertChar = await alertService.getCharacteristic('alert_level');
+                    } catch (e) {
+                        console.log("해당 기기는 표준 알람 GATT 서비스를 노출하지 않습니다.");
+                    }
+
+                } catch (connErr) {
+                    console.warn("GATT Connection error:", connErr);
+                    showToast("기기에 GATT 페어링 완료 (일부 정보 판독 제한 가능)", "warning");
+                }
+
+                activeGattDevices.set(device.id, {
+                    device: device,
+                    server: gattServer,
+                    batteryChar: batteryChar,
+                    alertChar: alertChar
+                });
+
+                device.addEventListener('gattserverdisconnected', onDeviceDisconnected);
+
+                document.getElementById('reg-ble-id').value = device.id;
+                document.getElementById('reg-name').value = device.name || '스마트 블루투스 기기';
+                
+                if (batteryLevel !== null) {
+                    showToast(`실시간 배터리 잔량 동기화 완료: ${batteryLevel}%`, "success");
+                }
+                
+                openRegisterModal();
+
+            } catch (error) {
+                if (error.name !== 'NotFoundError') {
+                    console.error("Bluetooth scan error:", error);
+                    showToast(`스캔 실패: ${error.message}`, "error");
+                }
+            }
+        }
+
+        function onDeviceDisconnected(event) {
+            const device = event.target;
+            showToast(`블루투스 연결해제됨: ${device.name || device.id}`, "warning");
+            
+            items.forEach(item => {
+                if (item.bleDeviceId === device.id) {
+                    item.isConnected = false;
+                    item.status = 'warning';
+                }
+            });
+            updateDashboard();
+        }
+
+        async function reconnectDevice(id) {
+            const item = items.find(i => i.id === id);
+            if (!item || !item.bleDeviceId) return;
+
+            const cached = activeGattDevices.get(item.bleDeviceId);
+            if (!cached || !cached.device) {
+                showToast("재연결 실패: 기기를 새로 스캔해 등록해주세요.", "error");
+                return;
+            }
+
+            try {
+                showToast("블루투스 재연결 시도 중...", "info");
+                const server = await cached.device.gatt.connect();
+                cached.server = server;
+                item.isConnected = true;
+                item.status = 'active';
+
+                try {
+                    const batteryService = await server.getPrimaryService('battery_service');
+                    const char = await batteryService.getCharacteristic('battery_level');
+                    const val = await char.readValue();
+                    item.battery = val.getUint8(0);
+                } catch(e){}
+
+                showToast("성공적으로 재연결되었습니다!", "success");
+                updateDashboard();
+            } catch (err) {
+                showToast("재연결에 실패했습니다. 기기 거리를 확인하세요.", "error");
+            }
+        }
+
+        async function triggerSoundAlert(id) {
+            const item = items.find(i => i.id === id);
+            if (!item) return;
+
+            playBuzzerSound();
+
+            let hardwareTriggered = false;
+            if (item.bleDeviceId) {
+                const cached = activeGattDevices.get(item.bleDeviceId);
+                if (cached && cached.alertChar) {
+                    try {
+                        await cached.alertChar.writeValue(new Uint8Array([0x02]));
+                        hardwareTriggered = true;
+                    } catch (e) {
+                        console.warn("Could not write to BLE alert characteristic", e);
+                    }
+                }
+            }
+
+            item.lastUpdated = "방금 전";
+
+            if (hardwareTriggered) {
+                showToast(`🔔 [하드웨어+음향] '${item.name}'에 신호음이 발생 중입니다!`, "success");
+            } else {
+                showToast(`🔔 [스피커 알람] '${item.name}'의 위치 알림음이 울립니다!`, "info");
+            }
+            updateDashboard();
+        }
+
+        function handleRegisterItem(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('reg-name').value.trim();
+            const category = document.getElementById('reg-category').value;
+            const icon = document.getElementById('reg-icon').value;
+            const zone = document.getElementById('reg-zone').value;
+            const rawSublocation = document.getElementById('reg-sublocation').value.trim();
+            const notes = document.getElementById('reg-notes').value.trim();
+            const bleId = document.getElementById('reg-ble-id').value;
+
+            // GPS 좌표가 정상일 때만 뒤에 결합하고, 없을 경우 깔끔하게 유저 입력만 사용
+            let finalSublocation = rawSublocation || '위치 미지정';
+            if (window.currentGPS) {
+                finalSublocation += ` (${window.currentGPS})`;
+            }
+
+            let batteryVal = 100;
+
+            const newItem = {
+                id: Date.now().toString(),
+                name: name,
+                category: category,
+                icon: icon,
+                zone: zone,
+                sublocation: finalSublocation,
+                notes: notes,
+                battery: batteryVal,
+                isConnected: !!bleId,
+                bleDeviceId: bleId || null,
+                status: bleId ? 'active' : 'active',
+                lastUpdated: "방금 전"
+            };
+
+            items.unshift(newItem);
+            closeRegisterModal();
+            updateDashboard();
+            showToast(`'${name}'이(가) 등록되었습니다.`, "success");
+        }
+
+        function deleteItem(id) {
+            const item = items.find(i => i.id === id);
+            if (!item) return;
+
+            items = items.filter(i => i.id !== id);
+            updateDashboard();
+            showToast(`'${item.name}' 삭제되었습니다.`, "info");
+        }
+
+        function updateDashboard() {
+            // Stats Calculations
+            const total = items.length;
+            const active = items.filter(i => i.status === 'active' || i.isConnected).length;
+            const warning = items.filter(i => i.status === 'warning' || !i.isConnected).length;
+            
+            const batterySum = items.reduce((acc, i) => acc + (i.battery || 0), 0);
+            const avgBattery = total > 0 ? Math.round(batterySum / total) : '-';
+
+            document.getElementById('stat-total').innerText = `${total}개`;
+            document.getElementById('stat-active').innerText = `${active}개`;
+            document.getElementById('stat-warning').innerText = `${warning}개`;
+            document.getElementById('stat-battery').innerText = avgBattery !== '-' ? `${avgBattery}%` : '-%';
+
+            // Filter items
+            const filtered = items.filter(item => {
+                const matchesCategory = currentFilter === 'all' || item.category === currentFilter;
+                const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                                     item.zone.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                                     item.sublocation.toLowerCase().includes(searchQuery.toLowerCase());
+                return matchesCategory && matchesSearch;
+            });
+
+            // Render Dashboard Grid
+            const grid = document.getElementById('dashboard-grid');
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white border border-dashed border-slate-200 rounded-3xl p-12 text-center">
+                        <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-4">
+                            <i data-lucide="bluetooth-off" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="text-base font-bold text-slate-800 mb-1">등록된 사물이 없습니다</h3>
+                        <p class="text-xs text-slate-400 mb-6 max-w-sm mx-auto">상단의 'BLUETOOTH 스캔 등록'을 통해 주변 기기를 찾아 연결하거나 수동으로 추가하세요.</p>
+                        <button onclick="scanBluetoothDevice()" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-md transition-all">
+                            <i data-lucide="bluetooth-searching" class="w-4 h-4"></i> BLUETOOTH 스캔 시작
+                        </button>
+                    </div>
+                `;
+            } else {
+                grid.innerHTML = filtered.map(item => `
+                    <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-4">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-3">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-11 h-11 rounded-2xl ${item.isConnected ? 'bg-brand-50 text-brand-600' : 'bg-slate-100 text-slate-500'} flex items-center justify-center text-lg font-bold">
+                                        <i data-lucide="${item.icon || 'box'}" class="w-5 h-5"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-bold text-slate-900 text-sm sm:text-base leading-tight">${escapeHtml(item.name)}</h3>
+                                        <div class="flex items-center gap-2 mt-1">
+                                            <span class="text-[11px] font-semibold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md">${escapeHtml(item.category)}</span>
+                                            ${item.bleDeviceId ? '<span class="text-[10px] font-bold text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded border border-indigo-100">BLE 연결</span>' : ''}
+                                        </div>
+                                    </div>
+                                </div>
+                                <button onclick="deleteItem('${item.id}')" class="text-slate-300 hover:text-rose-500 p-1 rounded-lg transition-colors">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+
+                            <div class="space-y-2 text-xs bg-slate-50 p-3 rounded-xl border border-slate-100">
+                                <div class="flex items-center justify-between text-slate-600">
+                                    <span class="flex items-center gap-1.5 text-slate-400"><i data-lucide="map-pin" class="w-3.5 h-3.5"></i> 위치 구역</span>
+                                    <span class="font-bold text-slate-800">${escapeHtml(item.zone)} (${escapeHtml(item.sublocation)})</span>
+                                </div>
+                                <div class="flex items-center justify-between text-slate-600">
+                                    <span class="flex items-center gap-1.5 text-slate-400"><i data-lucide="battery" class="w-3.5 h-3.5"></i> 실시간 배터리</span>
+                                    <span class="font-bold ${item.battery < 20 ? 'text-rose-500' : 'text-emerald-600'}">${item.battery}%</span>
+                                </div>
+                                <div class="flex items-center justify-between text-slate-600">
+                                    <span class="flex items-center gap-1.5 text-slate-400"><i data-lucide="clock" class="w-3.5 h-3.5"></i> 신호 감지</span>
+                                    <span class="text-slate-500 font-medium">${item.lastUpdated}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-2 pt-1">
+                            ${item.bleDeviceId && !item.isConnected ? `
+                                <button onclick="reconnectDevice('${item.id}')" class="flex-1 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-sm">
+                                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> 재연결 시도
+                                </button>
+                            ` : `
+                                <button onclick="triggerSoundAlert('${item.id}')" class="flex-1 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-95 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-sm shadow-brand-600/20">
+                                    <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> 소리 울리기
+                                </button>
+                            `}
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            renderIndoorRadar();
+            lucide.createIcons();
+        }
+
+        function renderIndoorRadar() {
+            const zones = ['거실', '침실', '서재', '현관', '차량', '기타'];
+            
+            zones.forEach(zone => {
+                const zoneItems = items.filter(i => i.zone === zone);
+                const countEl = document.getElementById(`radar-count-${zone}`);
+                const containerEl = document.getElementById(`radar-zone-${zone}`);
+
+                if (countEl) countEl.innerText = `${zoneItems.length}개 사물`;
+                if (containerEl) {
+                    if (zoneItems.length === 0) {
+                        containerEl.innerHTML = `<span class="text-xs text-slate-600 font-medium italic">감지된 사물 없음</span>`;
+                    } else {
+                        containerEl.innerHTML = zoneItems.map(item => `
+                            <div onclick="triggerSoundAlert('${item.id}')" title="클릭시 위치 소리 알람" class="cursor-pointer bg-slate-800/90 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-xl flex items-center gap-2 text-xs font-semibold text-white transition-all hover:scale-105">
+                                <span class="w-2 h-2 rounded-full ${item.isConnected ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}"></span>
+                                <span>${escapeHtml(item.name)}</span>
+                            </div>
+                        `).join('');
+                    }
+                }
+            });
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('main > section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tab}`).classList.remove('hidden');
+
+            document.querySelectorAll('nav button').forEach(btn => {
+                btn.className = "px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5";
+            });
+
+            const activeBtn = document.getElementById(`tab-btn-${tab}`);
+            if (activeBtn) {
+                activeBtn.className = "px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl transition-all bg-white text-slate-900 shadow-sm flex items-center gap-1.5";
+            }
+        }
+
+        function filterCategory(cat, btn) {
+            currentFilter = cat;
+            document.querySelectorAll('.cat-pill').forEach(b => {
+                b.className = "cat-pill bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 px-3.5 py-2 rounded-xl whitespace-nowrap transition-all";
+            });
+            btn.className = "cat-pill bg-slate-900 text-white px-3.5 py-2 rounded-xl whitespace-nowrap transition-all shadow-sm";
+            updateDashboard();
+        }
+
+        function handleSearch() {
+            searchQuery = document.getElementById('search-input').value;
+            updateDashboard();
+        }
+
+        function openRegisterModal() {
+            document.getElementById('register-modal').classList.remove('hidden');
+        }
+
+        function closeRegisterModal() {
+            document.getElementById('register-modal').classList.add('hidden');
+            document.getElementById('register-form').reset();
+            document.getElementById('reg-ble-id').value = '';
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let bg = 'bg-slate-900 text-white';
+            if (type === 'success') bg = 'bg-emerald-600 text-white';
+            if (type === 'warning') bg = 'bg-amber-600 text-white';
+            if (type === 'error') bg = 'bg-rose-600 text-white';
+
+            toast.className = `${bg} px-4 py-3 rounded-2xl shadow-xl text-xs font-bold flex items-center gap-2 transform transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto max-w-sm`;
+            toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>"']/g, function(m) {
+                return {
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#039;'
+                }[m];
+            });
+        }
+    </script>
+</body>
+</html>

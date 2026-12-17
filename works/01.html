@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta name="robots" content="noindex, nofollow">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>에코가이드 - 스마트 분리수거 & 에코포인트 탐색기</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+    body { font-family: 'Pretendard', sans-serif; }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="bg-slate-100 min-h-screen text-slate-800 antialiased selection:bg-emerald-500 selection:text-white">
+
+  <!-- Header Section -->
+  <header class="bg-emerald-600 text-white shadow-lg sticky top-0 z-50">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex justify-between items-center">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="resetToHome()">
+        <div class="bg-white text-emerald-600 p-2.5 rounded-2xl shadow-inner">
+          <i class="fa-solid fa-recycle text-2xl"></i>
+        </div>
+        <div>
+          <h1 class="text-xl font-bold tracking-tight leading-none">에코가이드</h1>
+          <p class="text-[11px] text-emerald-100 font-medium mt-1">Smart Garbage Search & Points</p>
+        </div>
+      </div>
+
+      <!-- Point Display & Quick Navigation -->
+      <div class="flex items-center gap-2">
+        <div class="bg-emerald-700/80 px-3 py-1.5 rounded-2xl border border-emerald-500/50 flex items-center gap-2">
+          <i class="fa-solid fa-coins text-amber-300 text-sm"></i>
+          <span id="userPoints" class="text-xs font-bold text-amber-200">0 P</span>
+        </div>
+        <button onclick="openShopModal()" class="flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-slate-900 px-3 py-1.5 rounded-xl text-xs font-extrabold transition shadow-sm">
+          <i class="fa-solid fa-store"></i>
+          <span class="hidden sm:inline">에코 상점</span>
+        </button>
+        <button onclick="openQuizModal()" class="flex items-center gap-1.5 bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-1.5 rounded-xl text-xs font-bold transition shadow-sm border border-emerald-500">
+          <i class="fa-solid fa-gamepad text-emerald-200"></i>
+          <span>퀴즈</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-4xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- Point Status Banner -->
+    <section class="bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 rounded-3xl p-5 text-white shadow-md flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="space-y-1 text-center sm:text-left">
+        <div class="flex items-center justify-center sm:justify-start gap-2 text-xs font-medium text-emerald-200">
+          <i class="fa-solid fa-leaf"></i>
+          <span>카테고리별 정밀 분류 지원</span>
+        </div>
+        <h2 class="text-lg font-bold">궁금한 쓰레기를 검색하면 완벽한 분리수거 방법을 알려드려요!</h2>
+        <p class="text-xs text-emerald-100">초성 검색(예: 'ㄹㅁㄱㅁ', 'ㅍㅌㅂ') 및 카테고리 필터를 이용해 보세요.</p>
+      </div>
+      <div class="flex gap-2 w-full sm:w-auto">
+        <button onclick="openShopModal()" class="flex-1 sm:flex-none bg-white text-emerald-700 hover:bg-emerald-50 px-4 py-2.5 rounded-2xl font-bold text-xs transition text-center shadow-sm">
+          <i class="fa-solid fa-bag-shopping mr-1"></i> 포인트 사용하기
+        </button>
+        <button onclick="openWalletModal()" class="flex-1 sm:flex-none bg-emerald-800/60 hover:bg-emerald-800 text-white border border-emerald-400/40 px-4 py-2.5 rounded-2xl font-bold text-xs transition text-center">
+          <i class="fa-solid fa-wallet mr-1"></i> 내 쿠폰함 (<span id="couponCount">0</span>)
+        </button>
+      </div>
+    </section>
+
+    <!-- Enhanced Search Section with Auto-complete -->
+    <section class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 relative z-30">
+      <h2 class="text-lg font-bold text-slate-800 mb-2 flex items-center gap-2">
+        <i class="fa-solid fa-magnifying-glass text-emerald-500"></i>
+        어떤 쓰레기를 버리시나요?
+      </h2>
+      <p class="text-xs text-slate-500 mb-4">단어 일부나 초성(ㄹㅁ, ㅍㅌㅂ)만 입력해도 관련 항목이 정밀하게 검색됩니다.</p>
+
+      <form id="searchForm" class="relative" onsubmit="handleSearch(event)">
+        <div class="relative flex items-center">
+          <input 
+            type="text" 
+            id="searchInput" 
+            placeholder="예: 라면국물, ㄹㅁㄱㅁ, 뽁뽁이, 깨진유리, 약..."
+            class="w-full pl-12 pr-28 py-4 bg-slate-50 border-2 border-slate-200 rounded-2xl text-slate-800 placeholder-slate-400 focus:outline-none focus:border-emerald-500 focus:bg-white transition text-base font-medium shadow-inner"
+            autocomplete="off"
+            oninput="handleSearchInput(this.value)"
+            onfocus="handleSearchInput(this.value)"
+          />
+          <i class="fa-solid fa-search absolute left-4 text-slate-400 text-lg"></i>
+          <button 
+            type="submit" 
+            class="absolute right-2 bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition flex items-center gap-1.5 shadow-md active:scale-95"
+          >
+            <span>검색</span>
+            <i class="fa-solid fa-arrow-right text-xs"></i>
+          </button>
+        </div>
+
+        <!-- Real-time Suggestions Dropdown -->
+        <div id="suggestionsBox" class="hidden absolute left-0 right-0 top-full mt-2 bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden max-h-60 overflow-y-auto z-50">
+        </div>
+      </form>
+
+      <!-- Popular Tags -->
+      <div class="mt-4 flex flex-wrap items-center gap-2">
+        <span class="text-xs font-semibold text-slate-400 mr-1 flex items-center gap-1">
+          <i class="fa-solid fa-fire text-amber-500"></i> 추천 검색어:
+        </span>
+        <button onclick="setSearchTerm('라면국물')" class="text-xs bg-amber-50 text-amber-700 border border-amber-200 px-3 py-1.5 rounded-lg hover:bg-amber-100 font-medium transition">🍜 라면국물</button>
+        <button onclick="setSearchTerm('투명 페트병')" class="text-xs bg-slate-100 text-slate-600 px-3 py-1.5 rounded-lg hover:bg-slate-200 font-medium transition">🧴 페트병</button>
+        <button onclick="setSearchTerm('에어캡')" class="text-xs bg-slate-100 text-slate-600 px-3 py-1.5 rounded-lg hover:bg-slate-200 font-medium transition">📦 뽁뽁이/에어캡</button>
+        <button onclick="setSearchTerm('폐의약품')" class="text-xs bg-slate-100 text-slate-600 px-3 py-1.5 rounded-lg hover:bg-slate-200 font-medium transition">💊 알약/폐의약품</button>
+        <button onclick="setSearchTerm('깨진 유리')" class="text-xs bg-slate-100 text-slate-600 px-3 py-1.5 rounded-lg hover:bg-slate-200 font-medium transition">🍶 깨진 유리</button>
+      </div>
+    </section>
+
+    <!-- Category Filters -->
+    <section class="relative z-10">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2">
+          <i class="fa-solid fa-layer-group text-emerald-500"></i> 카테고리별 탐색
+        </h3>
+        <span id="itemCount" class="text-xs font-semibold text-slate-400">전체 0개</span>
+      </div>
+      <div class="flex gap-2 overflow-x-auto pb-2 custom-scrollbar">
+        <button onclick="filterCategory('all')" class="cat-btn active flex-shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition bg-emerald-600 text-white shadow-sm" data-cat="all">전체보기</button>
+        <button onclick="filterCategory('음식물')" class="cat-btn flex-shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition bg-white text-slate-600 border border-slate-200 hover:bg-slate-50" data-cat="음식물">🥗 음식물</button>
+        <button onclick="filterCategory('플라스틱')" class="cat-btn flex-shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition bg-white text-slate-600 border border-slate-200 hover:bg-slate-50" data-cat="플라스틱">🥤 플라스틱</button>
+        <button onclick="filterCategory('종이/팩')" class="cat-btn flex-shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition bg-white text-slate-600 border border-slate-200 hover:bg-slate-50" data-cat="종이/팩">📄 종이/팩</button>
+        <button onclick="filterCategory('비닐/스티로폼')" class="cat-btn flex-shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition bg-white text-slate-600 border border-slate-200 hover:bg-slate-50" data-cat="비닐/스티로폼">📦 비닐/스티로폼</button>
+        <button onclick="filterCategory('유리/캔')" class="cat-btn flex-shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition bg-white text-slate-600 border border-slate-200 hover:bg-slate-50" data-cat="유리/캔">🍾 유리/캔</button>
+        <button onclick="filterCategory('일반/특수')" class="cat-btn flex-shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition bg-white text-slate-600 border border-slate-200 hover:bg-slate-50" data-cat="일반/특수">🗑️ 일반/특수</button>
+      </div>
+    </section>
+
+    <!-- Main Dynamic Content Area -->
+    <div id="contentArea" class="relative z-10">
+      <!-- Database Grid Results -->
+      <div id="gridResult" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+      <!-- AI Live Loading State -->
+      <div id="aiLoading" class="hidden bg-white rounded-3xl p-8 shadow-sm border border-emerald-100 text-center space-y-4">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 mb-2 animate-bounce">
+          <i class="fa-solid fa-wand-magic-sparkles text-2xl"></i>
+        </div>
+        <h3 class="text-lg font-bold text-slate-800">AI가 분리배출 가이드라인을 분석 중입니다...</h3>
+        <p class="text-xs text-slate-500 max-w-md mx-auto">
+          "<span id="aiTargetTerm" class="font-bold text-emerald-600"></span>"에 대한 환경부 규정 및 수거 지침을 종합 분석하고 있습니다.
+        </p>
+        <div class="w-48 h-1.5 bg-slate-100 rounded-full mx-auto overflow-hidden">
+          <div class="w-full h-full bg-emerald-500 animate-pulse"></div>
+        </div>
+      </div>
+
+      <!-- AI Result Card View -->
+      <div id="aiResultCard" class="hidden"></div>
+    </div>
+
+  </main>
+
+  <!-- Quiz Modal -->
+  <div id="quizModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative space-y-5">
+      <button onclick="closeQuizModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center transition">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="flex items-center justify-between pr-8">
+        <div class="flex items-center gap-2 text-emerald-600 font-bold text-sm">
+          <i class="fa-solid fa-circle-question"></i>
+          <span>분리수거 상식 퀴즈 (4문제)</span>
+        </div>
+        <span id="quizProgress" class="text-xs font-bold text-slate-400 bg-slate-100 px-2.5 py-1 rounded-lg">1 / 4</span>
+      </div>
+
+      <div id="quizContent">
+        <h4 id="quizQuestion" class="text-base font-bold text-slate-800 mb-4 leading-snug"></h4>
+        <div id="quizOptions" class="space-y-2"></div>
+        <div id="quizFeedback" class="hidden mt-4 p-3 rounded-xl text-xs font-semibold"></div>
+      </div>
+
+      <div id="quizFooter" class="flex justify-between items-center pt-2 border-t border-slate-100">
+        <span id="quizScore" class="text-xs font-bold text-slate-500">현재 퀴즈 점수: 0점</span>
+        <button id="nextQuizBtn" onclick="loadNextQuiz()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition hidden">
+          다음 문제 <i class="fa-solid fa-arrow-right ml-1"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Eco Shop Modal -->
+  <div id="shopModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl relative space-y-5 max-h-[90vh] flex flex-col">
+      <button onclick="closeShopModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center transition">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="flex items-center gap-2 text-amber-500 font-extrabold text-base border-b border-slate-100 pb-3">
+        <i class="fa-solid fa-store text-lg"></i>
+        <span>에코 포인트 상점</span>
+      </div>
+
+      <div class="bg-amber-50 rounded-2xl p-3 border border-amber-200/80 flex items-center justify-between">
+        <span class="text-xs font-bold text-amber-900">내 보유 포인트:</span>
+        <span id="shopUserPoints" class="text-sm font-black text-amber-600">0 P</span>
+      </div>
+
+      <!-- Shop Items List -->
+      <div id="shopList" class="space-y-3 overflow-y-auto pr-1 custom-scrollbar flex-1"></div>
+    </div>
+  </div>
+
+  <!-- My Wallet Modal -->
+  <div id="walletModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative space-y-5 max-h-[90vh] flex flex-col">
+      <button onclick="closeWalletModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center transition">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="flex items-center gap-2 text-emerald-600 font-extrabold text-base border-b border-slate-100 pb-3">
+        <i class="fa-solid fa-wallet text-lg"></i>
+        <span>내 쿠폰함</span>
+      </div>
+
+      <div id="walletList" class="space-y-3 overflow-y-auto pr-1 custom-scrollbar flex-1"></div>
+    </div>
+  </div>
+
+  <script>
+    // User Account State
+    let userState = { points: 100, coupons: [] };
+
+    const savedState = localStorage.getItem('eco_user_state');
+    if (savedState) {
+      try { userState = JSON.parse(savedState); } catch (e) {}
+    }
+
+    function saveState() {
+      localStorage.setItem('eco_user_state', JSON.stringify(userState));
+      updateUIHeader();
+    }
+
+    function updateUIHeader() {
+      document.getElementById('userPoints').textContent = `${userState.points} P`;
+      document.getElementById('shopUserPoints').textContent = `${userState.points} P`;
+      document.getElementById('couponCount').textContent = userState.coupons.length;
+    }
+
+    // Shop Items
+    const shopProducts = [
+      { id: "p1", name: "종량제 쓰레기 봉투 20L (1매)", price: 50, icon: "fa-trash-can", color: "text-emerald-500 bg-emerald-50" },
+      { id: "p2", name: "친환경 생분해 비닐 봉투 세트", price: 75, icon: "fa-bag-shopping", color: "text-teal-500 bg-teal-50" },
+      { id: "p3", name: "카페 음료 500원 할인 쿠폰", price: 100, icon: "fa-mug-hot", color: "text-amber-500 bg-amber-50" },
+      { id: "p4", name: "재사용 장바구니 교환권", price: 150, icon: "fa-basket-shopping", color: "text-indigo-500 bg-indigo-50" }
+    ];
+
+    // 초성 추출 유틸리티 함수
+    const CHO_HANGUL = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+    function getHangulCho(str) {
+      let cho = "";
+      for (let i = 0; i < str.length; i++) {
+        const code = str.charCodeAt(i) - 44032;
+        if (code >= 0 && code <= 11172) {
+          cho += CHO_HANGUL[Math.floor(code / 588)];
+        } else {
+          cho += str[i];
+        }
+      }
+      return cho;
+    }
+
+    // 깔끔하게 정돈된 표준 쓰레기 품목 데이터베이스
+    const garbageDB = [
+      // 1. 음식물
+      {
+        id: "ramen-soup",
+        name: "라면국물 / 찌개국물",
+        category: "음식물",
+        keywords: ["라면국물", "국물", "찌개국물", "짬뽕국물", "라면", "국", "떡볶이국물", "소스"],
+        target: "음식물쓰레기 & 일반쓰레기",
+        badgeBg: "bg-amber-100 text-amber-800 border-amber-300",
+        icon: "fa-bowl-rice",
+        summary: "건더기는 음식물쓰레기, 액체 국물은 수분 제거 후 싱크대 또는 휴지에 흡수시켜 배출",
+        steps: [
+          "면발, 건더기 스프 등 고형물은 싱크대 거름망으로 국물을 완전히 탈수하여 [음식물쓰레기]로 배출합니다.",
+          "액체 국물은 수분 제거 규정에 따라 음식물 쓰레기 봉투에 부으면 안 됩니다.",
+          "국물은 거름망을 이용해 싱크대에 흘려보내거나, 키친타월/신문지에 흡수시켜 [일반쓰레기(종량제)]로 버립니다."
+        ],
+        tips: "기름기 있는 국물 배출 후에는 따뜻한 물과 주방세제를 함께 부어 배관 막힘을 예방하세요."
+      },
+      {
+        id: "chicken-bone",
+        name: "치킨 뼈 / 생선 뼈",
+        category: "음식물",
+        keywords: ["치킨뼈", "뼈", "족발뼈", "생선뼈", "갈비뼈", "닭뼈", "소뼈", "돼지뼈"],
+        target: "일반쓰레기 (종량제 봉투)",
+        badgeBg: "bg-slate-100 text-slate-800 border-slate-300",
+        icon: "fa-bone",
+        summary: "동물 사료 가공이 불가능하므로 종량제 봉투로 배출",
+        steps: [
+          "살코기 등 음식물 성분을 최대한 제거합니다.",
+          "수분이 없도록 건조한 뒤 [일반쓰레기(종량제)] 봉투에 버립니다."
+        ],
+        tips: "조개 껍데기, 달걀 껍질, 동물 뼈 등 딱딱한 것은 사료화가 안 되어 일반쓰레기입니다."
+      },
+      {
+        id: "fruit-peel",
+        name: "과일 껍질 (바나나, 사과, 귤)",
+        category: "음식물",
+        keywords: ["과일껍질", "바나나껍질", "사과껍질", "귤껍질", "수박껍질", "포도껍질", "참외껍질"],
+        target: "음식물쓰레기 수거함",
+        badgeBg: "bg-amber-100 text-amber-800 border-amber-300",
+        icon: "fa-apple-whole",
+        summary: "부드러운 과일 껍질은 음식물쓰레기 (파인애플 등 딱딱한 껍질은 일반쓰레기)",
+        steps: [
+          "바나나, 귤, 사과, 수박 등 부드러운 껍질은 [음식물쓰레기]로 배출합니다.",
+          "파인애플, 코코넛, 아보카도 등 딱딱하고 견고한 껍질은 [일반쓰레기]로 버립니다."
+        ],
+        tips: "수박 껍질은 작게 잘라 물기를 짜서 버리면 부피를 크게 줄일 수 있습니다."
+      },
+
+      // 2. 플라스틱
+      {
+        id: "pet-transparent",
+        name: "투명 페트병",
+        category: "플라스틱",
+        keywords: ["투명페트병", "페트병", "생수병", "음료수병", "PET", "생수통", "플라스틱병"],
+        target: "투명 페트병 전용 수거함",
+        badgeBg: "bg-blue-100 text-blue-800 border-blue-300",
+        icon: "fa-bottle-water",
+        summary: "내용물 비우고 라벨 제거 후 눌러 찌그러뜨려 뚜껑 닫아 배출",
+        steps: [
+          "내용물을 완전히 비우고 헹굽니다.",
+          "겉면의 비닐 라벨을 떼어내어 [비닐류]로 별도 배출합니다.",
+          "납작하게 찌그러뜨린 후 뚜껑을 닫아 투명 페트병 전용 수거함에 배출합니다."
+        ],
+        tips: "색상이 들어간 페트병은 일반 플라스틱류로 배출해야 합니다."
+      },
+      {
+        id: "plastic-container",
+        name: "플라스틱 배달 용기",
+        category: "플라스틱",
+        keywords: ["플라스틱용기", "배달용기", "반찬통", "플라스틱", "배달용기"],
+        target: "플라스틱 수거함",
+        badgeBg: "bg-blue-100 text-blue-800 border-blue-300",
+        icon: "fa-box",
+        summary: "양념과 기름기를 깨끗이 씻어낸 플라스틱 용기 배출",
+        steps: [
+          "내용물을 비우고 주방세제로 이물질과 기름기를 씻어냅니다.",
+          "스티커나 스티로폼 부착물을 제거한 뒤 [플라스틱류]로 배출합니다."
+        ],
+        tips: "양념이 착색되어 완전히 지워지지 않는 용기는 일반쓰레기로 버려야 합니다."
+      },
+
+      // 3. 종이/팩
+      {
+        id: "milk-carton",
+        name: "우유팩 / 종이팩",
+        category: "종이/팩",
+        keywords: ["우유팩", "종이팩", "두유팩", "주스팩", "팩"],
+        target: "종이팩 전용 수거함 / 주민센터",
+        badgeBg: "bg-emerald-100 text-emerald-800 border-emerald-300",
+        icon: "fa-box-archive",
+        summary: "물로 씻고 가위로 펼쳐서 말린 후 종이팩 전용 수거함 배출",
+        steps: [
+          "내용물을 헹구고 가위로 잘라 완전히 펼쳐 말립니다.",
+          "일반 폐지(박스, 신문)와 섞이지 않게 종이팩 전용함에 배출합니다."
+        ],
+        tips: "주민센터에 가져가면 휴지나 쓰레기 봉투로 교환해주는 지자체가 많습니다."
+      },
+      {
+        id: "cardboard-box",
+        name: "종이 박스 / 택배 상자",
+        category: "종이/팩",
+        keywords: ["종이박스", "택배상자", "상자", "박스", "종이"],
+        target: "종이류 수거함",
+        badgeBg: "bg-emerald-100 text-emerald-800 border-emerald-300",
+        icon: "fa-boxes-packing",
+        summary: "테이프 및 운송장 스티커 완벽 제거 후 접어서 배출",
+        steps: [
+          "상자에 붙은 비닐 테이프와 택배 운송장을 완전히 떼어냅니다.",
+          "상자를 납작하게 접어서 [종이류]로 배출합니다."
+        ],
+        tips: "비닐 코팅된 박스나 음식물이 묻은 종이는 재활용이 불가합니다."
+      },
+
+      // 4. 비닐/스티로폼
+      {
+        id: "bubble-wrap",
+        name: "에어캡 (뽁뽁이)",
+        category: "비닐/스티로폼",
+        keywords: ["에어캡", "뽁뽁이", "택배비닐", "비닐봉지", "포장비닐"],
+        target: "비닐류 수거함",
+        badgeBg: "bg-sky-100 text-sky-800 border-sky-300",
+        icon: "fa-mattress-pillow",
+        summary: "이물질을 제거하고 깨끗한 상태로 비닐류 수거함 배출",
+        steps: [
+          "붙어 있는 테이프나 운송장 스티커를 깨끗이 떼어냅니다.",
+          "깨끗한 에어캡은 흩날리지 않게 모아서 [비닐류]로 배출합니다."
+        ],
+        tips: "테이프나 이물질이 많이 오염된 경우 일반 종량제 봉투에 버려야 합니다."
+      },
+      {
+        id: "styrofoam-box",
+        name: "스티로폼 상자",
+        category: "비닐/스티로폼",
+        keywords: ["스티로폼", "스티로폼상자", "택배스티로폼", "단열재"],
+        target: "스티로폼 전용 수거함",
+        badgeBg: "bg-sky-100 text-sky-800 border-sky-300",
+        icon: "fa-cube",
+        summary: "테이프 및 운송장 완전히 제거한 순수 흰색 스티로폼만 배출",
+        steps: [
+          "박스테이프, 택배 운송장 스티커를 깨끗이 제거합니다.",
+          "내부 내용물을 완전히 비운 후 흰색 스티로폼만 따로 배출합니다."
+        ],
+        tips: "컵라면 용기처럼 국물이 배어 오염되었거나 색상이 들어간 스티로폼은 일반쓰레기입니다."
+      },
+
+      // 5. 유리/캔
+      {
+        id: "glass-bottle",
+        name: "유리병 (음료/주류)",
+        category: "유리/캔",
+        keywords: ["유리병", "맥주병", "소주병", "음료수병", "유리"],
+        target: "유리병 전용 수거함",
+        badgeBg: "bg-teal-100 text-teal-800 border-teal-300",
+        icon: "fa-wine-bottle",
+        summary: "내용물을 비우고 뚜껑을 분리하여 유리병 수거함 배출",
+        steps: [
+          "내용물을 완전히 비우고 물로 깨끗이 헹굽니다.",
+          "금속이나 플라스틱 뚜껑은 따로 분리하여 [유리병] 전용 수거함에 버립니다."
+        ],
+        tips: "소주병, 맥주병은 대형마트나 편의점에 반납하면 빈용기 보증금을 환급받을 수 있습니다."
+      },
+      {
+        id: "spray-can",
+        name: "부탄가스 / 스프레이 캔",
+        category: "유리/캔",
+        keywords: ["스프레이", "부탄가스", "에어로졸", "살충제", "가스통", "캔"],
+        target: "캔/고철류 배출",
+        badgeBg: "bg-teal-100 text-teal-800 border-teal-300",
+        icon: "fa-spray-can",
+        summary: "통풍이 잘되는 야외에서 구멍을 뚫어 가스를 완전히 뺀 후 배출",
+        steps: [
+          "통풍이 잘되는 화기 엄금 야외 장소로 이동합니다.",
+          "노즐을 눌러 잔여 가스를 모두 방출시킨 뒤 구멍을 뚫습니다.",
+          "플라스틱 뚜껑을 분리한 후 [캔류]로 배출합니다."
+        ],
+        tips: "가스가 남은 상태로 소각장에 들어가면 큰 폭발 사고를 일으킵니다."
+      },
+
+      // 6. 일반/특수
+      {
+        id: "battery",
+        name: "폐건전지 / 보조배터리",
+        category: "일반/특수",
+        keywords: ["건전지", "배터리", "보조배터리", "폐건전지", "충전기"],
+        target: "폐건전지 전용 수거함",
+        badgeBg: "bg-purple-100 text-purple-800 border-purple-300",
+        icon: "fa-battery-full",
+        summary: "화재/폭발 위험 방지를 위해 주민센터/아파트 전용수거함 배출",
+        steps: [
+          "방전된 건전지를 전용 수거함으로 가져갑니다.",
+          "주민센터, 마트, 아파트 단지 내 폐건전지 함에 넣어주세요."
+        ],
+        tips: "소각/매립 시 화학물질 유출 및 화재 위험이 있으므로 절대 일반쓰레기에 버리지 마세요."
+      },
+      {
+        id: "broken-glass",
+        name: "깨진 유리 / 도자기",
+        category: "일반/특수",
+        keywords: ["깨진유리", "유리조각", "도자기", "화분", "거울"],
+        target: "불연성 종량제 마대 또는 종량제 봉투",
+        badgeBg: "bg-purple-100 text-purple-800 border-purple-300",
+        icon: "fa-wine-glass-crack",
+        summary: "재활용 불가. 신문지로 싸서 수거원이 다치지 않게 배출",
+        steps: [
+          "양 많을 때: 지자체 판매 불연성 종량제 마대에 배출합니다.",
+          "양 적을 때: 신문지로 겹겹이 싼 후 [일반쓰레기(종량제)] 봉투에 넣고 '깨진 유리' 표시를 합니다."
+        ],
+        tips: "녹여서 재가공하는 일반 유리병과 재질이 달라 유리병 수거함에 버리면 안 됩니다."
+      },
+      {
+        id: "medicine",
+        name: "폐의약품 (알약, 물약)",
+        category: "일반/특수",
+        keywords: ["약", "알약", "폐의약품", "영양제", "물약", "연고"],
+        target: "약국 / 보건소 수거함",
+        badgeBg: "bg-purple-100 text-purple-800 border-purple-300",
+        icon: "fa-pills",
+        summary: "생태계 오염 방지를 위해 약국 또는 보건소 전용 수거함 배출",
+        steps: [
+          "알약, 가루약 등은 포장재를 제거하고 알맹이만 모읍니다.",
+          "가까운 약국, 보건소, 주민센터의 폐의약품 수거함에 부어 배출합니다."
+        ],
+        tips: "하수구나 변기에 버리면 수질 오염 및 생태계 교란을 유발합니다."
+      },
+      {
+        id: "toothbrush",
+        name: "칫솔 / 볼펜",
+        category: "일반/특수",
+        keywords: ["칫솔", "면도기", "볼펜", "샤프", "장난감"],
+        target: "일반쓰레기 (종량제 봉투)",
+        badgeBg: "bg-purple-100 text-purple-800 border-purple-300",
+        icon: "fa-pen",
+        summary: "고무, 플라스틱 등 복합 재질 제품이므로 일반쓰레기 배출",
+        steps: [
+          "분리가 불가능한 복합 재질 생활용품입니다.",
+          "[일반쓰레기(종량제)] 봉투에 버립니다."
+        ],
+        tips: "플라스틱 표시가 있어도 단일 재질이 아니면 재활용이 안 됩니다."
+      }
+    ];
+
+    // Master Quiz Pool
+    const masterQuizPool = [
+      {
+        question: "라면 국물 건더기는 어떤 방식으로 버려야 할까요?",
+        options: [
+          "국물을 완전히 탈수(짜낸 후) 음식물쓰레기로 버린다.",
+          "국물째 음식물쓰레기 봉투에 부어 버린다.",
+          "그냥 변기에 넣고 물을 내린다.",
+          "변질 예방을 위해 일반 종량제 봉투에 넣는다."
+        ],
+        answer: 0,
+        explanation: "음식물쓰레기는 물기를 최대한 제거한 뒤 배출해야 합니다. 국물 액체는 싱크대/휴지 흡수 처리하고 건더기만 탈수 후 음식물쓰레기로 배출하세요."
+      },
+      {
+        question: "치킨 뼈나 생선 뼈는 어디에 버려야 맞을까요?",
+        options: [
+          "음식물쓰레기 수거함",
+          "특수 인출형 불연성 봉투",
+          "플라스틱 전용 수거함",
+          "일반쓰레기 (종량제 봉투)"
+        ],
+        answer: 3,
+        explanation: "동물이 섭취할 수 없는 딱딱한 뼈류는 사료화가 불가능하므로 일반쓰레기로 버려야 합니다."
+      },
+      {
+        question: "투명 페트병을 버릴 때 올바른 방법이 아닌 것은?",
+        options: [
+          "내용물을 완전히 비운다.",
+          "비닐 라벨을 깔끔하게 제거한다.",
+          "뚜껑과 라벨을 붙인 채로 찌그러뜨린다.",
+          "색상이 있는 페트병과 분리한다."
+        ],
+        answer: 2,
+        explanation: "비닐 라벨은 반드시 제거하여 비닐류로 따로 배출해야 합니다."
+      },
+      {
+        question: "젤 타입 아이스팩의 올바른 배출 방법은?",
+        options: [
+          "가위로 잘라 젤을 싱크대에 버린 후 비닐만 분리배출한다.",
+          "내용물이 든 채로 통째로 일반쓰레기(종량제)에 버린다.",
+          "음식물 쓰레기 봉투에 버린다.",
+          "햇빛에 말려 가루로 만들어 버린다."
+        ],
+        answer: 1,
+        explanation: "젤 타입 고분자 수지는 미세플라스틱의 일종으로 수질 오염을 일으키므로 자르지 말고 통째로 종량제 봉투에 버려야 합니다."
+      },
+      {
+        question: "깨진 유리 제품이나 도자기 그릇은 어디에 버려야 할까요?",
+        options: [
+          "유리병 재활용 수거함",
+          "종량제 봉투에 신문지로 싸서 배출 또는 특수마대(불연성) 배출",
+          "플라스틱 수거함",
+          "의류 수거함"
+        ],
+        answer: 1,
+        explanation: "깨진 유리나 도자기류는 녹여서 재활용하는 일반 유리병과 재질이 달라 재활용이 불가하므로 불연성 마대나 종량제 봉투에 감싸 배출합니다."
+      }
+    ];
+
+    let currentQuizList = [];
+    let currentCategory = 'all';
+    let currentQuizIndex = 0;
+    let quizScore = 0;
+
+    // Initialize App
+    window.addEventListener('DOMContentLoaded', () => {
+      renderGrid(garbageDB);
+      updateUIHeader();
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#searchForm')) {
+          document.getElementById('suggestionsBox').classList.add('hidden');
+        }
+      });
+    });
+
+    function resetToHome() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('suggestionsBox').classList.add('hidden');
+      currentCategory = 'all';
+      updateCatButtons();
+      renderGrid(garbageDB);
+      document.getElementById('aiResultCard').classList.add('hidden');
+      document.getElementById('aiLoading').classList.add('hidden');
+    }
+
+    function setSearchTerm(term) {
+      document.getElementById('searchInput').value = term;
+      document.getElementById('suggestionsBox').classList.add('hidden');
+      performSearch(term);
+    }
+
+    function handleSearch(e) {
+      e.preventDefault();
+      document.getElementById('suggestionsBox').classList.add('hidden');
+      const term = document.getElementById('searchInput').value.trim();
+      if (!term) {
+        filterCategory(currentCategory);
+        return;
+      }
+      performSearch(term);
+    }
+
+    // 스마트 검색 엔진
+    function searchEngine(query) {
+      if (!query.trim()) return [];
+      const cleanQ = query.trim().toLowerCase();
+      const choQ = getHangulCho(cleanQ);
+
+      return garbageDB.map(item => {
+        let score = 0;
+        const nameClean = item.name.toLowerCase();
+        const choName = getHangulCho(nameClean);
+
+        if (nameClean === cleanQ) score += 100;
+        else if (nameClean.includes(cleanQ)) score += 50;
+
+        item.keywords.forEach(kw => {
+          const kwClean = kw.toLowerCase();
+          const choKw = getHangulCho(kwClean);
+          if (kwClean === cleanQ) score += 80;
+          else if (kwClean.includes(cleanQ)) score += 30;
+          if (choKw === cleanQ || choKw.includes(cleanQ)) score += 40;
+        });
+
+        if (choName === cleanQ || choName.includes(cleanQ)) score += 35;
+
+        return { item, score };
+      })
+      .filter(res => res.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .map(res => res.item);
+    }
+
+    function handleSearchInput(value) {
+      const box = document.getElementById('suggestionsBox');
+      if (!value.trim()) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      const matches = searchEngine(value).slice(0, 5);
+      if (matches.length === 0) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      box.innerHTML = matches.map(item => `
+        <div 
+          onclick="setSearchTerm('${item.name.split('/')[0].trim()}')"
+          class="px-4 py-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100 flex items-center justify-between text-xs font-semibold text-slate-700 transition"
+        >
+          <div class="flex items-center gap-2">
+            <i class="fa-solid ${item.icon} text-emerald-500"></i>
+            <span>${item.name}</span>
+          </div>
+          <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded">${item.category}</span>
+        </div>
+      `).join('');
+
+      box.classList.remove('hidden');
+    }
+
+    // 카테고리 필터링 개선
+    function filterCategory(cat) {
+      currentCategory = cat;
+      updateCatButtons();
+      const term = document.getElementById('searchInput').value.trim();
+      
+      let baseList = garbageDB;
+      if (term) {
+        const searched = searchEngine(term);
+        baseList = searched;
+      }
+
+      let filtered = baseList;
+      if (cat !== 'all') {
+        filtered = baseList.filter(item => item.category === cat);
+      }
+
+      if (term && filtered.length === 0) {
+        triggerAISmartAnalysis(term);
+      } else {
+        renderGrid(filtered);
+      }
+    }
+
+    function updateCatButtons() {
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        if (btn.dataset.cat === currentCategory) {
+          btn.className = "cat-btn active flex-shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition bg-emerald-600 text-white shadow-sm";
+        } else {
+          btn.className = "cat-btn flex-shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition bg-white text-slate-600 border border-slate-200 hover:bg-slate-50";
+        }
+      });
+    }
+
+    function performSearch(term) {
+      document.getElementById('aiResultCard').classList.add('hidden');
+      
+      let matched = searchEngine(term);
+      if (currentCategory !== 'all') {
+        matched = matched.filter(item => item.category === currentCategory);
+      }
+
+      if (matched.length > 0) {
+        renderGrid(matched);
+      } else {
+        triggerAISmartAnalysis(term);
+      }
+    }
+
+    function renderGrid(items) {
+      const grid = document.getElementById('gridResult');
+      const countEl = document.getElementById('itemCount');
+      grid.classList.remove('hidden');
+      document.getElementById('aiLoading').classList.add('hidden');
+      document.getElementById('aiResultCard').classList.add('hidden');
+
+      countEl.textContent = `검색결과 ${items.length}개`;
+
+      if (items.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-3xl p-8 text-center border border-slate-200/80">
+            <i class="fa-solid fa-folder-open text-4xl text-slate-300 mb-3"></i>
+            <p class="text-sm font-bold text-slate-600">선택한 카테고리에 일치하는 항목이 없습니다.</p>
+            <p class="text-xs text-slate-400 mt-1">상단 카테고리를 '전체보기'로 변경하거나 AI 분석을 이용해 보세요.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = items.map(item => `
+        <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80 hover:shadow-md transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${item.badgeBg}">
+                <i class="fa-solid ${item.icon}"></i>
+                ${item.target}
+              </span>
+              <span class="text-[10px] font-semibold text-slate-400 bg-slate-100 px-2 py-0.5 rounded">${item.category}</span>
+            </div>
+
+            <h3 class="text-base font-bold text-slate-800 mb-1">${item.name}</h3>
+            <p class="text-xs font-medium text-slate-500 mb-4">${item.summary}</p>
+
+            <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-100 space-y-2 mb-4">
+              <span class="text-[11px] font-bold text-slate-600 block mb-1">
+                <i class="fa-solid fa-list-check text-emerald-500 mr-1"></i> 올바른 배출 단계:
+              </span>
+              <ul class="text-xs text-slate-600 space-y-1.5 list-disc list-inside">
+                ${item.steps.map(step => `<li class="leading-relaxed pl-1">${step}</li>`).join('')}
+              </ul>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
+            <span class="text-amber-700 font-medium flex items-center gap-1">
+              <i class="fa-solid fa-lightbulb text-amber-500"></i>
+              ${item.tips}
+            </span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function triggerAISmartAnalysis(term) {
+      const grid = document.getElementById('gridResult');
+      const aiLoading = document.getElementById('aiLoading');
+      const aiResultCard = document.getElementById('aiResultCard');
+
+      grid.classList.add('hidden');
+      aiResultCard.classList.add('hidden');
+      aiLoading.classList.remove('hidden');
+      document.getElementById('aiTargetTerm').textContent = term;
+
+      setTimeout(() => {
+        aiLoading.classList.add('hidden');
+        renderAIResult(generateSmartAnswer(term));
+      }, 700);
+    }
+
+    function generateSmartAnswer(term) {
+      const isLiquid = /국물|수프|소스|찌개|음료|액체/.test(term);
+      const isFood = /음식|고기|과일|채소|밥|빵|생선/.test(term);
+
+      if (isLiquid || isFood) {
+        return {
+          term: term,
+          target: "음식물쓰레기 & 수분 제거 후 배출",
+          badgeBg: "bg-amber-100 text-amber-800 border-amber-300",
+          category: "음식물/액체류",
+          icon: "fa-utensils",
+          summary: "수분을 최대한 분리/제거한 후 고형물은 음식물쓰레기로 배출",
+          steps: [
+            "국물 및 액체 성분은 싱크대에 거름망을 사용하여 건더기와 분리합니다.",
+            "물기가 빠진 건더기는 [음식물쓰레기] 전용 봉투/수거함에 넣습니다.",
+            "수분이 많은 액체는 규정상 수거 거부 대상이 될 수 있으므로 키친타월 등에 흡수시켜 [일반쓰레기]로 버리거나 싱크대로 배출합니다."
+          ],
+          tips: "지자체 규정상 염분과 수분이 없는 음식 물질만 음식물쓰레기로 재활용 가능합니다."
+        };
+      }
+
+      return {
+        term: term,
+        target: "일반쓰레기 (종량제 봉투) 또는 복합재질",
+        badgeBg: "bg-slate-100 text-slate-800 border-slate-300",
+        category: "기타/일반",
+        icon: "fa-trash-can",
+        summary: "재질 분리가 불가능하거나 이물질 오염 시 종량제 봉투 배출",
+        steps: [
+          "재질별(플라스틱, 비닐, 금속 등)로 분리가 가능한지 확인합니다.",
+          "단일 재질이 아니거나 오염물질 제거가 불가능한 경우 [일반쓰레기(종량제)]로 배출합니다.",
+          "유해 물질이나 배터리 포함 여부를 체크합니다."
+        ],
+        tips: "분리수거 기준이 모호한 복합 소재 제품은 일반 종량제 봉투 배출이 기본 원칙입니다."
+      };
+    }
+
+    function renderAIResult(data) {
+      const card = document.getElementById('aiResultCard');
+      card.classList.remove('hidden');
+
+      card.innerHTML = `
+        <div class="bg-gradient-to-br from-emerald-50 via-white to-slate-50 rounded-3xl p-6 border-2 border-emerald-500/30 shadow-lg relative overflow-hidden">
+          <div class="absolute -right-6 -bottom-6 text-emerald-100/60 pointer-events-none">
+            <i class="fa-solid fa-robot text-9xl"></i>
+          </div>
+
+          <div class="relative z-10 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="bg-emerald-600 text-white text-[11px] font-bold px-3 py-1 rounded-full flex items-center gap-1.5 shadow-sm">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> AI 실시간 스마트 분석 결과
+              </span>
+              <span class="text-xs font-bold text-slate-400">${data.category}</span>
+            </div>
+
+            <div>
+              <h3 class="text-xl font-extrabold text-slate-800 flex items-center gap-2">
+                '${data.term}' 배출 가이드
+              </h3>
+              <p class="text-xs font-semibold text-slate-500 mt-1">${data.summary}</p>
+            </div>
+
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl font-bold text-sm border ${data.badgeBg} shadow-sm">
+              <i class="fa-solid ${data.icon}"></i>
+              <span>배출 장소: ${data.target}</span>
+            </div>
+
+            <div class="bg-white/90 backdrop-blur-sm rounded-2xl p-4 border border-slate-200/80 space-y-2">
+              <h4 class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                <i class="fa-solid fa-circle-check text-emerald-500"></i> 환경부 가이드라인 배출 수칙:
+              </h4>
+              <ol class="text-xs text-slate-600 space-y-2 list-decimal list-inside font-medium">
+                ${data.steps.map(step => `<li class="leading-relaxed">${step}</li>`).join('')}
+              </ol>
+            </div>
+
+            <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800 font-medium flex items-start gap-2">
+              <i class="fa-solid fa-triangle-exclamation text-amber-500 text-sm mt-0.5"></i>
+              <div>
+                <span class="font-bold">배출 팁: </span>${data.tips}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Quiz System Logic
+    function getRandomQuestions(pool, count) {
+      const shuffled = [...pool].sort(() => 0.5 - Math.random());
+      return shuffled.slice(0, count).map(q => {
+        const optionsWithIndex = q.options.map((opt, idx) => ({
+          text: opt,
+          isCorrect: idx === q.answer
+        }));
+        
+        const shuffledOptions = optionsWithIndex.sort(() => 0.5 - Math.random());
+        const newAnswerIndex = shuffledOptions.findIndex(o => o.isCorrect);
+
+        return {
+          question: q.question,
+          options: shuffledOptions.map(o => o.text),
+          answer: newAnswerIndex,
+          explanation: q.explanation
+        };
+      });
+    }
+
+    function openQuizModal() {
+      currentQuizList = getRandomQuestions(masterQuizPool, 4);
+      currentQuizIndex = 0;
+      quizScore = 0;
+
+      document.getElementById('quizContent').innerHTML = `
+        <h4 id="quizQuestion" class="text-base font-bold text-slate-800 mb-4 leading-snug"></h4>
+        <div id="quizOptions" class="space-y-2"></div>
+        <div id="quizFeedback" class="hidden mt-4 p-3 rounded-xl text-xs font-semibold"></div>
+      `;
+      document.getElementById('quizFooter').innerHTML = `
+        <span id="quizScore" class="text-xs font-bold text-slate-500">현재 퀴즈 점수: 0점</span>
+        <button id="nextQuizBtn" onclick="loadNextQuiz()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition hidden">
+          다음 문제 <i class="fa-solid fa-arrow-right ml-1"></i>
+        </button>
+      `;
+
+      document.getElementById('quizModal').classList.remove('hidden');
+      loadQuizQuestion();
+    }
+
+    function closeQuizModal() {
+      document.getElementById('quizModal').classList.add('hidden');
+    }
+
+    function loadQuizQuestion() {
+      const q = currentQuizList[currentQuizIndex];
+      
+      document.getElementById('quizProgress').textContent = `${currentQuizIndex + 1} / ${currentQuizList.length}`;
+      document.getElementById('quizScore').textContent = `현재 퀴즈 점수: ${quizScore}점`;
+      document.getElementById('quizQuestion').textContent = `Q${currentQuizIndex + 1}. ${q.question}`;
+      
+      const optionsContainer = document.getElementById('quizOptions');
+      optionsContainer.innerHTML = '';
+      
+      const feedback = document.getElementById('quizFeedback');
+      feedback.className = 'hidden';
+      
+      const nextBtn = document.getElementById('nextQuizBtn');
+      if (nextBtn) nextBtn.classList.add('hidden');
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-medium transition flex items-center gap-2';
+        btn.innerHTML = `<span class="w-5 h-5 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold text-[10px]">${idx + 1}</span> ${opt}`;
+        btn.onclick = () => checkAnswer(idx);
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(selectedIdx) {
+      const q = currentQuizList[currentQuizIndex];
+      const feedback = document.getElementById('quizFeedback');
+      const options = document.getElementById('quizOptions').children;
+
+      for (let i = 0; i < options.length; i++) {
+        options[i].disabled = true;
+        if (i === q.answer) {
+          options[i].className = 'w-full text-left p-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-800 text-xs font-bold flex items-center gap-2';
+        } else if (i === selectedIdx) {
+          options[i].className = 'w-full text-left p-3 rounded-xl border-2 border-rose-400 bg-rose-50 text-rose-800 text-xs font-medium flex items-center gap-2';
+        }
+      }
+
+      feedback.classList.remove('hidden');
+      if (selectedIdx === q.answer) {
+        quizScore += 25;
+        document.getElementById('quizScore').textContent = `현재 퀴즈 점수: ${quizScore}점`;
+        feedback.className = 'mt-4 p-3 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
+        feedback.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> 정답입니다! (+25p 확정) <p class="font-normal mt-1 text-slate-600">${q.explanation}</p>`;
+      } else {
+        feedback.className = 'mt-4 p-3 rounded-xl text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200';
+        feedback.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1"></i> 오답입니다! <p class="font-normal mt-1 text-slate-600">${q.explanation}</p>`;
+      }
+
+      const nextBtn = document.getElementById('nextQuizBtn');
+      if (nextBtn) {
+        nextBtn.classList.remove('hidden');
+        if (currentQuizIndex === currentQuizList.length - 1) {
+          nextBtn.innerHTML = `결과 보기 <i class="fa-solid fa-trophy ml-1"></i>`;
+        } else {
+          nextBtn.innerHTML = `다음 문제 <i class="fa-solid fa-arrow-right ml-1"></i>`;
+        }
+      }
+    }
+
+    function loadNextQuiz() {
+      currentQuizIndex++;
+      if (currentQuizIndex < currentQuizList.length) {
+        loadQuizQuestion();
+      } else {
+        userState.points += quizScore;
+        saveState();
+
+        document.getElementById('quizContent').innerHTML = `
+          <div class="text-center py-6 space-y-4">
+            <div class="inline-flex items-center justify-center w-20 h-20 bg-amber-50 rounded-full text-amber-500 text-4xl shadow-inner">
+              <i class="fa-solid fa-trophy"></i>
+            </div>
+            <h4 class="text-xl font-extrabold text-slate-800">퀴즈 완료!</h4>
+            <p class="text-xs text-slate-500">4문제 중 <span class="font-bold text-emerald-600">${quizScore / 25}문제</span> 정답!</p>
+            <div class="text-xl font-black text-amber-600 bg-amber-50 py-3 rounded-2xl border border-amber-200">
+              +${quizScore} 포인트 적립 완료!
+            </div>
+            <div class="flex gap-2 pt-2">
+              <button onclick="openQuizModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-3 rounded-xl font-bold text-xs transition">
+                다시 풀기
+              </button>
+              <button onclick="closeQuizModal(); openShopModal();" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-bold text-xs transition shadow-md">
+                포인트 쓰러가기
+              </button>
+            </div>
+          </div>
+        `;
+        document.getElementById('quizFooter').innerHTML = '';
+      }
+    }
+
+    // Shop System Logic
+    function openShopModal() {
+      renderShopList();
+      document.getElementById('shopModal').classList.remove('hidden');
+    }
+
+    function closeShopModal() {
+      document.getElementById('shopModal').classList.add('hidden');
+    }
+
+    function renderShopList() {
+      const container = document.getElementById('shopList');
+      container.innerHTML = shopProducts.map(p => {
+        const canBuy = userState.points >= p.price;
+        return `
+          <div class="p-4 rounded-2xl border border-slate-200 hover:border-emerald-300 transition flex items-center justify-between gap-3 bg-white shadow-sm">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl ${p.color} flex items-center justify-center text-xl flex-shrink-0">
+                <i class="fa-solid ${p.icon}"></i>
+              </div>
+              <div>
+                <h5 class="text-xs font-bold text-slate-800">${p.name}</h5>
+                <span class="text-xs font-extrabold text-amber-600 flex items-center gap-1 mt-0.5">
+                  <i class="fa-solid fa-coins text-[10px]"></i> ${p.price} P
+                </span>
+              </div>
+            </div>
+            <button 
+              onclick="buyProduct('${p.id}')"
+              ${!canBuy ? 'disabled' : ''} 
+              class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex-shrink-0 ${
+                canBuy 
+                  ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm active:scale-95' 
+                  : 'bg-slate-100 text-slate-400 cursor-not-allowed'
+              }">
+              ${canBuy ? '교환하기' : '포인트 부족'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function buyProduct(prodId) {
+      const prod = shopProducts.find(p => p.id === prodId);
+      if (!prod || userState.points < prod.price) return;
+
+      userState.points -= prod.price;
+      const couponCode = 'ECO-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+      userState.coupons.push({
+        id: 'c_' + Date.now(),
+        name: prod.name,
+        code: couponCode,
+        used: false,
+        date: new Date().toLocaleDateString('ko-KR')
+      });
+
+      saveState();
+      renderShopList();
+      alert(`[${prod.name}] 교환 완료!\n쿠폰 번호: ${couponCode}\n'내 쿠폰함'에서 확인하실 수 있습니다.`);
+    }
+
+    // Wallet System Logic
+    function openWalletModal() {
+      renderWalletList();
+      document.getElementById('walletModal').classList.remove('hidden');
+    }
+
+    function closeWalletModal() {
+      document.getElementById('walletModal').classList.add('hidden');
+    }
+
+    function renderWalletList() {
+      const container = document.getElementById('walletList');
+      if (userState.coupons.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 text-slate-400 space-y-2">
+            <i class="fa-solid fa-ticket text-4xl text-slate-200"></i>
+            <p class="text-xs font-bold text-slate-500">보유 중인 쿠폰이 없습니다.</p>
+            <p class="text-[11px] text-slate-400">퀴즈를 풀고 포인트로 쿠폰을 교환해 보세요!</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = userState.coupons.map(c => `
+        <div class="p-4 rounded-2xl border ${c.used ? 'bg-slate-50 border-slate-200 opacity-60' : 'bg-emerald-50/50 border-emerald-200'} space-y-2 relative">
+          <div class="flex items-start justify-between">
+            <div>
+              <span class="text-[10px] font-bold ${c.used ? 'text-slate-400' : 'text-emerald-600 bg-emerald-100'} px-2 py-0.5 rounded">
+                ${c.used ? '사용 완료' : '사용 가능'}
+              </span>
+              <h5 class="text-xs font-bold text-slate-800 mt-1">${c.name}</h5>
+            </div>
+            <span class="text-[10px] text-slate-400">${c.date}</span>
+          </div>
+
+          <div class="bg-white p-2.5 rounded-xl border border-dashed border-slate-300 flex items-center justify-between font-mono text-xs font-bold text-slate-700">
+            <span>${c.code}</span>
+            ${!c.used ? `<button onclick="useCoupon('${c.id}')" class="text-[11px] bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded-lg font-sans font-bold transition">사용하기</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function useCoupon(couponId) {
+      const c = userState.coupons.find(item => item.id === couponId);
+      if (c && !c.used) {
+        if (confirm(`'${c.name}' 쿠폰을 사용 처리하시겠습니까?`)) {
+          c.used = true;
+          saveState();
+          renderWalletList();
+        }
+      }
+    }
+  </script>
+</body>
+</html>

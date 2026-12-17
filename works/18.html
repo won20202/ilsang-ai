@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>중1 주식 & 재테크 왕 - 경제 대난투</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { 50: '#f0f9ff', 500: '#0284c7', 600: '#0284c7', 700: '#0369a1', 900: '#0c4a6e' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700;800&display=swap');
+        body { font-family: 'Pretendard', sans-serif; background-color: #0b132b; color: #f8fafc; }
+        .custom-scrollbar::-webkit-scrollbar { width: 5px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #1c2541; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #3a506b; border-radius: 3px; }
+        @keyframes pulse-slow { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+        .animate-pulse-slow { animation: pulse-slow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-slate-950 text-slate-100">
+
+    <!-- 대공황 / 경기 전광판 상단 바 -->
+    <div id="event-banner" class="bg-gradient-to-r from-slate-900 via-blue-900 to-slate-900 border-b border-blue-500/30 px-4 py-2 text-center text-xs md:text-sm font-semibold flex items-center justify-center gap-3 transition-colors duration-500">
+        <span id="event-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-500 text-white animate-pulse">안정기</span>
+        <span id="event-text" class="text-slate-200">현재 세계 경제가 안정적인 흐름을 유지하고 있습니다.</span>
+    </div>
+
+    <!-- 메인 헤더 -->
+    <header class="bg-slate-900/90 backdrop-blur border-b border-slate-800 sticky top-0 z-40 px-4 py-3">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+            
+            <!-- 타이틀 & 직급 -->
+            <div class="flex items-center space-x-3">
+                <div class="bg-gradient-to-tr from-cyan-500 to-blue-600 p-2.5 rounded-xl text-white font-bold text-xl shadow-lg">
+                    <i class="fa-solid fa-chart-pie"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-black text-base md:text-lg leading-tight">중1 주식 & 재테크 왕</h1>
+                        <span id="job-badge" class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-indigo-500/30 text-indigo-300 border border-indigo-500/40">
+                            학생/인턴 (x1.0)
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-slate-400">자격증 획득 ➔ 고연봉 이직 ➔ 부동산 & 주식 거상 도전</p>
+                </div>
+            </div>
+
+            <!-- 자산 요약 대시보드 -->
+            <div class="flex flex-wrap items-center gap-3 bg-slate-950/80 px-4 py-2 rounded-xl border border-slate-800 text-xs">
+                <div>
+                    <div class="text-[10px] text-slate-400">보유 현금</div>
+                    <div id="hdr-gold" class="font-bold text-yellow-400">10,000 원</div>
+                </div>
+                <div class="h-6 w-[1px] bg-slate-800"></div>
+                <div>
+                    <div class="text-[10px] text-slate-400">은행(예/적금)</div>
+                    <div id="hdr-bank" class="font-bold text-sky-400">0 원</div>
+                </div>
+                <div class="h-6 w-[1px] bg-slate-800"></div>
+                <div>
+                    <div class="text-[10px] text-slate-400">대출 잔액</div>
+                    <div id="hdr-loan" class="font-bold text-rose-400">0 원</div>
+                </div>
+                <div class="h-6 w-[1px] bg-slate-800"></div>
+                <div>
+                    <div class="text-[10px] text-slate-400">순자산 총액</div>
+                    <div id="hdr-total" class="font-extrabold text-emerald-400">10,000 원</div>
+                </div>
+            </div>
+
+            <!-- 저장 & 리셋 -->
+            <div class="flex items-center gap-1.5">
+                <button onclick="saveGame(true)" class="px-2.5 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                </button>
+                <button onclick="confirmReset()" class="px-2.5 py-1.5 text-xs bg-rose-950/40 hover:bg-rose-900/60 text-rose-300 rounded-lg border border-rose-800/40 transition">
+                    <i class="fa-solid fa-rotate-left"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 컨텐츠 영역 (12 칼럼 레이아웃) -->
+    <main class="max-w-7xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 flex-grow">
+        
+        <!-- 왼쪽 4칼럼: 상태, 자격증, 종합 정보 -->
+        <section class="lg:col-span-4 flex flex-col gap-5">
+            
+            <!-- 플레이어 직업 & 자격증 요약 카드 -->
+            <div class="bg-slate-900/90 rounded-2xl p-5 border border-slate-800 shadow-xl">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="font-bold text-slate-200 text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-id-card text-indigo-400"></i> 마이 커리어 & 자격증
+                    </h2>
+                    <span id="cert-count-text" class="text-xs font-semibold text-amber-400">자격증 0개 보유</span>
+                </div>
+
+                <!-- 자격증 뱃지 목록 -->
+                <div id="cert-badges-container" class="flex flex-wrap gap-1.5 mb-4 min-h-[32px] p-2 bg-slate-950/60 rounded-xl border border-slate-800/80">
+                    <span class="text-xs text-slate-500 italic">보유한 자격증이 없습니다. 시험을 치러보세요!</span>
+                </div>
+
+                <!-- 핵심 수지 스탯 -->
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                    <div class="bg-slate-950/50 p-2.5 rounded-xl border border-slate-800">
+                        <span class="text-slate-400 block text-[10px]">퀴즈 정답/오답</span>
+                        <span id="stat-correct" class="font-bold text-slate-200">0 / 0</span>
+                    </div>
+                    <div class="bg-slate-950/50 p-2.5 rounded-xl border border-slate-800">
+                        <span class="text-slate-400 block text-[10px]">최대 연속 정답</span>
+                        <span id="stat-max-combo" class="font-bold text-amber-400">0 콤보</span>
+                    </div>
+                    <div class="bg-slate-950/50 p-2.5 rounded-xl border border-slate-800">
+                        <span class="text-slate-400 block text-[10px]">이직 성공 확률</span>
+                        <span id="stat-job-rate" class="font-bold text-indigo-400">30%</span>
+                    </div>
+                    <div class="bg-slate-950/50 p-2.5 rounded-xl border border-slate-800">
+                        <span class="text-slate-400 block text-[10px]">부동산 15초 수지</span>
+                        <span id="stat-rent-flow" class="font-bold text-rose-400">-1,000 원</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 실시간 경제 뉴스 & 로그 -->
+            <div class="bg-slate-900/90 rounded-2xl p-5 border border-slate-800 shadow-xl flex-grow flex flex-col">
+                <h2 class="font-bold text-slate-200 text-sm mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-clock-rotate-left text-emerald-400"></i> 금융 & 경보 실시간 로그
+                </h2>
+                <div id="log-box" class="bg-slate-950 rounded-xl p-3 border border-slate-800/80 text-[11px] font-mono space-y-2 overflow-y-auto max-h-60 custom-scrollbar flex-grow">
+                    <div class="text-slate-400">[안내] 고난도 중1 금융 주식 게임이 시작되었습니다.</div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- 오른쪽 8칼럼: 메인 탭 (퀴즈/자격증, 주식, 은행, 부동산/직업, 상점) -->
+        <section class="lg:col-span-8 flex flex-col gap-5">
+            
+            <!-- 탭 이동 버튼들 -->
+            <div class="grid grid-cols-5 gap-1 bg-slate-900 p-1.5 rounded-2xl border border-slate-800 text-xs font-bold">
+                <button id="tb-btn-quiz" onclick="switchTab('quiz')" class="py-2 rounded-xl transition bg-blue-600 text-white shadow">퀴즈/자격증</button>
+                <button id="tb-btn-stock" onclick="switchTab('stock')" class="py-2 rounded-xl transition text-slate-400 hover:text-white">주식시장</button>
+                <button id="tb-btn-bank" onclick="switchTab('bank')" class="py-2 rounded-xl transition text-slate-400 hover:text-white">은행/대출</button>
+                <button id="tb-btn-job" onclick="switchTab('job')" class="py-2 rounded-xl transition text-slate-400 hover:text-white">직업/부동산</button>
+                <button id="tb-btn-shop" onclick="switchTab('shop')" class="py-2 rounded-xl transition text-slate-400 hover:text-white">상점</button>
+            </div>
+
+            <!-- TAB 1: 퀴즈 풀이 및 자격증 시험 -->
+            <div id="tab-quiz" class="bg-slate-900/90 rounded-2xl p-6 border border-slate-800 shadow-xl flex-grow flex flex-col justify-between min-h-[500px]">
+                
+                <!-- 상단 서브모드 (일반 퀴즈 vs 자격증 시험) -->
+                <div class="flex items-center justify-between mb-4 border-b border-slate-800 pb-3">
+                    <div class="flex gap-2">
+                        <button id="mode-normal-btn" onclick="setQuizMode('normal')" class="px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white">일반 학습 퀴즈</button>
+                        <button id="mode-exam-btn" onclick="setQuizMode('exam')" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-400 hover:text-white">자격증 시험 센터</button>
+                    </div>
+                    <span id="quiz-combo-badge" class="text-xs font-extrabold text-amber-400 bg-amber-400/10 px-3 py-1 rounded-full border border-amber-400/30">
+                        🔥 0 콤보 (보상배율 x1.0)
+                    </span>
+                </div>
+
+                <!-- 1. 일반 퀴즈 모드 -->
+                <div id="quiz-sub-normal" class="flex-grow flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between text-xs mb-3">
+                            <span id="quiz-category" class="px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-300 font-semibold border border-blue-500/30">수학</span>
+                            <div class="flex items-center gap-2">
+                                <button onclick="useEraserItem()" class="text-xs text-blue-400 hover:underline"><i class="fa-solid fa-eraser"></i> 50:50 지우개(<span id="eraser-cnt-display">0</span>개)</button>
+                                <span class="text-rose-400 font-bold">오답 감점: -<span id="quiz-penalty">500</span>원</span>
+                            </div>
+                        </div>
+
+                        <!-- 문제 박스 -->
+                        <div class="bg-slate-950/80 rounded-2xl p-6 border border-slate-800 text-center my-4 min-h-[140px] flex flex-col justify-center items-center">
+                            <h3 id="quiz-question" class="text-base md:text-lg font-bold text-slate-100 leading-relaxed">
+                                문제를 불러오는 중...
+                            </h3>
+                        </div>
+
+                        <!-- 4개 선택지 -->
+                        <div id="quiz-options" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <!-- JS 동적 생성 -->
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+                        <span>💡 예상 정답 수입: <strong id="quiz-reward" class="text-yellow-400 text-sm font-bold">1,000</strong> 원</span>
+                        <span>현재 직급 보상 배율 적용 중</span>
+                    </div>
+                </div>
+
+                <!-- 2. 자격증 시험 응시 모드 -->
+                <div id="quiz-sub-exam" class="hidden flex-grow flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold text-slate-200 text-sm mb-2">🎓 국가 공인 자격증 시험 센터</h3>
+                        <p class="text-xs text-slate-400 mb-4">시험 응시료를 내고 5문제를 연속으로 맞춰 자격증을 획득하세요! (1문제라도 틀리면 탈락)</p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- 자격증 1 -->
+                            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col justify-between">
+                                <div>
+                                    <h4 class="font-bold text-sm text-amber-300 mb-1">📐 중1 수학 마스터자격증</h4>
+                                    <p class="text-[11px] text-slate-400 mb-2">이직 성공률 +5% 증가</p>
+                                    <p class="text-xs font-bold text-slate-300">응시료: 50,000 원</p>
+                                </div>
+                                <button id="btn-exam-0" onclick="startExam(0)" class="mt-3 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs rounded-lg">시험 도전</button>
+                            </div>
+                            <!-- 자격증 2 -->
+                            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col justify-between">
+                                <div>
+                                    <h4 class="font-bold text-sm text-sky-300 mb-1">🏦 금융자산 관리사 (AFPK)</h4>
+                                    <p class="text-[11px] text-slate-400 mb-2">이직 성공률 +10% & 은행 예금이율 +0.5%</p>
+                                    <p class="text-xs font-bold text-slate-300">응시료: 150,000 원</p>
+                                </div>
+                                <button id="btn-exam-1" onclick="startExam(1)" class="mt-3 py-2 bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs rounded-lg">시험 도전</button>
+                            </div>
+                            <!-- 자격증 3 -->
+                            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col justify-between">
+                                <div>
+                                    <h4 class="font-bold text-sm text-emerald-300 mb-1">🏢 부동산 자산 분석사</h4>
+                                    <p class="text-[11px] text-slate-400 mb-2">이직 성공률 +10% & 부동산 임대수익 +5%</p>
+                                    <p class="text-xs font-bold text-slate-300">응시료: 400,000 원</p>
+                                </div>
+                                <button id="btn-exam-2" onclick="startExam(2)" class="mt-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-lg">시험 도전</button>
+                            </div>
+                            <!-- 자격증 4 -->
+                            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col justify-between">
+                                <div>
+                                    <h4 class="font-bold text-sm text-purple-300 mb-1">💻 IT 수리 데이터 전문가</h4>
+                                    <p class="text-[11px] text-slate-400 mb-2">이직 성공률 +15% & 퀴즈 보상 10% 증가</p>
+                                    <p class="text-xs font-bold text-slate-300">응시료: 1,000,000 원</p>
+                                </div>
+                                <button id="btn-exam-3" onclick="startExam(3)" class="mt-3 py-2 bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs rounded-lg">시험 도전</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- TAB 2: 주식 시장 -->
+            <div id="tab-stock" class="bg-slate-900/90 rounded-2xl p-6 border border-slate-800 shadow-xl flex-grow hidden flex-col gap-4">
+                <div class="flex items-center justify-between bg-slate-950 p-3 rounded-xl border border-slate-800">
+                    <div class="flex items-center gap-2">
+                        <span class="relative flex h-3 w-3">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                        </span>
+                        <span class="text-xs text-slate-300">실시간 주가 등락 수신 중 (3초 주기)</span>
+                    </div>
+                    <span id="ai-stock-hint" class="text-xs text-amber-300 italic truncate max-w-xs">AI 뉴스 분석기 미설치</span>
+                </div>
+
+                <!-- 종목 태그 -->
+                <div id="stock-chips" class="flex flex-wrap gap-2"></div>
+
+                <!-- 메인 차트 & 매매 -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                    <div class="lg:col-span-2 bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-2">
+                            <div>
+                                <h3 id="stk-name" class="font-bold text-slate-200">미래 테크</h3>
+                                <p id="stk-price" class="text-xs text-slate-400">현재가: 1,000 원</p>
+                            </div>
+                            <span id="stk-change" class="text-xs font-bold px-2 py-1 rounded bg-emerald-500/20 text-emerald-400">+0.0%</span>
+                        </div>
+                        <div class="h-52 w-full">
+                            <canvas id="mainStockChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col justify-between">
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-400 mb-3">주식 주문 매매</h4>
+                            <div class="space-y-2 text-xs mb-4">
+                                <div class="flex justify-between"><span>보유 수량:</span><span id="stk-owned-qty" class="font-bold text-white">0 주</span></div>
+                                <div class="flex justify-between"><span>평균 단가:</span><span id="stk-avg-price" class="font-bold text-white">0 원</span></div>
+                                <div class="flex justify-between"><span>평가 손익:</span><span id="stk-profit-loss" class="font-bold text-white">0 원</span></div>
+                            </div>
+                            <div class="mb-4">
+                                <label class="text-[10px] text-slate-400 mb-1 block">주문 수량</label>
+                                <div class="flex gap-1">
+                                    <input type="number" id="trade-qty-input" value="1" min="1" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-white">
+                                    <button onclick="setTradeMax()" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 rounded">최대</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="executeBuy()" class="py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow">매수 (사기)</button>
+                            <button onclick="executeSell()" class="py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs rounded-xl shadow">매도 (팔기)</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: 은행 & 대출 (상향된 밸런스) -->
+            <div id="tab-bank" class="bg-slate-900/90 rounded-2xl p-6 border border-slate-800 shadow-xl flex-grow hidden flex-col gap-5">
+                <div class="border-b border-slate-800 pb-3">
+                    <h2 class="text-lg font-bold text-slate-100 flex items-center gap-2">
+                        <i class="fa-solid fa-landmark text-sky-400"></i> 글로벌 메이저 은행
+                    </h2>
+                    <p class="text-xs text-slate-400">15초마다 예금 이자 수령 / 대출 이자 차감. 경기 대공황 발생 시 이자율이 급변합니다!</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- 자유 예금 -->
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <h3 class="font-bold text-sm text-sky-300">자유 예금 계좌</h3>
+                                <span id="deposit-rate-text" class="text-[11px] font-bold text-sky-400">연 4% (15초당 1%)</span>
+                            </div>
+                            <div class="bg-slate-900 p-3 rounded-lg mb-4">
+                                <span class="text-[10px] text-slate-400 block">예금 잔액</span>
+                                <span id="bank-deposit-amt" class="text-lg font-bold text-sky-400">0 원</span>
+                            </div>
+                        </div>
+                        <div class="space-y-2">
+                            <input type="number" id="input-dep-val" placeholder="금액 입력" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white">
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="handleDeposit()" class="py-2 bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs rounded-lg">입금</button>
+                                <button onclick="handleWithdraw()" class="py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs rounded-lg">출금</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 신용 대출 -->
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <h3 class="font-bold text-sm text-rose-300">긴급 신용 대출</h3>
+                                <span id="loan-rate-text" class="text-[11px] font-bold text-rose-400">연 8% (15초당 2%)</span>
+                            </div>
+                            <div class="bg-slate-900 p-3 rounded-lg mb-4">
+                                <div class="flex justify-between items-center mb-1">
+                                    <span class="text-[10px] text-slate-400">대출 원금</span>
+                                    <span id="bank-loan-limit-text" class="text-[10px] font-semibold text-amber-400">한도: 10,000,000 원</span>
+                                </div>
+                                <span id="bank-loan-amt" class="text-lg font-bold text-rose-400">0 원</span>
+                            </div>
+                        </div>
+                        <div class="space-y-2">
+                            <input type="number" id="input-loan-val" placeholder="금액 입력" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white">
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="handleTakeLoan()" class="py-2 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs rounded-lg">대출 실행</button>
+                                <button onclick="handleRepayLoan()" class="py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-lg">원금 상환</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: 직장 이직 시스템 & 부동산 매매 -->
+            <div id="tab-job" class="bg-slate-900/90 rounded-2xl p-6 border border-slate-800 shadow-xl flex-grow hidden flex-col gap-6">
+                
+                <!-- 1. 직장 이직 시스템 -->
+                <div>
+                    <div class="flex items-center justify-between mb-3 border-b border-slate-800 pb-2">
+                        <h2 class="text-base font-bold text-slate-100 flex items-center gap-2">
+                            <i class="fa-solid fa-briefcase text-indigo-400"></i> 직장 승진 및 이직 심사 센터
+                        </h2>
+                        <span id="current-job-title" class="text-xs font-extrabold text-indigo-300 bg-indigo-500/20 px-3 py-1 rounded-full border border-indigo-500/30">
+                            현재: 학생/인턴
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mb-4">이직 성공 시 퀴즈 기본 보상이 급격히 상승합니다. 보유 자격증 1개당 이직 합격률이 대폭 상승합니다!</p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                        <!-- 직급 1: 신입사원 -->
+                        <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 flex flex-col justify-between">
+                            <div>
+                                <h3 class="font-bold text-sm text-slate-200">Junior 신입사원</h3>
+                                <p class="text-[11px] text-emerald-400 font-semibold my-1">보상 배율: x2.0</p>
+                                <p class="text-[10px] text-slate-400">요구 지원금: 50,000 원</p>
+                            </div>
+                            <button id="btn-job-apply-1" onclick="applyJobTransfer(1)" class="mt-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-lg">이직 도전</button>
+                        </div>
+                        <!-- 직급 2: 과장/팀장 -->
+                        <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 flex flex-col justify-between">
+                            <div>
+                                <h3 class="font-bold text-sm text-slate-200">Senior 팀장/과장</h3>
+                                <p class="text-[11px] text-emerald-400 font-semibold my-1">보상 배율: x4.5</p>
+                                <p class="text-[10px] text-slate-400">요구 지원금: 300,000 원</p>
+                            </div>
+                            <button id="btn-job-apply-2" onclick="applyJobTransfer(2)" class="mt-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-lg">이직 도전</button>
+                        </div>
+                        <!-- 직급 3: 전문 임원 -->
+                        <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 flex flex-col justify-between">
+                            <div>
+                                <h3 class="font-bold text-sm text-slate-200">Executive 임원</h3>
+                                <p class="text-[11px] text-emerald-400 font-semibold my-1">보상 배율: x10.0</p>
+                                <p class="text-[10px] text-slate-400">요구 지원금: 2,000,000 원</p>
+                            </div>
+                            <button id="btn-job-apply-3" onclick="applyJobTransfer(3)" class="mt-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-lg">이직 도전</button>
+                        </div>
+                        <!-- 직급 4: 대기업 CEO -->
+                        <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 flex flex-col justify-between">
+                            <div>
+                                <h3 class="font-bold text-sm text-slate-200">Enterprise 대표이사(CEO)</h3>
+                                <p class="text-[11px] text-emerald-400 font-semibold my-1">보상 배율: x25.0</p>
+                                <p class="text-[10px] text-slate-400">요구 지원금: 10,000,000 원</p>
+                            </div>
+                            <button id="btn-job-apply-4" onclick="applyJobTransfer(4)" class="mt-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-lg">이직 도전</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. 부동산 투자 -->
+                <div class="pt-4 border-t border-slate-800">
+                    <h2 class="text-base font-bold text-slate-100 mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-city text-emerald-400"></i> 부동산 실물 자산 매매
+                    </h2>
+                    <p class="text-xs text-slate-400 mb-3">건물 무보유 시 매 15초마다 생활 월세(-3,000원) 차감! 건물 매입 시 월세 지출 소멸 + 매월 불로소득 수입!</p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <!-- 부동산 1 -->
+                        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col justify-between">
+                            <div>
+                                <h3 class="font-bold text-sm text-slate-200">역세권 원룸 건물</h3>
+                                <p class="text-xs text-emerald-400 font-bold my-1">월세 순수입: +3,500원 / 15초</p>
+                            </div>
+                            <div class="flex items-center justify-between mt-3">
+                                <span class="text-xs font-bold text-amber-400">150,000 원</span>
+                                <button id="btn-prop-0" onclick="buyPropertyBuilding(0)" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-lg">매수</button>
+                            </div>
+                        </div>
+                        <!-- 부동산 2 -->
+                        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col justify-between">
+                            <div>
+                                <h3 class="font-bold text-sm text-slate-200">강남 메디컬 상가</h3>
+                                <p class="text-xs text-emerald-400 font-bold my-1">월세 순수입: +25,000원 / 15초</p>
+                            </div>
+                            <div class="flex items-center justify-between mt-3">
+                                <span class="text-xs font-bold text-amber-400">1,500,000 원</span>
+                                <button id="btn-prop-1" onclick="buyPropertyBuilding(1)" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-lg">매수</button>
+                            </div>
+                        </div>
+                        <!-- 부동산 3 -->
+                        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col justify-between">
+                            <div>
+                                <h3 class="font-bold text-sm text-slate-200">초고층 랜드마크 타워</h3>
+                                <p class="text-xs text-emerald-400 font-bold my-1">월세 순수입: +180,000원 / 15초</p>
+                            </div>
+                            <div class="flex items-center justify-between mt-3">
+                                <span class="text-xs font-bold text-amber-400">20,000,000 원</span>
+                                <button id="btn-prop-2" onclick="buyPropertyBuilding(2)" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-lg">매수</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- TAB 5: 상점 -->
+            <div id="tab-shop" class="bg-slate-900/90 rounded-2xl p-6 border border-slate-800 shadow-xl flex-grow hidden flex-col gap-4">
+                <h2 class="text-base font-bold text-slate-100 flex items-center gap-2 mb-2">
+                    <i class="fa-solid fa-store text-amber-400"></i> 프리미엄 아이템 상점
+                </h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- 아이템 1 -->
+                    <div class="p-4 bg-slate-950 rounded-xl border border-slate-800 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400"><i class="fa-solid fa-pen"></i></div>
+                            <div>
+                                <h3 class="font-bold text-sm text-slate-200">스마트 샤프 (Lv.<span id="pencil-lv">1</span>)</h3>
+                                <p class="text-xs text-slate-400">퀴즈 기본 보상 +30% 상승</p>
+                            </div>
+                        </div>
+                        <button onclick="buyPencilItem()" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs rounded-lg"><span id="pencil-cost">3,000</span> 원</button>
+                    </div>
+
+                    <!-- 아이템 2 -->
+                    <div class="p-4 bg-slate-950 rounded-xl border border-slate-800 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-lg bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400"><i class="fa-solid fa-eraser"></i></div>
+                            <div>
+                                <h3 class="font-bold text-sm text-slate-200">50:50 지우개</h3>
+                                <p class="text-xs text-slate-400">오답 2개 즉시 삭제</p>
+                            </div>
+                        </div>
+                        <button onclick="buyEraserItem()" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs rounded-lg"><span id="eraser-cost">2,000</span> 원</button>
+                    </div>
+
+                    <!-- 아이템 3 -->
+                    <div class="p-4 bg-slate-950 rounded-xl border border-slate-800 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400"><i class="fa-solid fa-microchip"></i></div>
+                            <div>
+                                <h3 class="font-bold text-sm text-slate-200">주식 AI 분석 뉴스 칩</h3>
+                                <p class="text-xs text-slate-400">실시간 주가 호재/악재 찌라시 힌트</p>
+                            </div>
+                        </div>
+                        <button id="btn-buy-ai" onclick="buyAIAnalyzer()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-lg">15,000 원</button>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- 토스트 메시지 -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        /* ===================================================
+           1. 메인 데이터 및 직업/자격증 정보
+        =================================================== */
+        
+        const QUIZ_DATABASE = [
+            // 수학
+            { type: '수학', q: '다음 중 가장 작은 수는 무엇일까요?', options: ['-5', '-2', '0', '3'], answer: 0 },
+            { type: '수학', q: '(-3) + (+7) 의 계산 결과는?', options: ['-10', '-4', '+4', '+10'], answer: 2 },
+            { type: '수학', q: '일차방정식 2x + 4 = 10 의 해 x의 값은?', options: ['1', '2', '3', '4'], answer: 2 },
+            { type: '수학', q: '다음 중 소수(Prime Number)가 아닌 것은?', options: ['2', '3', '7', '9'], answer: 3 },
+            { type: '수학', q: '절댓값이 가장 큰 수 형태는?', options: ['-15', '12', '-8', '0'], answer: 0 },
+            { type: '수학', q: '(-2) × (-4) 의 계산 결과는?', options: ['-8', '-6', '+6', '+8'], answer: 3 },
+            { type: '수학', q: '반지름이 3cm인 원의 넓이는? (원주율 π 사용)', options: ['3π cm²', '6π cm²', '9π cm²', '12π cm²'], answer: 2 },
+            
+            // 영어
+            { type: '영어', q: "'사과'를 뜻하는 영어 단어는?", options: ['Banana', 'Apple', 'Orange', 'Grape'], answer: 1 },
+            { type: '영어', q: "다음 빈칸에 들어갈 알맞은 단어는? 'She ____ a student.'", options: ['am', 'are', 'is', 'be'], answer: 2 },
+            { type: '영어', q: "'도서관'을 뜻하는 영어 단어는?", options: ['Hospital', 'Library', 'School', 'Park'], answer: 1 },
+            { type: '영어', q: "과거형 동사 짝이 잘못 연결된 것은?", options: ['go - went', 'see - saw', 'play - played', 'make - maked'], answer: 3 },
+            { type: '영어', q: "'아침식사'를 의미하는 단어는?", options: ['Lunch', 'Dinner', 'Breakfast', 'Snack'], answer: 2 },
+
+            // 상식/과학
+            { type: '상식', q: '대한민국의 수도는 어디일까요?', options: ['부산', '인천', '서울', '대구'], answer: 2 },
+            { type: '과학', q: '식물이 햇빛을 받아 영양분을 만드는 작용은?', options: ['소화', '광합성', '호흡', '증산작용'], answer: 1 },
+            { type: '금융', q: '주식을 산 사람을 무엇이라고 부를까요?', options: ['주주', '채권자', '은행원', '소비자'], answer: 0 },
+            { type: '과학', q: '물(H₂O)이 얼어서 얼음이 되는 변화는?', options: ['상태 변화', '화학 변화', '핵융합', '열전도'], answer: 0 }
+        ];
+
+        // 4종 자격증 정의 (난이도 및 비용 상향 조정)
+        const CERTIFICATES = [
+            { id: 0, name: '📐 수학 마스터', cost: 50000, jobRateBonus: 5, desc: '이직 확률 +5%' },
+            { id: 1, name: '🏦 금융자산 관리사', cost: 150000, jobRateBonus: 10, desc: '이직 +10%, 예금 이자 +0.5%' },
+            { id: 2, name: '🏢 부동산 분석사', cost: 400000, jobRateBonus: 10, desc: '이직 +10%, 임대 수익 +5%' },
+            { id: 3, name: '💻 IT 수리 데이터 전문', cost: 1000000, jobRateBonus: 15, desc: '이직 +15%, 퀴즈 보상 +10%' }
+        ];
+
+        // 5단계 직업 정보 (보상 배율 하향 & 요구 지원금 상향)
+        const JOBS = [
+            { level: 0, name: '학생/인턴', rewardMult: 1.0, reqCost: 0, basePassRate: 40, maxLoan: 10000000 },
+            { level: 1, name: 'Junior 신입사원', rewardMult: 2.0, reqCost: 50000, basePassRate: 15, maxLoan: 30000000 },
+            { level: 2, name: 'Senior 팀장/과장', rewardMult: 4.5, reqCost: 300000, basePassRate: 8, maxLoan: 100000000 },
+            { level: 3, name: 'Executive 임원', rewardMult: 10.0, reqCost: 2000000, basePassRate: 3, maxLoan: 500000000 },
+            { level: 4, name: 'Enterprise CEO', rewardMult: 25.0, reqCost: 10000000, basePassRate: 1, maxLoan: 2000000000 }
+        ];
+
+        // 부동산 정보 (가격 및 월세 상향)
+        const PROPERTIES = [
+            { id: 0, name: '역세권 원룸 건물', price: 150000, income: 3500, owned: false },
+            { id: 1, name: '강남 메디컬 상가', price: 1500000, income: 25000, owned: false },
+            { id: 2, name: '초고층 랜드마크 타워', price: 20000000, income: 180000, owned: false }
+        ];
+
+        // 주식 종목
+        let stocks = [
+            { id: 0, name: '미래 테크', price: 1000, history: [1000], owned: 0, totalInvested: 0 },
+            { id: 1, name: '네오 바이오', price: 5000, history: [5000], owned: 0, totalInvested: 0 },
+            { id: 2, name: 'K-스타 엔터', price: 2000, history: [2000], owned: 0, totalInvested: 0 },
+            { id: 3, name: '에코 그린에너지', price: 12000, history: [12000], owned: 0, totalInvested: 0 },
+            { id: 4, name: '알파 AI 로보틱스', price: 35000, history: [35000], owned: 0, totalInvested: 0 }
+        ];
+
+        // 게임 상태
+        let gameState = {
+            gold: 10000,
+            correctCount: 0,
+            wrongCount: 0,
+            combo: 0,
+            maxCombo: 0,
+            
+            jobLevel: 0, // 현재 직급 인덱스
+            certificatesOwned: [false, false, false, false],
+            
+            deposit: 0,
+            loan: 0,
+
+            propertiesOwned: [false, false, false],
+
+            pencilLevel: 1,
+            pencilCost: 3000,
+            eraserCount: 0,
+            eraserCost: 2000,
+            hasAI: false,
+
+            // 경기 상태: 'normal', 'depression' (대공황), 'boom' (호황)
+            economyState: 'normal'
+        };
+
+        let quizMode = 'normal'; // 'normal' 또는 'exam'
+        let currentQuiz = null;
+        let selectedStockId = 0;
+        let mainChart = null;
+
+        // 자격증 시험 전용 진행 상태
+        let examState = {
+            active: false,
+            certId: null,
+            step: 0
+        };
+
+        /* ===================================================
+           2. 초기화 & 주기적 이벤트
+        =================================================== */
+
+        window.onload = function() {
+            loadGame();
+            initChart();
+            renderStockChips();
+            loadNextQuiz();
+            updateUI();
+
+            // 3초마다 주가 업데이트
+            setInterval(updateStockMarket, 3000);
+
+            // 15초마다 예금/대출/월세 수지 처리
+            setInterval(processFinancialTick, 15000);
+
+            // 45초마다 경제 상태 무작위 변동 (대공황 등)
+            setInterval(triggerRandomEconomyEvent, 45000);
+        };
+
+        function triggerRandomEconomyEvent() {
+            const rand = Math.random();
+            const banner = document.getElementById('event-banner');
+            const badge = document.getElementById('event-badge');
+            const text = document.getElementById('event-text');
+
+            // 대공황 확률 10%, 호황 확률 10%, 안정기 80%
+            if (rand < 0.10) {
+                gameState.economyState = 'depression';
+                banner.className = "bg-gradient-to-r from-rose-950 via-red-900 to-rose-950 border-b border-rose-500/50 px-4 py-2 text-center text-xs md:text-sm font-semibold flex items-center justify-center gap-3";
+                badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-600 text-white animate-pulse";
+                badge.innerText = "⚠️ 블랙 스완 대공황 발생";
+                text.innerText = "전 세계적인 주가 폭락! 대출 이자율 급상승 및 부동산 월세 수입 급감!";
+                
+                stocks.forEach(s => {
+                    s.price = Math.max(100, Math.floor(s.price * (0.3 + Math.random() * 0.3)));
+                    s.history.push(s.price);
+                });
+                addLog("[대공황 경보] 세계 증시 폭락 및 금리 폭등이 시작되었습니다!");
+                showToastNotification("🚨 세계적인 대공황이 발생했습니다! 자산 관리에 유의하세요.", "error");
+
+            } else if (rand > 0.90) {
+                gameState.economyState = 'boom';
+                banner.className = "bg-gradient-to-r from-emerald-950 via-teal-900 to-emerald-950 border-b border-emerald-500/50 px-4 py-2 text-center text-xs md:text-sm font-semibold flex items-center justify-center gap-3";
+                badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500 text-slate-950 animate-pulse";
+                badge.innerText = "🚀 글로벌 경제 호황";
+                text.innerText = "증시 폭등 및 투자 활성화! 퀴즈 수입과 예금 이자가 상승합니다.";
+                
+                stocks.forEach(s => {
+                    s.price = Math.floor(s.price * (1.3 + Math.random() * 0.4));
+                    s.history.push(s.price);
+                });
+                addLog("[경기 호황] 기술주 상승과 함께 전 세계 증시가 호황에 진입했습니다.");
+                showToastNotification("🎉 글로벌 경제 호황 호재가 발생했습니다!", "success");
+
+            } else {
+                gameState.economyState = 'normal';
+                banner.className = "bg-gradient-to-r from-slate-900 via-blue-900 to-slate-900 border-b border-blue-500/30 px-4 py-2 text-center text-xs md:text-sm font-semibold flex items-center justify-center gap-3";
+                badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-500 text-white";
+                badge.innerText = "안정기";
+                text.innerText = "현재 세계 경제가 안정적인 흐름을 유지하고 있습니다.";
+            }
+
+            renderStockChips();
+            updateChartData();
+            updateUI();
+        }
+
+        /* ===================================================
+           3. UI & 탭 전환
+        =================================================== */
+
+        function switchTab(tab) {
+            ['quiz', 'stock', 'bank', 'job', 'shop'].forEach(t => {
+                const elem = document.getElementById(`tab-${t}`);
+                const btn = document.getElementById(`tb-btn-${t}`);
+                if (t === tab) {
+                    elem.classList.remove('hidden');
+                    elem.classList.add('flex');
+                    btn.className = "py-2 rounded-xl transition bg-blue-600 text-white shadow";
+                } else {
+                    elem.classList.add('hidden');
+                    elem.classList.remove('flex');
+                    btn.className = "py-2 rounded-xl transition text-slate-400 hover:text-white";
+                }
+            });
+
+            if (tab === 'stock' && mainChart) {
+                setTimeout(() => mainChart.resize(), 50);
+            }
+        }
+
+        function setQuizMode(mode) {
+            quizMode = mode;
+            const btnNorm = document.getElementById('mode-normal-btn');
+            const btnExam = document.getElementById('mode-exam-btn');
+            const subNorm = document.getElementById('quiz-sub-normal');
+            const subExam = document.getElementById('quiz-sub-exam');
+
+            if (mode === 'normal') {
+                btnNorm.className = "px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white";
+                btnExam.className = "px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-400 hover:text-white";
+                subNorm.classList.remove('hidden');
+                subNorm.classList.add('flex');
+                subExam.classList.add('hidden');
+                subExam.classList.remove('flex');
+            } else {
+                btnExam.className = "px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white";
+                btnNorm.className = "px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-400 hover:text-white";
+                subExam.classList.remove('hidden');
+                subExam.classList.add('flex');
+                subNorm.classList.add('hidden');
+                subNorm.classList.remove('flex');
+            }
+        }
+
+        function calculateJobPassRate(targetLevel = null) {
+            const level = targetLevel !== null ? targetLevel : Math.min(JOBS.length - 1, gameState.jobLevel + 1);
+            const targetJob = JOBS[level];
+            let baseRate = targetJob ? targetJob.basePassRate : 20;
+
+            let certBonus = 0;
+            gameState.certificatesOwned.forEach((owned, idx) => {
+                if (owned) certBonus += CERTIFICATES[idx].jobRateBonus;
+            });
+
+            return Math.min(100, baseRate + certBonus);
+        }
+
+        function calculateMaxLoanLimit() {
+            const curJob = JOBS[gameState.jobLevel];
+            let baseLimit = curJob ? curJob.maxLoan : 10000000;
+
+            const stockVal = stocks.reduce((sum, s) => sum + (s.owned * s.price), 0);
+            const propVal = PROPERTIES.filter(p => p.owned).reduce((sum, p) => sum + p.price, 0);
+            const netVal = Math.max(0, gameState.gold + stockVal + gameState.deposit - gameState.loan);
+            
+            const collateralLimit = Math.floor((netVal + propVal) * 0.5);
+            return baseLimit + collateralLimit;
+        }
+
+        function updateUI() {
+            const stockVal = stocks.reduce((sum, s) => sum + (s.owned * s.price), 0);
+            const netAssets = gameState.gold + gameState.deposit + stockVal - gameState.loan;
+
+            document.getElementById('hdr-gold').innerText = `${gameState.gold.toLocaleString()} 원`;
+            document.getElementById('hdr-bank').innerText = `${gameState.deposit.toLocaleString()} 원`;
+            document.getElementById('hdr-loan').innerText = `${gameState.loan.toLocaleString()} 원`;
+            document.getElementById('hdr-total').innerText = `${netAssets.toLocaleString()} 원`;
+
+            const curJob = JOBS[gameState.jobLevel];
+            document.getElementById('job-badge').innerText = `${curJob.name} (x${curJob.rewardMult.toFixed(1)})`;
+            document.getElementById('current-job-title').innerText = `현재: ${curJob.name}`;
+
+            const certContainer = document.getElementById('cert-badges-container');
+            const ownedCerts = gameState.certificatesOwned.map((o, idx) => o ? CERTIFICATES[idx] : null).filter(Boolean);
+            document.getElementById('cert-count-text').innerText = `자격증 ${ownedCerts.length}개 보유`;
+
+            if (ownedCerts.length === 0) {
+                certContainer.innerHTML = `<span class="text-xs text-slate-500 italic">보유한 자격증이 없습니다. 시험을 치러보세요!</span>`;
+            } else {
+                certContainer.innerHTML = ownedCerts.map(c => 
+                    `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">${c.name}</span>`
+                ).join('');
+            }
+
+            document.getElementById('stat-correct').innerText = `${gameState.correctCount} / ${gameState.wrongCount}`;
+            document.getElementById('stat-max-combo').innerText = `${gameState.maxCombo} 콤보`;
+            document.getElementById('stat-job-rate').innerText = `${calculateJobPassRate()}%`;
+            
+            const ownedBuildings = PROPERTIES.filter(p => p.owned);
+            let propIncome = ownedBuildings.reduce((sum, p) => sum + p.income, 0);
+            if (gameState.certificatesOwned[2]) propIncome = Math.floor(propIncome * 1.05);
+            const rentExpense = ownedBuildings.length === 0 ? 3000 : 0;
+            const netRentFlow = propIncome - rentExpense;
+
+            const rentFlowElem = document.getElementById('stat-rent-flow');
+            rentFlowElem.innerText = `${netRentFlow >= 0 ? '+' : ''}${netRentFlow.toLocaleString()} 원`;
+            rentFlowElem.className = `font-bold ${netRentFlow >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+
+            const comboMult = 1 + (gameState.combo * 0.08);
+            let certQuizBonus = gameState.certificatesOwned[3] ? 1.10 : 1.0;
+            let pencilBonus = 1 + (gameState.pencilLevel - 1) * 0.2;
+            let econMult = gameState.economyState === 'boom' ? 1.2 : (gameState.economyState === 'depression' ? 0.7 : 1.0);
+
+            const estReward = Math.floor(1000 * curJob.rewardMult * comboMult * pencilBonus * certQuizBonus * econMult);
+            
+            document.getElementById('quiz-combo-badge').innerText = `🔥 ${gameState.combo} 콤보 (보상배율 x${comboMult.toFixed(2)})`;
+            document.getElementById('quiz-reward').innerText = estReward.toLocaleString();
+            
+            const penalty = Math.floor(1500 * curJob.rewardMult);
+            document.getElementById('quiz-penalty').innerText = penalty.toLocaleString();
+
+            CERTIFICATES.forEach((c, idx) => {
+                const btn = document.getElementById(`btn-exam-${idx}`);
+                if (btn) {
+                    if (gameState.certificatesOwned[idx]) {
+                        btn.innerText = "취득 완료";
+                        btn.disabled = true;
+                        btn.className = "mt-3 py-2 bg-slate-800 text-slate-500 font-bold text-xs rounded-lg cursor-not-allowed";
+                    } else {
+                        btn.innerText = "시험 도전";
+                        btn.disabled = false;
+                    }
+                }
+            });
+
+            document.getElementById('bank-deposit-amt').innerText = `${gameState.deposit.toLocaleString()} 원`;
+            document.getElementById('bank-loan-amt').innerText = `${gameState.loan.toLocaleString()} 원`;
+            
+            const maxLoanLimit = calculateMaxLoanLimit();
+            document.getElementById('bank-loan-limit-text').innerText = `한도: ${maxLoanLimit.toLocaleString()} 원`;
+
+            if (gameState.economyState === 'depression') {
+                document.getElementById('deposit-rate-text').innerText = "연 2% (15초당 0.5%)";
+                document.getElementById('loan-rate-text').innerText = "⚠️ 대공황 연 20% (15초당 5%)";
+            } else if (gameState.economyState === 'boom') {
+                document.getElementById('deposit-rate-text').innerText = "🎉 호황 연 8% (15초당 2%)";
+                document.getElementById('loan-rate-text').innerText = "연 6% (15초당 1.5%)";
+            } else {
+                const depRate = gameState.certificatesOwned[1] ? 5 : 4;
+                document.getElementById('deposit-rate-text').innerText = `연 ${depRate}% (15초당 ${(depRate/4).toFixed(1)}%)`;
+                document.getElementById('loan-rate-text').innerText = "연 8% (15초당 2%)";
+            }
+
+            JOBS.forEach((j, idx) => {
+                if (idx === 0) return;
+                const btn = document.getElementById(`btn-job-apply-${idx}`);
+                if (btn) {
+                    const passRate = calculateJobPassRate(idx);
+                    if (gameState.jobLevel >= idx) {
+                        btn.innerText = "달성 완료";
+                        btn.disabled = true;
+                        btn.className = "mt-3 py-2 bg-slate-800 text-slate-500 font-bold text-xs rounded-lg cursor-not-allowed";
+                    } else {
+                        btn.innerText = `이직 도전 (성공률 ${passRate}%)`;
+                        btn.disabled = false;
+                        btn.className = "mt-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-lg";
+                    }
+                }
+            });
+
+            PROPERTIES.forEach((p, idx) => {
+                const btn = document.getElementById(`btn-prop-${idx}`);
+                if (btn) {
+                    if (p.owned) {
+                        btn.innerText = "소유 중";
+                        btn.disabled = true;
+                        btn.className = "px-3 py-1.5 bg-slate-800 text-slate-500 font-bold text-xs rounded-lg cursor-not-allowed";
+                    } else {
+                        btn.innerText = "매수";
+                        btn.disabled = false;
+                        btn.className = "px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-lg";
+                    }
+                }
+            });
+
+            document.getElementById('pencil-lv').innerText = gameState.pencilLevel;
+            document.getElementById('pencil-cost').innerText = gameState.pencilCost.toLocaleString();
+            document.getElementById('eraser-cnt-display').innerText = gameState.eraserCount;
+            document.getElementById('eraser-cost').innerText = gameState.eraserCost.toLocaleString();
+
+            const aiBtn = document.getElementById('btn-buy-ai');
+            if (gameState.hasAI) {
+                aiBtn.innerText = "보유 중";
+                aiBtn.disabled = true;
+                aiBtn.className = "px-3 py-1.5 bg-slate-800 text-slate-500 font-bold text-xs rounded-lg cursor-not-allowed";
+            }
+
+            updateStockTradeUI();
+        }
+
+        /* ===================================================
+           4. 퀴즈 & 자격증 시험 시스템
+        =================================================== */
+
+        function loadNextQuiz() {
+            const randIdx = Math.floor(Math.random() * QUIZ_DATABASE.length);
+            currentQuiz = QUIZ_DATABASE[randIdx];
+
+            document.getElementById('quiz-category').innerText = currentQuiz.type;
+            document.getElementById('quiz-question').innerText = currentQuiz.q;
+
+            const optsDiv = document.getElementById('quiz-options');
+            optsDiv.innerHTML = '';
+
+            currentQuiz.options.forEach((optText, i) => {
+                const btn = document.createElement('button');
+                btn.id = `quiz-opt-${i}`;
+                btn.className = "w-full py-3 px-4 bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-slate-200 font-semibold text-sm rounded-xl border border-slate-700/80 transition text-left flex items-center justify-between";
+                btn.innerHTML = `<span>${i + 1}. ${optText}</span> <i class="fa-regular fa-circle-check opacity-30"></i>`;
+                btn.onclick = () => checkQuizAnswer(i);
+                optsDiv.appendChild(btn);
+            });
+        }
+
+        function checkQuizAnswer(chosenIdx) {
+            if (!currentQuiz) return;
+
+            const isCorrect = chosenIdx === currentQuiz.answer;
+
+            if (examState.active) {
+                if (isCorrect) {
+                    examState.step++;
+                    showToastNotification(`정답입니다! 자격증 시험 (${examState.step}/5) 통과 중!`, "success");
+                    if (examState.step >= 5) {
+                        gameState.certificatesOwned[examState.certId] = true;
+                        examState.active = false;
+                        showToastNotification(`🎉 축하합니다! [${CERTIFICATES[examState.certId].name}] 자격증을 취득했습니다!`, "success");
+                        addLog(`[자격증 취득] ${CERTIFICATES[examState.certId].name} 자격증 시험 최종 합격!`);
+                        setQuizMode('exam');
+                    } else {
+                        loadNextQuiz();
+                    }
+                } else {
+                    examState.active = false;
+                    showToastNotification(`❌ 자격증 시험 불합격! (다시 응시해주세요)`, "error");
+                    addLog(`[시험 탈락] 자격증 시험 오답으로 불합격 처리되었습니다.`);
+                    setQuizMode('exam');
+                }
+                updateUI();
+                return;
+            }
+
+            const curJob = JOBS[gameState.jobLevel];
+            
+            if (isCorrect) {
+                gameState.correctCount++;
+                gameState.combo++;
+                if (gameState.combo > gameState.maxCombo) gameState.maxCombo = gameState.combo;
+
+                const comboMult = 1 + ((gameState.combo - 1) * 0.08);
+                let certQuizBonus = gameState.certificatesOwned[3] ? 1.10 : 1.0;
+                let pencilBonus = 1 + (gameState.pencilLevel - 1) * 0.2;
+                let econMult = gameState.economyState === 'boom' ? 1.2 : (gameState.economyState === 'depression' ? 0.7 : 1.0);
+
+                const reward = Math.floor(1000 * curJob.rewardMult * comboMult * pencilBonus * certQuizBonus * econMult);
+                gameState.gold += reward;
+
+                showToastNotification(`⭕ 정답! +${reward.toLocaleString()}원 획득! (${gameState.combo}연속 정답)`, "success");
+            } else {
+                gameState.wrongCount++;
+                gameState.combo = 0;
+
+                const penalty = Math.floor(1500 * curJob.rewardMult);
+                gameState.gold = Math.max(0, gameState.gold - penalty);
+
+                showToastNotification(`❌ 오답입니다! -${penalty.toLocaleString()}원 손실 및 콤보 초기화!`, "error");
+            }
+
+            updateUI();
+            loadNextQuiz();
+        }
+
+        function startExam(certId) {
+            const cert = CERTIFICATES[certId];
+            if (gameState.certificatesOwned[certId]) {
+                showToastNotification("이미 취득한 자격증입니다.", "info");
+                return;
+            }
+            if (gameState.gold < cert.cost) {
+                showToastNotification(`응시료가 부족합니다. (${cert.cost.toLocaleString()} 원 필요)`, "error");
+                return;
+            }
+
+            gameState.gold -= cert.cost;
+            examState.active = true;
+            examState.certId = certId;
+            examState.step = 0;
+
+            showToastNotification(`🎓 [${cert.name}] 시험 시작! 연속 5문제를 맞추세요!`, "info");
+            addLog(`[자격증 도전] ${cert.name} 응시료 ${cert.cost.toLocaleString()}원 결제 후 시험 시작`);
+            
+            setQuizMode('normal');
+            loadNextQuiz();
+            updateUI();
+        }
+
+        function useEraserItem() {
+            if (gameState.eraserCount <= 0) {
+                showToastNotification("지우개 아이템이 없습니다. 상점에서 구매하세요!", "error");
+                return;
+            }
+            if (!currentQuiz) return;
+
+            gameState.eraserCount--;
+            let wrongIndexes = [];
+            currentQuiz.options.forEach((_, idx) => {
+                if (idx !== currentQuiz.answer) wrongIndexes.push(idx);
+            });
+
+            wrongIndexes.sort(() => Math.random() - 0.5);
+            wrongIndexes.slice(0, 2).forEach(i => {
+                const btn = document.getElementById(`quiz-opt-${i}`);
+                if (btn) {
+                    btn.disabled = true;
+                    btn.className = "w-full py-3 px-4 bg-slate-900/50 text-slate-600 font-semibold text-sm rounded-xl border border-slate-800 line-through cursor-not-allowed";
+                }
+            });
+
+            showToastNotification("🧹 50:50 지우개 사용! 오답 2개가 제거되었습니다.", "info");
+            updateUI();
+        }
+
+        /* ===================================================
+           5. 주식 차트 & 매매 로직
+        =================================================== */
+
+        function initChart() {
+            const ctx = document.getElementById('mainStockChart').getContext('2d');
+            mainChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: Array.from({length: 10}, (_, i) => `${i + 1}회`),
+                    datasets: [{
+                        label: '주가',
+                        data: [1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000],
+                        borderColor: '#10b981',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        fill: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { display: false },
+                        y: {
+                            grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                            ticks: { color: '#94a3b8' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderStockChips() {
+            const container = document.getElementById('stock-chips');
+            if (!container) return;
+
+            container.innerHTML = stocks.map(s => {
+                const lastPrice = s.history[s.history.length - 2] || s.price;
+                const changePct = (((s.price - lastPrice) / lastPrice) * 100).toFixed(1);
+                const isUp = s.price >= lastPrice;
+                const isSelected = s.id === selectedStockId;
+
+                return `
+                    <button onclick="selectStock(${s.id})" class="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-2 ${isSelected ? 'bg-blue-600 text-white shadow' : 'bg-slate-950 text-slate-400 border border-slate-800 hover:text-white'}">
+                        <span>${s.name}</span>
+                        <span class="${isUp ? 'text-emerald-400' : 'text-rose-400'}">${isUp ? '▲' : '▼'}${Math.abs(changePct)}%</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectStock(id) {
+            selectedStockId = id;
+            renderStockChips();
+            updateChartData();
+            updateStockTradeUI();
+        }
+
+        function updateChartData() {
+            if (!mainChart) return;
+            const stock = stocks[selectedStockId];
+            const data = stock.history.slice(-15);
+            mainChart.data.labels = data.map((_, i) => `${i + 1}`);
+            mainChart.data.datasets[0].data = data;
+            
+            const isUp = data.length < 2 || data[data.length - 1] >= data[data.length - 2];
+            mainChart.data.datasets[0].borderColor = isUp ? '#10b981' : '#f43f5e';
+            mainChart.update();
+        }
+
+        function updateStockMarket() {
+            stocks.forEach(s => {
+                const changePct = (Math.random() * 0.12) - 0.055; // -5.5% ~ +6.5%
+                s.price = Math.max(50, Math.floor(s.price * (1 + changePct)));
+                s.history.push(s.price);
+                if (s.history.length > 30) s.history.shift();
+            });
+
+            renderStockChips();
+            updateChartData();
+            updateStockTradeUI();
+        }
+
+        function updateStockTradeUI() {
+            const stock = stocks[selectedStockId];
+            if (!stock) return;
+
+            document.getElementById('stk-name').innerText = stock.name;
+            document.getElementById('stk-price').innerText = `현재가: ${stock.price.toLocaleString()} 원`;
+
+            const lastPrice = stock.history[stock.history.length - 2] || stock.price;
+            const pct = (((stock.price - lastPrice) / lastPrice) * 100).toFixed(1);
+            const isUp = stock.price >= lastPrice;
+            const changeElem = document.getElementById('stk-change');
+            changeElem.innerText = `${isUp ? '+' : ''}${pct}%`;
+            changeElem.className = `text-xs font-bold px-2 py-1 rounded ${isUp ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'}`;
+
+            document.getElementById('stk-owned-qty').innerText = `${stock.owned.toLocaleString()} 주`;
+            const avgPrice = stock.owned > 0 ? Math.floor(stock.totalInvested / stock.owned) : 0;
+            document.getElementById('stk-avg-price').innerText = `${avgPrice.toLocaleString()} 원`;
+
+            const curVal = stock.owned * stock.price;
+            const profit = curVal - stock.totalInvested;
+            const profitElem = document.getElementById('stk-profit-loss');
+            profitElem.innerText = `${profit >= 0 ? '+' : ''}${profit.toLocaleString()} 원`;
+            profitElem.className = `font-bold ${profit >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+
+            const aiHintElem = document.getElementById('ai-stock-hint');
+            if (gameState.hasAI) {
+                const trend = pct > 0 ? "급등 호재 기사 포착! 당분간 매수 우세 전망" : "악재 소문 확산 중! 하락 변동성 주의";
+                aiHintElem.innerText = `💡 AI 분석: [${stock.name}] ${trend}`;
+            } else {
+                aiHintElem.innerText = "AI 뉴스 분석기 미설치";
+            }
+        }
+
+        function setTradeMax() {
+            const stock = stocks[selectedStockId];
+            const maxQty = Math.floor(gameState.gold / stock.price);
+            document.getElementById('trade-qty-input').value = Math.max(1, maxQty);
+        }
+
+        function executeBuy() {
+            const stock = stocks[selectedStockId];
+            const qty = parseInt(document.getElementById('trade-qty-input').value) || 0;
+            if (qty <= 0) return;
+
+            const cost = qty * stock.price;
+            if (gameState.gold < cost) {
+                showToastNotification("매수할 현금이 부족합니다.", "error");
+                return;
+            }
+
+            gameState.gold -= cost;
+            stock.owned += qty;
+            stock.totalInvested += cost;
+
+            showToastNotification(`📈 [${stock.name}] ${qty}주 매수 완료!`, "success");
+            addLog(`[주식 매수] ${stock.name} ${qty}주 (${cost.toLocaleString()}원) 매수`);
+            updateUI();
+        }
+
+        function executeSell() {
+            const stock = stocks[selectedStockId];
+            const qty = parseInt(document.getElementById('trade-qty-input').value) || 0;
+            if (qty <= 0) return;
+
+            if (stock.owned < qty) {
+                showToastNotification("보유한 주식 수량이 부족합니다.", "error");
+                return;
+            }
+
+            const revenue = qty * stock.price;
+            const avgPrice = stock.totalInvested / stock.owned;
+            stock.totalInvested -= avgPrice * qty;
+            stock.owned -= qty;
+            if (stock.owned === 0) stock.totalInvested = 0;
+
+            gameState.gold += revenue;
+
+            showToastNotification(`📉 [${stock.name}] ${qty}주 매도 완료! (+${revenue.toLocaleString()}원)`, "info");
+            addLog(`[주식 매도] ${stock.name} ${qty}주 (${revenue.toLocaleString()}원) 매도`);
+            updateUI();
+        }
+
+        /* ===================================================
+           6. 은행 및 대출 거래 로직
+        =================================================== */
+
+        function handleDeposit() {
+            const val = parseInt(document.getElementById('input-dep-val').value) || 0;
+            if (val <= 0) return;
+            if (gameState.gold < val) {
+                showToastNotification("입금할 현금이 부족합니다.", "error");
+                return;
+            }
+
+            gameState.gold -= val;
+            gameState.deposit += val;
+            document.getElementById('input-dep-val').value = '';
+            showToastNotification(`🏦 예금 ${val.toLocaleString()}원 입금 완료`, "success");
+            updateUI();
+        }
+
+        function handleWithdraw() {
+            const val = parseInt(document.getElementById('input-dep-val').value) || 0;
+            if (val <= 0) return;
+            if (gameState.deposit < val) {
+                showToastNotification("예금 잔액이 부족합니다.", "error");
+                return;
+            }
+
+            gameState.deposit -= val;
+            gameState.gold += val;
+            document.getElementById('input-dep-val').value = '';
+            showToastNotification(`🏦 예금 ${val.toLocaleString()}원 출금 완료`, "info");
+            updateUI();
+        }
+
+        function handleTakeLoan() {
+            const val = parseInt(document.getElementById('input-loan-val').value) || 0;
+            if (val <= 0) return;
+
+            const maxLoan = calculateMaxLoanLimit();
+            if (gameState.loan + val > maxLoan) {
+                showToastNotification(`대출 한도를 초과할 수 없습니다. (최대 한도: ${maxLoan.toLocaleString()}원)`, "error");
+                return;
+            }
+
+            gameState.loan += val;
+            gameState.gold += val;
+            document.getElementById('input-loan-val').value = '';
+            showToastNotification(`💳 대출 ${val.toLocaleString()}원 실행 완료`, "warning");
+            addLog(`[대출 실행] 신용 대출 +${val.toLocaleString()}원 실행`);
+            updateUI();
+        }
+
+        function handleRepayLoan() {
+            const val = parseInt(document.getElementById('input-loan-val').value) || 0;
+            if (val <= 0) return;
+            if (gameState.gold < val) {
+                showToastNotification("상환할 현금이 부족합니다.", "error");
+                return;
+            }
+
+            const payAmt = Math.min(val, gameState.loan);
+            gameState.gold -= payAmt;
+            gameState.loan -= payAmt;
+            document.getElementById('input-loan-val').value = '';
+            showToastNotification(`💳 대출 원금 ${payAmt.toLocaleString()}원 상환 완료`, "success");
+            addLog(`[대출 상환] 대출 원금 -${payAmt.toLocaleString()}원 상환`);
+            updateUI();
+        }
+
+        /* ===================================================
+           7. 상점 아이템 구매
+        =================================================== */
+
+        function buyPencilItem() {
+            if (gameState.gold < gameState.pencilCost) {
+                showToastNotification("골드가 부족합니다.", "error");
+                return;
+            }
+            gameState.gold -= gameState.pencilCost;
+            gameState.pencilLevel++;
+            gameState.pencilCost = Math.floor(gameState.pencilCost * 1.8);
+
+            showToastNotification(`✏️ 스마트 연필 Lv.${gameState.pencilLevel} 업그레이드 완료!`, "success");
+            updateUI();
+        }
+
+        function buyEraserItem() {
+            if (gameState.gold < gameState.eraserCost) {
+                showToastNotification("골드가 부족합니다.", "error");
+                return;
+            }
+            gameState.gold -= gameState.eraserCost;
+            gameState.eraserCount++;
+
+            showToastNotification(`🧹 50:50 지우개 구매 완료 (보유: ${gameState.eraserCount}개)`, "success");
+            updateUI();
+        }
+
+        function buyAIAnalyzer() {
+            if (gameState.hasAI) return;
+            if (gameState.gold < 15000) {
+                showToastNotification("골드가 부족합니다.", "error");
+                return;
+            }
+            gameState.gold -= 15000;
+            gameState.hasAI = true;
+
+            showToastNotification("🤖 AI 뉴스 분석 칩 탑재 완료! 주식 찌라시 힌트 제공 시작", "success");
+            updateUI();
+            updateStockTradeUI();
+        }
+
+        /* ===================================================
+           8. 금융 주기 수지, 이직 및 부동산 구매 처리
+        =================================================== */
+
+        function processFinancialTick() {
+            let totalInterestGain = 0;
+            let totalInterestLoss = 0;
+
+            // 1) 예금 이자 수령
+            if (gameState.deposit > 0) {
+                let depRate = 0.01; // 기본 1% (15초당)
+                if (gameState.economyState === 'depression') depRate = 0.005;
+                else if (gameState.economyState === 'boom') depRate = 0.02;
+                else if (gameState.certificatesOwned[1]) depRate = 0.0125;
+
+                totalInterestGain = Math.floor(gameState.deposit * depRate);
+                gameState.deposit += totalInterestGain;
+            }
+
+            // 2) 대출 이자 차감
+            if (gameState.loan > 0) {
+                let loanRate = 0.02; // 기본 2% (15초당)
+                if (gameState.economyState === 'depression') loanRate = 0.05;
+                else if (gameState.economyState === 'boom') loanRate = 0.015;
+
+                totalInterestLoss = Math.floor(gameState.loan * loanRate);
+                
+                // 현금에서 차감하되 현금이 모자라면 대출 원금에 가산
+                if (gameState.gold >= totalInterestLoss) {
+                    gameState.gold -= totalInterestLoss;
+                } else {
+                    const remain = totalInterestLoss - gameState.gold;
+                    gameState.gold = 0;
+                    gameState.loan += remain;
+                }
+            }
+
+            // 3) 부동산 임대 수입 및 월세 지출
+            const ownedBuildings = PROPERTIES.filter(p => p.owned);
+            let propIncome = ownedBuildings.reduce((sum, p) => sum + p.income, 0);
+            if (gameState.certificatesOwned[2]) propIncome = Math.floor(propIncome * 1.05);
+
+            const rentExpense = ownedBuildings.length === 0 ? 3000 : 0;
+            const netRent = propIncome - rentExpense;
+
+            if (netRent > 0) {
+                gameState.gold += netRent;
+            } else if (netRent < 0) {
+                const cost = Math.abs(netRent);
+                if (gameState.gold >= cost) {
+                    gameState.gold -= cost;
+                } else {
+                    const remain = cost - gameState.gold;
+                    gameState.gold = 0;
+                    gameState.loan += remain;
+                }
+            }
+
+            // 결산 메시지 로그
+            if (totalInterestGain > 0 || totalInterestLoss > 0 || netRent !== 0) {
+                addLog(`[정기 결산] 예금이자에 +${totalInterestGain.toLocaleString()}원 | 대출이자 -${totalInterestLoss.toLocaleString()}원 | 부동산 수지 ${netRent >= 0 ? '+' : ''}${netRent.toLocaleString()}원`);
+            }
+
+            saveGame();
+            updateUI();
+        }
+
+        function buyPropertyBuilding(id) {
+            const prop = PROPERTIES[id];
+            if (!prop) return;
+            if (prop.owned) {
+                showToastNotification("이미 보유한 부동산입니다.", "info");
+                return;
+            }
+            if (gameState.gold < prop.price) {
+                showToastNotification(`매수 자금이 부족합니다. (${prop.price.toLocaleString()} 원 필요)`, "error");
+                return;
+            }
+
+            gameState.gold -= prop.price;
+            prop.owned = true;
+            showToastNotification(`🏢 [${prop.name}] 매수 완료! 임대 수익이 정기 지급됩니다.`, "success");
+            addLog(`[부동산 매수] ${prop.name} ${prop.price.toLocaleString()}원에 구매 완료`);
+            updateUI();
+        }
+
+        function applyJobTransfer(targetLevel) {
+            if (targetLevel <= gameState.jobLevel) {
+                showToastNotification("이미 달성했거나 더 높은 직급입니다.", "info");
+                return;
+            }
+
+            const targetJob = JOBS[targetLevel];
+            if (!targetJob) return;
+
+            if (gameState.gold < targetJob.reqCost) {
+                showToastNotification(`이직 지원금이 부족합니다. (${targetJob.reqCost.toLocaleString()} 원 필요)`, "error");
+                return;
+            }
+
+            gameState.gold -= targetJob.reqCost;
+            const passRate = calculateJobPassRate(targetLevel);
+            const roll = Math.random() * 100;
+
+            if (roll <= passRate) {
+                gameState.jobLevel = targetLevel;
+                showToastNotification(`🎉 축하합니다! [${targetJob.name}] (으)로 이직에 성공하셨습니다!`, "success");
+                addLog(`[이직 성공] ${targetJob.name} 직급으로 최종 합격했습니다! (보상 배율 x${targetJob.rewardMult})`);
+            } else {
+                showToastNotification(`❌ 이직 심사에서 탈락하셨습니다. (합격 확률: ${passRate}%)`, "error");
+                addLog(`[이직 실패] ${targetJob.name} 서류/면접 심사 탈락 (지원의 지원금 소진)`);
+            }
+
+            updateUI();
+        }
+
+        /* ===================================================
+           9. 유틸리티 (로그, 토스트, 저장/리셋)
+        =================================================== */
+
+        function addLog(msg) {
+            const logBox = document.getElementById('log-box');
+            if (!logBox) return;
+
+            const timeStr = new Date().toLocaleTimeString('ko-KR', { hour12: false });
+            const item = document.createElement('div');
+            item.className = "text-slate-300 border-b border-slate-900/60 pb-1";
+            item.innerHTML = `<span class="text-slate-500 font-bold">[${timeStr}]</span> ${msg}`;
+
+            logBox.prepend(item);
+
+            // 최근 30개만 유지
+            while (logBox.children.length > 30) {
+                logBox.removeChild(logBox.lastChild);
+            }
+        }
+
+        function showToastNotification(msg, type = "info") {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            let bgClass = "bg-slate-800 border-slate-700 text-slate-100";
+
+            if (type === "success") bgClass = "bg-emerald-900/90 border-emerald-500 text-emerald-100";
+            else if (type === "error") bgClass = "bg-rose-900/90 border-rose-500 text-rose-100";
+            else if (type === "warning") bgClass = "bg-amber-900/90 border-amber-500 text-amber-100";
+
+            toast.className = `p-3 rounded-xl border shadow-xl text-xs font-semibold max-w-xs transition-all duration-300 transform translate-y-2 opacity-0 flex items-center gap-2 ${bgClass}`;
+            toast.innerHTML = `<span>${msg}</span>`;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 10);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        /* ===================================================
+           10. 로컬 스토리지 데이터 저장 / 불러오기 / 리셋
+        =================================================== */
+
+        function saveGame(isManual = false) {
+            try {
+                const saveObj = {
+                    gameState,
+                    stocksData: stocks.map(s => ({ id: s.id, price: s.price, history: s.history, owned: s.owned, totalInvested: s.totalInvested })),
+                    propertiesOwned: PROPERTIES.map(p => p.owned)
+                };
+                localStorage.setItem('middle1_stock_game_save', JSON.stringify(saveObj));
+                if (isManual) {
+                    showToastNotification("💾 진행 상황이 안전하게 저장되었습니다.", "success");
+                    addLog("[데이터 저장] 사용자 요청 수동 저장 완료");
+                }
+            } catch (e) {
+                console.error("Save failed:", e);
+            }
+        }
+
+        function loadGame() {
+            try {
+                const savedData = localStorage.getItem('middle1_stock_game_save');
+                if (!savedData) return;
+
+                const parsed = JSON.parse(savedData);
+                if (parsed.gameState) gameState = { ...gameState, ...parsed.gameState };
+
+                if (parsed.stocksData) {
+                    parsed.stocksData.forEach(stk => {
+                        const target = stocks.find(s => s.id === stk.id);
+                        if (target) {
+                            target.price = stk.price;
+                            target.history = stk.history || [stk.price];
+                            target.owned = stk.owned;
+                            target.totalInvested = stk.totalInvested;
+                        }
+                    });
+                }
+
+                if (parsed.propertiesOwned) {
+                    parsed.propertiesOwned.forEach((owned, idx) => {
+                        if (PROPERTIES[idx]) PROPERTIES[idx].owned = owned;
+                    });
+                }
+
+                addLog("[데이터 로드] 이전 저장 데이터를 불러왔습니다.");
+            } catch (e) {
+                console.error("Load failed:", e);
+            }
+        }
+
+        function confirmReset() {
+            if (confirm("정말로 모든 데이터를 초기화하고 처음부터 다시 시작하시겠습니까?")) {
+                localStorage.removeItem('middle1_stock_game_save');
+                location.reload();
+            }
+        }
+    </script>
+</body>
+</html>

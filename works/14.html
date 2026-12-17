@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindLab Pro - 16가지 정밀 심리 진단 플랫폼</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- html2canvas for downloading result cards -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+            transition: background 0.7s ease, color 0.5s ease;
+        }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+        .fade-in {
+            animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .theme-btn-option {
+            transition: all 0.2s ease;
+        }
+        .theme-btn-option:hover {
+            transform: translateY(-2px);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); rounded: 3px; }
+    </style>
+</head>
+<body id="app-body" class="flex flex-col min-h-screen">
+
+    <!-- Header Navigation -->
+    <header class="w-full bg-slate-900/80 backdrop-blur-md sticky top-0 z-50 border-b border-slate-800/80 transition-colors duration-500" id="app-header">
+        <div class="max-w-6xl mx-auto px-4 py-3.5 flex justify-between items-center">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="showSection('home')">
+                <div id="header-logo-bg" class="bg-gradient-to-tr from-indigo-600 to-violet-500 text-white p-2.5 rounded-xl shadow-md transition-all duration-500">
+                    <i class="fa-solid fa-brain text-xl"></i>
+                </div>
+                <div>
+                    <span class="font-black text-lg tracking-tight text-white block">MindLab <span id="header-logo-accent" class="text-indigo-400 transition-colors duration-500">PRO</span></span>
+                    <span class="text-[10px] text-slate-400">16가지 전문 심리검사 센터</span>
+                </div>
+            </div>
+            <div class="flex items-center space-x-2 text-xs md:text-sm font-medium">
+                <button onclick="showSection('home')" class="text-slate-300 hover:text-white transition-colors flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-slate-800/70">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <span>검사 목록</span>
+                </button>
+                <button onclick="showSection('community')" class="text-slate-300 hover:text-white transition-colors flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-slate-800/70">
+                    <i class="fa-solid fa-comments"></i>
+                    <span>결과 피드</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-6xl w-full mx-auto p-4 md:p-6 flex flex-col justify-center">
+
+        <!-- 1. HOME: TEST SELECTION HUB -->
+        <section id="sec-home" class="fade-in space-y-6 my-4">
+            <div class="text-center max-w-2xl mx-auto space-y-3">
+                <div class="inline-flex items-center gap-2 px-3 py-1 bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 rounded-full text-xs font-semibold">
+                    <i class="fa-solid fa-sparkles"></i> 16가지 다차원 5점 척도 검사
+                </div>
+                <h1 class="text-3xl md:text-4xl font-black text-white leading-tight">
+                    당신의 진정한 내면을 탐색하는<br><span id="home-title-accent" class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-pink-400 to-emerald-400">정밀 심리 진단 플랫폼</span>
+                </h1>
+                <p class="text-slate-300 text-xs md:text-sm leading-relaxed">
+                    단순한 A/B 이분법을 넘어 5점 척도 기반으로 **양향성(Ambivert)**과 중간 성향까지 정확히 측정합니다.<br class="hidden sm:inline">
+                    원하는 검사를 클릭하면 검사에 어울리는 맞춤형 색상 테마로 전환됩니다.
+                </p>
+            </div>
+
+            <!-- Test Grid Filter & Cards -->
+            <div class="space-y-4">
+                <div class="flex justify-between items-center px-1">
+                    <span class="text-xs font-bold text-slate-400"><i class="fa-solid fa-grid-2 text-indigo-400 mr-1.5"></i>전체 진단 목록 (16)</span>
+                    <span class="text-[11px] text-slate-400">5점 리커트 척도 시스템 적용</span>
+                </div>
+
+                <!-- 16 Tests Grid -->
+                <div id="test-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Dynamic injection by JavaScript -->
+                </div>
+            </div>
+        </section>
+
+
+        <!-- 2. QUIZ QUESTION SCREEN -->
+        <section id="sec-quiz" class="hidden glass-panel rounded-3xl p-6 md:p-10 fade-in max-w-2xl mx-auto w-full my-auto border border-slate-700">
+            <!-- Test Title Badge -->
+            <div class="flex justify-between items-center border-b border-slate-800 pb-4 mb-6">
+                <span id="quiz-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                    테스트
+                </span>
+                <button onclick="showSection('home')" class="text-slate-400 hover:text-white text-xs flex items-center gap-1">
+                    <i class="fa-solid fa-xmark text-sm"></i> 중단
+                </button>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="mb-8">
+                <div class="flex justify-between items-center text-xs font-bold text-slate-400 mb-2">
+                    <span id="quiz-step-text" class="text-indigo-400">Q1 / 10</span>
+                    <span id="quiz-progress-percent">10%</span>
+                </div>
+                <div class="w-full bg-slate-900 h-2.5 rounded-full overflow-hidden border border-slate-800">
+                    <div id="quiz-progress-bar" class="bg-indigo-500 h-full w-0 transition-all duration-300 rounded-full"></div>
+                </div>
+            </div>
+
+            <!-- Question Text -->
+            <div class="min-h-[90px] flex items-center justify-center mb-8 px-2">
+                <h2 id="quiz-question" class="text-lg md:text-xl font-bold text-white text-center leading-snug">
+                    질문 내용이 여기에 표시됩니다.
+                </h2>
+            </div>
+
+            <!-- 5-Point Likert Options Container -->
+            <div id="quiz-options" class="space-y-2.5">
+                <!-- 5 buttons injected by JS -->
+            </div>
+        </section>
+
+
+        <!-- 3. LOADING / ANALYSIS SCREEN -->
+        <section id="sec-loading" class="hidden glass-panel rounded-3xl p-10 text-center fade-in max-w-md mx-auto w-full my-auto border border-slate-700">
+            <div class="inline-block relative mb-6">
+                <div id="loading-spinner" class="w-20 h-20 border-4 border-slate-700 border-t-indigo-500 rounded-full animate-spin"></div>
+                <i class="fa-solid fa-brain text-2xl text-indigo-400 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"></i>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-2">다차원 심리 데이터 정밀 분석 중</h3>
+            <p class="text-xs text-slate-300 leading-relaxed mb-6">
+                5점 리커트 척도 기반으로 응답 패턴을 다각도로 분석하여<br>양향성(Ambivert) 스펙트럼 및 상세 리포트를 생성하고 있습니다...
+            </p>
+            <div class="w-full bg-slate-900 h-1.5 rounded-full overflow-hidden">
+                <div id="loading-bar-inner" class="bg-indigo-500 h-full animate-pulse w-full"></div>
+            </div>
+        </section>
+
+
+        <!-- 4. DETAILED RESULT PAGE -->
+        <section id="sec-result" class="hidden space-y-6 fade-in max-w-3xl mx-auto w-full py-4">
+            
+            <!-- Result Export Target Card -->
+            <div id="result-card-container" class="glass-panel rounded-3xl p-6 md:p-8 space-y-6 text-slate-100 relative overflow-hidden border border-slate-700">
+                
+                <!-- Watermark / Header -->
+                <div class="flex justify-between items-center border-b border-slate-800 pb-4">
+                    <span id="res-watermark" class="text-xs font-black tracking-widest text-indigo-400 uppercase">MindLab Pro Deep Evaluation</span>
+                    <span class="text-[10px] text-slate-400" id="res-date">2026.11.04</span>
+                </div>
+
+                <div class="text-center space-y-2">
+                    <span id="res-category-badge" class="px-3.5 py-1 bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-xs font-bold rounded-full inline-block">
+                        검사 결과
+                    </span>
+                    <h2 id="res-title" class="text-2xl md:text-3xl font-black text-white">
+                        결과 타이틀
+                    </h2>
+                    <p id="res-subtitle" class="text-xs md:text-sm font-semibold text-slate-300">
+                        부타이틀 서술문
+                    </p>
+                </div>
+
+                <!-- Main Analysis Description -->
+                <div class="bg-slate-900/80 rounded-2xl p-5 text-xs md:text-sm text-slate-200 leading-relaxed border border-slate-800">
+                    <p id="res-description">
+                        결과 상세 설명이 출력됩니다.
+                    </p>
+                </div>
+
+                <!-- Neutral / Ambivert Spectrum Special Notice Box -->
+                <div id="res-ambivert-box" class="hidden bg-gradient-to-r from-slate-900 via-indigo-950/40 to-slate-900 rounded-2xl p-4 border border-indigo-500/30 text-xs">
+                    <div class="flex items-center gap-2 text-indigo-300 font-bold mb-1">
+                        <i class="fa-solid fa-scale-balanced"></i>
+                        <span>양향성(Ambivert) & 유연한 균형 성향 포착</span>
+                    </div>
+                    <p id="res-ambivert-text" class="text-slate-300 leading-relaxed">
+                        어느 한 쪽 극단에 치우치지 않고 상황에 따라 유연하게 적응하는 조화로운 중간 성향(40%~60%)입니다.
+                    </p>
+                </div>
+
+                <!-- Visual Chart & Dimension Bars Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center bg-slate-900/70 p-5 rounded-2xl border border-slate-800">
+                    <!-- Radar Chart Canvas -->
+                    <div class="w-full h-64 flex items-center justify-center">
+                        <canvas id="resultChart"></canvas>
+                    </div>
+
+                    <!-- Dynamic Trait Bars -->
+                    <div id="res-trait-bars" class="space-y-3 text-xs">
+                        <!-- Injected by JS -->
+                    </div>
+                </div>
+
+                <!-- Strengths / Weaknesses / Advice Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                    <div class="bg-emerald-950/30 rounded-2xl p-4 border border-emerald-500/25">
+                        <h4 class="font-bold text-emerald-400 mb-2 flex items-center gap-1.5">
+                            <i class="fa-solid fa-circle-check"></i> 핵심 강점 및 재능
+                        </h4>
+                        <ul id="res-strengths" class="text-slate-300 space-y-1.5 list-disc list-inside">
+                            <!-- Strengths -->
+                        </ul>
+                    </div>
+
+                    <div class="bg-amber-950/30 rounded-2xl p-4 border border-amber-500/25">
+                        <h4 class="font-bold text-amber-400 mb-2 flex items-center gap-1.5">
+                            <i class="fa-solid fa-triangle-exclamation"></i> 사각지대 및 보완점
+                        </h4>
+                        <ul id="res-weaknesses" class="text-slate-300 space-y-1.5 list-disc list-inside">
+                            <!-- Weaknesses -->
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Tailored Advice Box -->
+                <div class="bg-slate-900/90 rounded-2xl p-4 border border-slate-700 text-xs">
+                    <h4 id="res-advice-title" class="font-bold text-indigo-300 mb-1.5 flex items-center gap-1.5">
+                        <i class="fa-solid fa-lightbulb"></i> 심리 솔루션 & 행동 가이드
+                    </h4>
+                    <p id="res-advice" class="text-slate-300 leading-relaxed">
+                        추천 솔루션 서술
+                    </p>
+                </div>
+            </div>
+
+            <!-- Action Toolbar -->
+            <div class="glass-panel rounded-2xl p-5 text-center space-y-3 border border-slate-700">
+                <h4 class="text-xs font-bold text-slate-300">결과 보관 및 공유</h4>
+                <div class="flex flex-wrap justify-center gap-2">
+                    <button id="btn-upload-feed" onclick="openUploadModal()" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-lg">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <span>피드에 올리기</span>
+                    </button>
+                    <button onclick="downloadResultImage()" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-download"></i>
+                        <span>카드 이미지 저장</span>
+                    </button>
+                    <button onclick="copyShareLink()" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-link"></i>
+                        <span>링크 복사</span>
+                    </button>
+                    <button onclick="showSection('home')" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-400 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span>다른 검사하기</span>
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- 5. COMMUNITY / RESULT FEED SECTION -->
+        <section id="sec-community" class="hidden space-y-5 fade-in max-w-3xl mx-auto w-full py-4">
+            
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-slate-900/80 p-5 rounded-2xl border border-slate-800">
+                <div>
+                    <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-comments text-indigo-400"></i> 검사 결과 공유 피드
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-1">다른 사용자들의 다양한 진단 결과와 소감을 확인해보세요.</p>
+                </div>
+                <button onclick="showSection('home')" class="text-xs text-indigo-400 hover:underline font-semibold flex items-center gap-1">
+                    <i class="fa-solid fa-plus"></i> 나도 검사받기
+                </button>
+            </div>
+
+            <!-- Feed Filter -->
+            <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+                <input type="text" id="feed-search-input" onkeyup="filterFeed()" placeholder="닉네임, 검사명, 결과 제목, 한줄평 검색..." 
+                    class="w-full pl-10 pr-4 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-indigo-500">
+            </div>
+
+            <!-- Feed Container -->
+            <div id="feed-list" class="space-y-3">
+                <!-- Dynamic Posts Injected Here -->
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Modal for Uploading Result -->
+    <div id="upload-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="glass-panel bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-6 space-y-4 fade-in">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                <h3 class="font-bold text-white text-sm">피드에 내 결과 공유</h3>
+                <button onclick="closeUploadModal()" class="text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="block font-semibold text-slate-400 mb-1">공유될 진단 결과</label>
+                    <div id="modal-result-badge" class="bg-indigo-950 text-indigo-300 p-3 rounded-xl font-bold border border-indigo-800">
+                        -
+                    </div>
+                </div>
+
+                <div>
+                    <label for="nickname-input" class="block font-semibold text-slate-400 mb-1">닉네임</label>
+                    <input type="text" id="nickname-input" maxlength="12" placeholder="익명의 탐색가" 
+                        class="w-full px-3 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-indigo-500">
+                </div>
+
+                <div>
+                    <label for="comment-input" class="block font-semibold text-slate-400 mb-1">한줄 소감 / 느낌 점</label>
+                    <textarea id="comment-input" rows="3" maxlength="100" placeholder="결과 분석 내용이 제 실제 성향과 정말 정확히 맞아떨어져서 놀랐어요!" 
+                        class="w-full px-3 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-indigo-500 resize-none"></textarea>
+                </div>
+            </div>
+
+            <div class="flex gap-2 pt-2">
+                <button onclick="closeUploadModal()" class="flex-1 py-2.5 bg-slate-800 text-slate-300 rounded-xl text-xs font-bold hover:bg-slate-700 transition">
+                    취소
+                </button>
+                <button id="modal-submit-btn" onclick="submitResultToFeed()" class="flex-1 py-2.5 bg-indigo-600 text-white rounded-xl text-xs font-bold hover:bg-indigo-700 transition shadow-lg">
+                    등록 완료
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-msg" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-800 border border-slate-700 text-white text-xs px-4 py-2.5 rounded-full shadow-2xl transition-opacity duration-300 opacity-0 pointer-events-none z-50 flex items-center gap-2">
+        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toast-text">메시지</span>
+    </div>
+
+    <!-- Application Engine JavaScript -->
+    <script>
+        /* --------------------------------------------------
+           1. 16 COMPREHENSIVE PSYCHOLOGICAL TESTS DATASET
+           Each with its unique Theme Palette!
+        -------------------------------------------------- */
+        const TESTS_DATA = {
+            // 1. Big5 & MBTI
+            personality: {
+                id: 'personality',
+                title: 'Big5 & MBTI 융합 성격검사',
+                desc: '외향성, 직관성, 이성사고, 계획성 4개 차원과 중간(Ambivert) 스펙트럼을 측정합니다.',
+                icon: 'fa-fingerprint',
+                theme: {
+                    bgGradient: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%)',
+                    primary: '#6366f1', // Indigo
+                    accentText: 'text-indigo-400',
+                    border: 'border-indigo-500/30',
+                    badgeBg: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30',
+                    chartColor: 'rgba(99, 102, 241, 0.4)'
+                },
+                dimensions: ['외향성(E)', '직관성(N)', '이성사고(T)', '계획성(J)'],
+                questions: [
+                    "처음 보는 사람들과의 모임에서 먼저 말을 건네며 대화를 활발히 주도하는 편이다.",
+                    "구체적인 현상보다 그 이면에 숨겨진 의미나 비유, 미래의 가능성에 관심이 많다.",
+                    "타인이 고민을 털어놓을 때 공감보다는 원인 분석과 문제 해결책을 제시하는 편이다.",
+                    "주말이나 여행 일정을 세울 때 분 단위나 시간별 체계적 계획을 선호한다.",
+                    "에너지가 고갈되었을 때 혼자 쉬기보다 친구들을 만나 수다를 떠는 것이 더 힘이 난다.",
+                    "상상력을 발휘하여 현실에 없는 독창적인 아이디어를 떠올리는 것을 즐긴다.",
+                    "의사결정을 내릴 때 개인적 감정보다는 논리적 정당성과 객관적 사실을 우위에 둔다.",
+                    "갑작스러운 일정 변경이나 우발적인 상황이 생기면 스트레스를 받는 편이다."
+                ],
+                getProfile: function(scores) {
+                    const [e, n, t, j] = scores;
+                    const isAmbivert = scores.some(s => s >= 45 && s <= 55);
+                    let title = '입체적 성격 소유자';
+                    let sub = '상황에 따라 유연하게 전환하는 적응형 자아';
+                    if (e >= 55 && n >= 55) { title = '통찰력 있는 비전 리더 (ENTP/ENTJ)'; sub = '아이디어와 추진력을 겸비한 개척자'; }
+                    else if (e <= 45 && n >= 55) { title = '깊은 내면의 아키텍트 (INTJ/INTP)'; sub = '분석력과 독립적 통찰이 빛나는 지성'; }
+                    else if (e >= 55 && n <= 45) { title = '활력 넘치는 리얼리스트 (ESTP/ESFP)'; sub = '현실적 감각과 친화력의 소유자'; }
+                    else if (e <= 45 && n <= 45) { title = '신중하고 단단한 내면 수호자 (ISTJ/ISFJ)'; sub = '묵묵한 책임감과 신뢰를 쌓는 자아'; }
+
+                    return {
+                        title: isAmbivert ? `[양향성] ${title}` : title,
+                        sub: sub,
+                        isAmbivert: isAmbivert,
+                        desc: '외향과 내향, 이성과 감정의 균형점을 탐색한 결과입니다. 치우치지 않은 스펙트럼은 환경 변화에 유연하게 대응할 수 있는 큰 강점입니다.',
+                        strengths: ['상황에 맞춘 유연한 대인관계', '감정과 논리의 균형 잡힌 시각'],
+                        weaknesses: ['상황에 따라 우유부단하게 보일 여지'],
+                        advice: '중간 성향의 조화로움을 살리되, 결정적인 순간에는 나만의 명확한 기준을 제시해보세요.'
+                    };
+                }
+            },
+
+            // 2. Relationship Attachment
+            attachment: {
+                id: 'attachment',
+                title: '연애 유형 & 애착 이론 진단',
+                desc: '불안형, 회피형, 안정형 사이의 나의 진짜 애착 스펙트럼을 측정합니다.',
+                icon: 'fa-heart-pulse',
+                theme: {
+                    bgGradient: 'linear-gradient(135deg, #1f1118 0%, #4c0519 50%, #1f1118 100%)',
+                    primary: '#f43f5e', // Rose Pink
+                    accentText: 'text-rose-400',
+                    border: 'border-rose-500/30',
+                    badgeBg: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
+                    chartColor: 'rgba(244, 63, 94, 0.4)'
+                },
+                dimensions: ['애착 안정성', '친밀감 갈망', '독립/회피성', '갈등 회복력'],
+                questions: [
+                    "연인이나 친한 사람의 연락이 늦어져도 조바심내지 않고 내 할 일에 집중할 수 있다.",
+                    "상대방과 24시간 모든 감정과 일상을 공유하지 않으면 불안감을 느낀다.",
+                    "상대와 관계가 너무 깊어지거나 의존적이 되는 느낌이 들면 부담스러워 거리를 둔다.",
+                    "연인과 다툰 후에도 빠르게 냉정을 찾고 대화로 문제를 풀어나갈 자신이 있다.",
+                    "상대방이 나를 떠나거나 거절할지도 모른다는 은근한 불안을 늘 가지고 있다.",
+                    "속마음이나 약점을 타인에게 드러내는 것이 비교적 편안하다.",
+                    "서운한 점이 생겼을 때 혼자 참거나 표현을 회피하기보다 직설적으로 대화를 건넨다.",
+                    "관계가 흔들릴 때 나의 일상 전체가 무너지는 듯한 극심한 스트레스를 받는다."
+                ],
+                getProfile: function(s) {
+                    const isAmbivert = s.some(val => val >= 45 && val <= 55);
+                    const safe = s[0]; const avoid = s[2];
+                    let title = '따뜻하고 단단한 안정형 애착';
+                    let sub = '자신의 감정을 존중하며 건강한 거리를 유지하는 상태';
+                    if (safe < 45 && avoid >= 55) { title = '독립적 울타리의 회피형 애착'; sub = '상처받지 않기 위해 스스로 거리를 두는 방어 기제'; }
+                    else if (safe < 45 && avoid < 45) { title = '몰입과 헌신의 불안형 애착'; sub = '사랑과 확인을 끊임없이 열망하는 로맨티스트'; }
+
+                    return {
+                        title: title,
+                        sub: sub,
+                        isAmbivert: isAmbivert,
+                        desc: '애착 스펙트럼 분석 결과, 친밀함에 대한 욕구와 자신만의 독립성 사이에서 당신이 취하는 반응 양식이 드러났습니다.',
+                        strengths: ['깊은 감정적 공감', '관계에 대한 강한 진정성'],
+                        weaknesses: ['상대방의 작은 변화에도 예민하게 반응할 위험'],
+                        advice: '타인의 반응과 나의 존재 가치를 분리하고, 나 자신을 채우는 자존감 시간을 자주 가지세요.'
+                    };
+                }
+            },
+
+            // 3. Career Aptitude
+            career: {
+                id: 'career',
+                title: '커리어 적성 & 직업 흥미 검사',
+                desc: '리더십, 창의 기획, 실무 완수력, 소통 조율력 중 나의 핵심 커리어 무기를 진단합니다.',
+                icon: 'fa-briefcase',
+                theme: {
+                    bgGradient: 'linear-gradient(135deg, #0b1329 0%, #1e3a8a 50%, #0b1329 100%)',
+                    primary: '#3b82f6', // Blue / Gold
+                    accentText: 'text-blue-400',
+                    border: 'border-blue-500/30',
+                    badgeBg: 'bg-blue-500/20 text-blue-300 border-blue-500/30',
+                    chartColor: 'rgba(59, 130, 246, 0.4)'
+                },
+                dimensions: ['조직 리더십', '창의 기획력', '디테일 완수력', '팀 조율력'],
+                questions: [
+                    "프로젝트 시 팀원들의 역할을 분담하고 목표 방향을 제시하는 리더 역할을 즐긴다.",
+                    "남들이 생각하지 못한 독창적인 아이디어나 기획안을 도출할 때 보람을 느낀다.",
+                    "복잡하고 일관성 없는 업무보다 체계적이고 꼼꼼한 마감 완수 작업을 더 잘해낸다.",
+                    "다양한 사람들의 이해관계를 중간에서 조정하고 분위기를 부드럽게 만드는 데 강하다.",
+                    "위험이 따르더라도 고수익/고성장의 도전적인 과제를 맡기를 희망한다.",
+                    "기존 방식에 의문을 품고 더 효율적인 새로운 프로세스를 계속 실험해보고 싶다.",
+                    "업무 중 문서의 정교함이나 데이터 오탈자 점검에 남달리 민감한 편이다.",
+                    "혼자 성과를 내기보다 팀 전체의 합화와 동료들의 성공을 도울 때 뿌듯하다."
+                ],
+                getProfile: function(s) {
+                    const isAmbivert = s.some(v => v >= 45 && v <= 55);
+                    const l = s[0]; const c = s[1]; const e = s[2];
+                    let title = '올라운더 코디네이터'; let sub = '기획과 실행을 아우르는 조직의 멀티플레이어';
+                    if (l >= 60) { title = '결단력 있는 과제 해결 디렉터'; sub = '목표를 향해 강력한 추진력을 발휘하는 리더'; }
+                    else if (c >= 60) { title = '혁신적 비전의 기획 크리에이터'; sub = '고정관념을 깨는 솔루션 제시가 강점인 인재'; }
+                    else if (e >= 60) { title = '정교한 품질의 실무 스페셜리스트'; sub = '완벽한 마감과 디테일을 보장하는 핵심 인재'; }
+
+                    return {
+                        title: title, sub: sub, isAmbivert: isAmbivert,
+                        desc: '당신의 커리어 엔진 분석 결과, 조직 내에서 가장 빛을 발하는 핵심 역량 유형이 확인되었습니다.',
+                        strengths: ['높은 적응성과 다재다능함', '동료들과의 유연한 협업'],
+                        weaknesses: ['자신의 한 분야 전문성 어필 부족 가능성'],
+                        advice: '다양한 역량을 바탕으로 나만의 킬러 콘텐츠 분야를 하나 지정해 깊이를 더해보세요.'
+                    };
+                }
+            },
+
+            // 4. Mental Stress & Burnout
+            stress: {
+                id: 'stress',
+                title: '멘탈 스트레스 & 번아웃 지수',
+                desc: '정신적 피로도, 회복 탄력성, 감정적 과부하 상태를 정밀 체크합니다.',
+                icon: 'fa-battery-quarter',
+                theme: {
+                    bgGradient: 'linear-gradient(135deg, #062c26 0%, #115e59 50%, #062c26 100%)',
+                    primary: '#14b8a6', // Teal / Sage Green
+                    accentText: 'text-teal-300',
+                    border: 'border-teal-500/30',
+                    badgeBg: 'bg-teal-500/20 text-teal-300 border-teal-500/30',
+                    chartColor: 'rgba(20, 184, 166, 0.4)'
+                },
+                dimensions: ['정신적 소모', '몸 수면 신호', '의욕 저하도', '멘탈 회복력'],
+                questions: [
+                    "아침에 눈을 떴을 때 피로가 풀리지 않고 온몸이 무겁게 느껴진다.",
+                    "작은 일에도 쉽게 짜증이 나거나 감정 조율이 어렵다고 느낄 때가 많다.",
+                    "예전에 즐거웠던 취미 활동이나 모임에 참여하는 것이 귀찮게 느껴진다.",
+                    "어려운 일에 직면해도 곧 마음을 다잡고 해결책을 차분히 찾을 수 있다.",
+                    "업무나 학업을 할 때 집중력이 현저히 떨어지고 건망증이 늘었다.",
+                    "내 미래나 목표에 대한 의욕이 예전보다 많이 낮아진 상태다.",
+                    "나 혼자만의 완전한 휴식을 취할 수 있는 주말이나 시간을 충분히 확보하고 있다.",
+                    "속마음을 터놓고 이야기를 나눌 수 있는 든든한 조력자가 주변에 있다."
+                ],
+                getProfile: function(s) {
+                    const isAmbivert = s.some(v => v >= 45 && v <= 55);
+                    const fatigue = s[0];
+                    let title = '차분하고 건강한 멘탈 밸런서'; let sub = '적절한 스트레스 관리와 휴식을 유지 중인 상태';
+                    if (fatigue >= 60) { title = '경고 신호! 휴식이 필요한 번아웃 위험군'; sub = '에너지 고갈 상태로 즉각적인 마음 돌봄이 필요합니다.'; }
+
+                    return {
+                        title: title, sub: sub, isAmbivert: isAmbivert,
+                        desc: '현재 당신의 멘탈 게이지와 에너지 잔여량을 다각도로 진단했습니다. 심신 상태에 맞춰 휴식 비율을 조절해야 합니다.',
+                        strengths: ['자신의 한계를 인지하는 내면 감각'],
+                        weaknesses: ['누적된 피로에 대한 방치 가능성'],
+                        advice: '스마트폰을 끄고 완전한 수면 및 산책으로 뇌에 쉼표를 선물해주세요.'
+                    };
+                }
+            },
+
+            // 5. Emotional Intelligence (EQ)
+            eq: {
+                id: 'eq',
+                title: '감정 지능(EQ) & 공감 능력',
+                desc: '자기 감정 인식력, 타인 공감력, 감정 조절 능력 지수를 정밀 산출합니다.',
+                icon: 'fa-hand-holding-heart',
+                theme: {
+                    bgGradient: 'linear-gradient(135deg, #2a1b08 0%, #78350f 50%, #2a1b08 100%)',
+                    primary: '#f59e0b', // Amber / Orange
+                    accentText: 'text-amber-400',
+                    border: 'border-amber-500/30',
+                    badgeBg: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
+                    chartColor: 'rgba(245, 158, 11, 0.4)'
+                },
+                dimensions: ['자기감정 인식', '타인 공감력', '감정 통제력', '사회적 기술'],
+                questions: [
+                    "내가 지금 왜 화가 났거나 우울한지 그 정확한 이유를 바로 설명할 수 있다.",
+                    "친구나 동료의 미세한 표정 변화나 목소리 톤에서 상대의 기분을 감지해낸다.",
+                    "욱하는 순간이 오더라도 즉각 반응하지 않고 숨을 내쉬며 마음을 다잡는다.",
+                    "타인과의 대화 시 상대의 말을 중간에 끊지 않고 끝까지 깊게 경청한다.",
+                    "슬픈 영화나 소설을 볼 때 인물에 깊이 몰입해 쉽게 눈물을 흘린다.",
+                    "나의 비판적 감정을 남에게 쏟아내지 않고 건설적인 언어로 표현할 수 있다.",
+                    "상대방이 말하지 않는 맥락이나 감정적 요구를 미리 헤아리는 편이다.",
+                    "갈등 상황에서도 감정적 언사보다는 따뜻하고 합리적인 중재안을 내놓는다."
+                ],
+                getProfile: function(s) {
+                    const isAmbivert = s.some(v => v >= 45 && v <= 55);
+                    return {
+                        title: '따뜻한 감성 힐러 & 마인드 조율사',
+                        sub: '높은 감정 센스와 공감력으로 주변을 편안하게 만드는 타입',
+                        isAmbivert: isAmbivert,
+                        desc: '감정의 섬세함을 유지하면서도 이성적 조율 능력을 고루 갖추고 있습니다.',
+                        strengths: ['높은 친화력과 공감 능력', '감정 파동에 대한 유연한 대처'],
+                        weaknesses: ['남의 슬픔이나 감정에 너무 크게 영향을 받을 수 있음'],
+                        advice: '타인의 감정 쓰레기통이 되지 않도록 나만의 감정 방화벽을 세워두세요.'
+                    };
+                }
+            },
+
+            // 6. Persona & Mask
+            persona: {
+                id: 'persona',
+                title: '사회적 페르소나 & 가면 분석',
+                desc: '사회생활을 위해 쓰는 외적 페르소나와 진짜 내면 자아의 격차를 진단합니다.',
+                icon: 'fa-masks-theater',
+                theme: {
+                    bgGradient: 'linear-gradient(135deg, #1e092b 0%, #581c87 50%, #1e092b 100%)',
+                    primary: '#a855f7', // Purple / Magenta
+                    accentText: 'text-purple-400',
+                    border: 'border-purple-500/30',
+                    badgeBg: 'bg-purple-500/20 text-purple-300 border-purple-500/30',
+                    chartColor: 'rgba(168, 85, 247, 0.4)'
+                },
+                dimensions: ['외적 페르소나', '속마음 숨김도', '사회적 적응력', '자아 일치도'],
+                questions: [
+                    "밖에서는 항상 밝고 활발하지만 집에 돌아오면 녹초가 되어 침묵에 빠진다.",
+                    "직장이나 학교에서의 모습과 혼자 있을 때의 내 모습이 완전히 딴판이다.",
+                    "타인의 기대에 부응하기 위해 내 진짜 의견을 억누르고 미소를 지을 때가 많다.",
+                    "사람들이 알고 있는 나의 이미지와 내 실제 인격 사이에 괴리를 느낀다.",
+                    "어떤 무리나 조직에 가더라도 금세 그곳의 분위기에 맞는 역할을 연기해낼 수 있다.",
+                    "내 진짜 약점이나 솔직한 부정적 감정은 절대 남에게 공개하지 않는다.",
+                    "남들에게 인정받고 싶은 욕구 때문에 무리한 부탁도 선뜻 승낙하곤 한다.",
+                    "어느 곳에서나 솔직하게 내 모습을 드러내도 편안함을 느낀다."
+                ],
+                getProfile: function(s) {
+                    const isAmbivert = s.some(v => v >= 45 && v <= 55);
+                    return {
+                        title: '정교한 카멜레온 페르소나',
+                        sub: '높은 사회적 능세로 처세에 능하지만 내면의 휴식이 필요한 타입',
+                        isAmbivert: isAmbivert,
+                        desc: '상황에 맞춰 다양한 가면을 스위칭하는 유연성을 가졌으나, 가면 뒤에 숨은 본래의 자아를 다독여주는 시간이 꼭 필요합니다.',
+                        strengths: ['뛰어난 처세술과 사회적 적응력'],
+                        weaknesses: ['가면을 오랫동안 쓸 때 오는 정체성 혼란 및 피로'],
+                        advice: '가면을 완전히 벗어던져도 나를 있는 그대로 받아주는 안전한 관계를 만드세요.'
+                    };
+                }
+            },
+
+            // 7. Conflict Resolution Style
+            conflict: {
+                id: 'conflict',
+                title: '갈등 해결 & 대화 스타일',
+                desc: '직면형, 타협형, 회피형, 수용형 중 내가 다툼에서 사용하는 의사소통 스타일을 분석합니다.',
+                icon: 'fa-comments-dollar',
+                theme: {
+                    bgGradient: 'linear-gradient(135deg, #0f172a 0%, #334155 50%, #0f172a 100%)',
+                    primary: '#94a3b8', // Slate / Steel
+                    accentText: 'text-slate-300',
+                    border: 'border-slate-500/30',
+                    badgeBg: 'bg-slate-500/20 text-slate-300 border-slate-500/30',
+                    chartColor: 'rgba(148, 163, 184, 0.4)'
+                },
+                dimensions: ['직면 돌파력', '유연한 타협', '감정 수용성', '냉정 회피력'],
+                questions: [
+                    "의견 충돌이 생기면 미루지 않고 즉시 논쟁을 통해 결론을 내려는 편이다.",
+                    "서로 조금씩 양보하는 윈윈(Win-Win) 타협안을 제시하는 데 적극적이다.",
+                    "상대방과의 평화를 지키기 위해 내 주장을 접고 상대 요구를 수용하곤 한다.",
+                    "상대방이 흥분하거나 화를 내면 대화를 일체 중단하고 자리를 피한다.",
+                    "논리적 사실보다 상대의 서운한 기분을 달래는 것이 갈등 해결의 우선이다.",
+                    "다툼 도중에도 감정에 휩쓸리지 않고 객관적 지적을 명확히 전달한다.",
+                    "서로의 차이를 인정하고 시간이 지나 스스로 깨닫도록 기다려준다.",
+                    "갈등이 생기면 머리가 아파 아예 신경을 끄고 무시하려는 경향이 있다."
+                ],
+                getProfile: function(s) {
+                    const isAmbivert = s.some(v => v >= 45 && v <= 55);
+                    return {
+                        title: '지혜로운 밸런스 협상가',
+                        sub: '직면과 수용의 타이밍을 아는 유연한 대화가',
+                        isAmbivert: isAmbivert,
+                        desc: '상황에 따라 강하게 주장하기도 하고 적절히 양보하기도 하는 훌륭한 스트레스 조율 능력을 보여줍니다.',
+                        strengths: ['유연한 상황 판단력', '대화의 흐름 조율'],
+                        weaknesses: ['확실한 결단이 필요한 순간 조심스러움'],
+                        advice: '원칙을 지켜야 할 순간에는 타협하지 않는 당당함을 보여주세요.'
+                    };
+                }
+            },
+
+            // 8. Money & Asset Mindset
+            money: {
+                id: 'money',
+                title: '자산 & 소비 마인드셋',
+                desc: '투자 성향, 소비 자제력, 안전 자산 선호도, 경제적 직관을 진단합니다.',
+                icon: 'fa-coins',
+                theme: {
+                    bgGradient: 'linear-gradient(135deg, #022c22 0%, #065f46 50%, #022c22 100%)',
+                    primary: '#10b981', // Emerald / Mint
+                    accentText: 'text-emerald-400',
+                    border: 'border-emerald-500/30',
+                    badgeBg: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
+                    chartColor: 'rgba(16, 185, 129, 0.4)'
+                },
+                dimensions: ['투자 도전성', '지출 통제력', '안전 자산선호', '미래 가치관'],
+                questions: [
+                    "원금 손실 위험이 있더라도 높은 수익률을 기대할 수 있는 자산에 매력을 느낀다.",
+                    "충동구매를 거의 하지 않으며 한 달 예산을 엄격하게 계획하고 지킨다.",
+                    "예적금이나 주식보다 안전한 자산 형성을 최우선으로 생각한다.",
+                    "현재의 즐거움을 위한 소비보다는 10년 후 미래 준비를 위한 저축이 훨씬 중요하다.",
+                    "새로운 재테크 정보나 주식, 코인, 부동산 흐름을 자주 공부한다.",
+                    "스트레스를 받으면 보상 심리로 평소보다 큰 지출을 감행하곤 한다.",
+                    "돈은 쓰기 위해 버는 것이므로 현재 삶의 질을 높이는 데 아끼지 않는다.",
+                    "장기적인 자산 포트폴리오를 구성해두고 주기적으로 리밸런싱한다."
+                ],
+                getProfile: function(s) {
+                    const isAmbivert = s.some(v => v >= 45 && v <= 55);
+                    return {
+                        title: '체계적인 포트폴리오 자산가',
+                        sub: '안정성과 수익성의 균형을 도모하는 현명한 재테크형',
+                        isAmbivert: isAmbivert,
+                        desc: '감정적 소비에 휘둘리지 않고 내 삶의 미래 가치를 위해 계획적으로 자산을 관리하는 마인드를 지녔습니다.',
+                        strengths: ['이성적인 지출 통제력', '균형 잡힌 자산 시각'],
+                        weaknesses: ['과도한 신중함으로 결정적 기회를 놓칠 가능성'],
+                        advice: '철저한 공부와 자신만의 기준으로 확신이 선 순간엔 소신 있게 투자해보세요.'
+                    };
+                }
+            },
+
+            // 9. Decision Bias
+            decision: {
+                id: 'decision',
+                title: '의사결정 & 행동 편향 유형',
+                desc: '직관적 신속함 vs 신중한 분석파 중 나의 의사결정 프로세스를 진단합니다.',
+                icon: 'fa-compass',
+                theme: {
+                    bgGradient: 'linear-gradient(135deg, #0c1e4e 0%, #1d4ed8 50%, #0c1e4e 100%)',
+                    primary: '#2563eb', // Royal Blue
+                    accentText: 'text-blue-400',
+                    border: 'border-blue-500/30',
+                    badgeBg: 'bg-blue-500/20 text-blue-300 border-blue-500/30',
+                    chartColor: 'rgba(37, 99, 235, 0.4)'
+                },
+                dimensions: ['직관 신속성', '분석 신중성', '타인 의견수용', '후회 과민성'],
+                questions: [
+                    "메뉴 선택이나 물건 구매 시 오랜 고민 없이 빠르게 직감으로 결정한다.",
+                    "중요한 결정을 내릴 때 관련된 모든 정보와 후기를 철저히 비교 분석한다.",
+                    "주변 사람들의 추천이나 리뷰 평점이 선택에 미치는 영향이 매우 크다.",
+                    "결정을 내린 후에도 '다른 선택을 했으면 어땠을까' 지속해서 반추한다.",
+                    "리스크가 존재하더라도 빠르게 결정하고 실행에 옮기는 것을 선호한다.",
+                    "선택지의 장단점 리스트를 만들어 비교해봐야 마음이 편해진다.",
+                    "다수의 의견과 내 생각이 다를 때는 내 고집보다는 다수의 편을 따른다.",
+                    "한번 결정한 사항은 지나간 일이라 여기고 미련 없이 털어버린다."
+                ],
+                getProfile: function(s) {
+                    const isAmbivert = s.some(v => v >= 45 && v <= 55);
+                    return {
+                        title: '신속하고 유연한 전략적 결정가',
+                        sub: '직관과 데이터의 조화를 이루는 스마트 디시전 파트너',
+                        isAmbivert: isAmbivert,
+                        desc: '과도한 고민으로 인한 실행 지연(Paralysis by Analysis)을 방지하면서도 최소한의 정교한 판단을 내립니다.',
+                        strengths: ['빠른 상황 판단', '낮은 후회 집착도'],
+                        weaknesses: ['순간의 감정에 휩쓸릴 위험'],
+                        advice: '중요한 결정 앞에서는 24시간 동안 결정을 유예하는 원칙을 정해두세요.'
+                    };
+                }
+            },
+
+            // 10. Social Impression
+            impression: {
+                id: 'impression',
+                title: '타인 인식 & 인상 테스트',
+                desc: '남들에게 내가 어떤 분위기와 매력으로 비치는지 첫인상을 진단합니다.',
+                icon: 'fa-eye',
+                theme: {
+                    bgGradient: 'linear-gradient(135deg, #28081e 0%, #831843 50%, #28081e 100%)',
+                    primary: '#db2777', // Magenta / Berry
+                    accentText: 'text-pink-400',
+                    border: 'border-pink-500/30',
+                    badgeBg: 'bg-pink-500/20 text-pink-300 border-pink-500/30',
+                    chartColor: 'rgba(219, 39, 119, 0.4)'
+                },
+                dimensions: ['당당한 카리스마', '친근한 다정함', '신중한 지성', '신비로운 분위기'],
+                questions: [
+                    "첫인상이 단정하고 당당해 보인다는 말을 자주 듣는 편이다.",
+                    "처음 만난 사람도 금방 마음을 열게 만드는 편안하고 밝은 미소를 지녔다.",
+                    "말수가 적지만 조리 있게 핵심만 이야기하여 똑똑해 보인다는 말을 듣는다.",
+                    "무슨 생각을 하는지 쉽게 파악하기 힘들어 신비롭다는 이야기를 들은 적 있다.",
+                    "사람들의 시선이 끌리는 공간 중심에 서는 것이 어색하지 않다.",
+                    "타인의 말을 잘 들어주고 긍정적인 호응을 보내주어 호감을 준다.",
+                    "경거망동하지 않고 차분하고 신중한 이미지를 유지한다.",
+                    "나만의 독특한 패션 스타일이나 분위기 개성이 확실하다."
+                ],
+                getProfile: function(s) {
+                    const isAmbivert = s.some(v => v >= 45 && v <= 55);
+                    return {
+                        title: '반전 매력의 부드러운 카리스마',
+                        sub: '친근함과 확실한 소신을 고루 갖춘 호감형 매력',
+                        isAmbivert: isAmbivert,
+                        desc: '타인에게 다가가기 편안하면서도 결코 만만해 보이지 않는 우아한 존재감을 풍깁니다.',
+                        strengths: ['높은 첫인상 호감도', '자연스러운 카리스마'],
+                        weaknesses: ['남의 시선을 다소 의식할 수 있음'],
+                        advice: '남들의 평가에 너무 연연하지 말고 나 자신의 편안함에 더욱 집중하세요.'
+                    };
+                }
+            },
+
+            // 11. Self-Esteem & Inner Self
+            selfesteem: {
+                id: 'selfesteem',
+                title: '자아존중감 & 내면 자아 진단',
+                desc: '나의 단점 수용력, 자기 효능감, 내면의 자아존중감 게이지를 정밀 분석합니다.',
+                icon: 'fa-shield-heart',
+                theme: {
+                    bgGradient: 'linear-gradient(135deg, #2d1810 0%, #7c2d12 50%, #2d1810 100%)',
+                    primary: '#f97316', // Peach / Beige / Warm Orange
+                    accentText: 'text-orange-400',
+                    border: 'border-orange-500/30',
+                    badgeBg: 'bg-orange-500/20 text-orange-300 border-orange-500/30',
+                    chartColor: 'rgba(249, 115, 22, 0.4)'
+                },
+                dimensions: ['자기 수용력', '자기 효능감', '타인 비교자유', '내면 회복력'],
+                questions: [
+                    "나의 치명적인 실수나 부족한 점도 '나의 일부'로 포용하고 용서할 수 있다.",
+                    "새롭고 어려운 과제가 주어져도 성실히 노력하면 해낼 수 있다는 확신이 있다.",
+                    "SNS나 남들의 성공 스토리를 보아도 내 처지와 비교하며 비하하지 않는다.",
+                    "비판이나 쓰라린 실패를 겪어도 금세 털어내고 내 가치를 믿는다.",
+                    "내 외모나 성격 중 마음에 들지 않는 부분보다 마음에 드는 부분에 집중한다.",
+                    "남들에게 칭찬을 받을 때 겉의례로 치부하지 않고 진심으로 감사히 받는다.",
+                    "타인의 칭찬이나 인정 없이도 스스로에게 훌륭하다고 보상해준다.",
+                    "내 삶의 선택권이 타인이 아닌 오롯이 나에게 있다고 느낀다."
+                ],
+                getProfile: function(s) {
+                    const isAmbivert = s.some(v => v >= 45 && v <= 55);
+                    return {
+                        title: '뿌리 깊은 나무 같은 자존감 소유자',
+                        sub: '외부의 풍파에 흔들리지 않는 단단한 내면 자아',
+                        isAmbivert: isAmbivert,
+                        desc: '남과의 비교에 시간을 쏟기보다 나의 성장에 집중하는 건강한 자아 존중감을 확립하고 있습니다.',
+                        strengths: ['안정적인 내면 평화', '자기 확신과 효능감'],
+                        weaknesses: ['자칫 타인의 피드백 수용에 무뎌질 수 있음'],
+                        advice: '지금의 단단한 자존감을 바탕으로 타인에게도 넓은 자비를 베풀어보세요.'
+                    };
+                }
+            },
+
+            // 12. Leadership Impact
+            leadership: {
+                id: 'leadership',
+                title: '리더십 & 조직 영향력 검사',
+                desc: '솔선수범형, 코칭형, 비전 제시형, 체계 관리형 중 나의 리더십 색깔을 측정합니다.',
+                icon: 'fa-crown',
+                theme: {
+                    bgGradient: 'linear-gradient(135deg, #240a12 0%, #881337 50%, #240a12 100%)',
+                    primary: '#e11d48', // Burgundy / Bronze
+                    accentText: 'text-rose-400',
+                    border: 'border-rose-500/30',
+                    badgeBg: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
+                    chartColor: 'rgba(225, 29, 72, 0.4)'
+                },
+                dimensions: ['비전 제시력', '동기 부여력', '체계적 관리', '솔선수범'],
+                questions: [
+                    "조직이 나아갈 명확하고 가슴 뛰는 장기적 비전을 사람들에게 제시할 수 있다.",
+                    "팀원들의 강점과 잠재력을 파악해 적재적소에 배치하고 성장을 돕는다.",
+                    "규율, 규칙, 프로세스를 정립하여 조직이 혼란 없이 톱니바퀴처럼 굴러가게 한다.",
+                    "말로만 지시하기보다 위험하고 힘든 가장 앞선 자리에서 솔선수범한다.",
+                    "팀원들의 사기가 떨어졌을 때 의욕을 북돋아주는 멘토링에 능하다.",
+                    "목표 달성을 위해 엄격하게 성과를 관리하고 모니터링한다.",
+                    "구성원들 간의 갈등이나 소외되는 인원이 없도록 섬세하게 보살핀다.",
+                    "위기 상황에서 책임을 회피하지 않고 전적으로 내 어깨에 짊어진다."
+                ],
+                getProfile: function(s) {
+                    const isAmbivert = s.some(v => v >= 45 && v <= 55);
+                    return {
+                        title: '신뢰 기반의 따뜻한 임파워링 리더',
+                        sub: '비전과 엠파시(공감)를 결합하여 팀을 승리로 이끄는 타입',
+                        isAmbivert: isAmbivert,
+                        desc: '강압적인 권위보다 진정성과 성장 지원을 통해 팀원들의 자발적 충성을 끌어내는 리더십을 지녔습니다.',
+                        strengths: ['팀원 성장 도모', '높은 조직 신뢰감 구축'],
+                        weaknesses: ['단호하게 질책해야 하는 순간에 망설임'],
+                        advice: '사랑받는 리더보다 조직의 성과를 지켜내는 결단력 있는 리더의 면모도 균형 있게 보여주세요.'
+                    };
+                }
+            },
+
+            // 13. Creativity & Intuition
+            creativity: {
+                id: 'creativity',
+                title: '창의력 & 직관적 사고 진단',
+                desc: '발상 전환력, 호기심, 직관적 통찰력, 예술적 감수성을 평가합니다.',
+                icon: 'fa-wand-magic-sparkles',
+                theme: {
+                    bgGradient: 'linear-gradient(135deg, #032b30 0%, #0891b2 50%, #032b30 100%)',
+                    primary: '#06b6d4', // Cyber Cyan / Electric Blue
+                    accentText: 'text-cyan-300',
+                    border: 'border-cyan-500/30',
+                    badgeBg: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
+                    chartColor: 'rgba(6, 182, 212, 0.4)'
+                },
+                dimensions: ['발상 전환력', '지적 호기심', '직관 통찰력', '예술적 감수성'],
+                questions: [
+                    "일상적인 문제도 남들과 전혀 다른 신선한 시각으로 바라보려고 시도한다.",
+                    "관심 없는 분야의 새로운 지식이나 트렌드도 호기심이 생기면 깊게 파헤친다.",
+                    "논리적 설명 이전에도 '이게 맞다'는 강한 직감이나 촉이 잘 맞닿는다.",
+                    "음악, 미술, 디자인, 문학 등 예술적 요소에서 깊은 감동과 영감을 얻는다.",
+                    "고정관념이나 매뉴얼에 갇히는 것을 몹시 답답하게 느낀다.",
+                    "사소한 아이디어 여럿을 조합하여 완전히 새로운 개념을 만들어내기를 즐긴다.",
+                    "꿈이나 멍때리는 시간 속에서 결정적인 해결책을 떠올린 경험이 많다.",
+                    "변화와 실험을 즐기며 안전한 옛 방식에 안주하는 것을 거부한다."
+                ],
+                getProfile: function(s) {
+                    const isAmbivert = s.some(v => v >= 45 && v <= 55);
+                    return {
+                        title: '영감 넘치는 발상 크리에이터',
+                        sub: '남다른 통찰과 호기심으로 세상을 다채롭게 해석하는 타입',
+                        isAmbivert: isAmbivert,
+                        desc: '지루한 일상 속에 숨은 원석을 발견하는 직관과 창의적 발상 엔진을 탑재하고 있습니다.',
+                        strengths: ['독창적 문제 해결력', '높은 지적 탐구열'],
+                        weaknesses: ['구체적 현실화 과정에서의 지루함'],
+                        advice: '떠오른 멋진 아이디어를 메모하고 현실에서 조그맣게라도 구현해보는 루틴을 만드세요.'
+                    };
+                }
+            },
+
+            // 14. Resilience & Grit
+            resilience: {
+                id: 'resilience',
+                title: '회복탄력성 & 시련 극복력',
+                desc: '역경 회복력, 긍정적 마인드셋, 끈기(Grit), 환경 적응력을 측정합니다.',
+                icon: 'fa-plant-wilt',
+                theme: {
+                    bgGradient: 'linear-gradient(135deg, #142312 0%, #3f6212 50%, #142312 100%)',
+                    primary: '#84cc16', // Forest Green / Lime
+                    accentText: 'text-lime-400',
+                    border: 'border-lime-500/30',
+                    badgeBg: 'bg-lime-500/20 text-lime-300 border-lime-500/30',
+                    chartColor: 'rgba(132, 204, 22, 0.4)'
+                },
+                dimensions: ['역경 회복력', '긍정 마인드', '지속 끈기(Grit)', '상황 적응성'],
+                questions: [
+                    "큰 좌절이나 실패를 겪은 후에도 며칠 내로 툭툭 털고 일어설 수 있다.",
+                    "아무리 안 좋은 상황이라도 '이 일에도 분명 배울 점이 있다'고 생각한다.",
+                    "목표를 세우면 중간에 성과가 즉각 나타나지 않아도 끝까지 밀고 나간다.",
+                    "예상치 못한 급격한 환경 변화가 닥쳐도 금세 그 조건에 적응해낸다.",
+                    "슬픔이나 실망감이 덮쳐와도 내 일상 리듬을 파괴하지 않게 제어한다.",
+                    "나를 비토하거나 반대하는 사람의 공격에도 내 가치관을 지켜낸다.",
+                    "과거의 뼈아픈 실수를 후회하는 데 에너지를 쓰지 않고 미래를 준비한다.",
+                    "도움이 필요할 때 망설임 없이 주변에 연대나 지원을 요청할 줄 안다."
+                ],
+                getProfile: function(s) {
+                    const isAmbivert = s.some(v => v >= 45 && v <= 55);
+                    return {
+                        title: '오뚝이 같은 강인한 회복력 소유자',
+                        sub: '시련을 성장의 자양분으로 변환하는 단단한 정신력',
+                        isAmbivert: isAmbivert,
+                        desc: '바람에 꺾이지 않는 버드나무처럼 유연하고 단단한 회복탄력성을 보유하고 계십니다.',
+                        strengths: ['높은 위기 극복 능력', '긍정적 리프레이밍 센스'],
+                        weaknesses: ['자신의 아픔을 남에게 감추려는 고집'],
+                        advice: '힘들 때는 억지로 참지 말고 타인에게 기댈 줄 아는 부드러움도 챙기세요.'
+                    };
+                }
+            },
+
+            // 15. Relationship Detachment
+            detachment: {
+                id: 'detachment',
+                title: '인간관계 미련 & 거리두기 유형',
+                desc: '바운더리(울타리) 설정, 관계 미련 제거, 홀로서기 독립 능력을 평가합니다.',
+                icon: 'fa-user-slash',
+                theme: {
+                    bgGradient: 'linear-gradient(135deg, #181528 0%, #4c1d95 50%, #181528 100%)',
+                    primary: '#8b5cf6', // Violet / Lavender
+                    accentText: 'text-violet-300',
+                    border: 'border-violet-500/30',
+                    badgeBg: 'bg-violet-500/20 text-violet-300 border-violet-500/30',
+                    chartColor: 'rgba(139, 92, 246, 0.4)'
+                },
+                dimensions: ['경계선 설정', '미련 정리력', '독립 홀로서기', '관계 정서 유연'],
+                questions: [
+                    "나에게 독이 되거나 무례한 사람과의 관계는 단호하게 차단하거나 끊어낸다.",
+                    "이미 끊어진 인연이나 지나간 대인관계에 미련을 두고 밤잠을 설치지 않는다.",
+                    "혼자 영화를 보거나 여행을 떠나는 등 혼자만의 시간을 유유자적 즐긴다.",
+                    "타인의 일상이나 SNS를 일일이 탐색하며 신경 쓰지 않는다.",
+                    "나의 개인 공간이나 시간을 침범하는 사람에게 명확히 경고를 날린다.",
+                    "누군가 나와 멀어지려고 하면 잡지 않고 담담히 쿨하게 보내준다.",
+                    "남에게 잘 보이기 위해 내 소중한 에너지와 시간을 낭비하지 않는다.",
+                    "사람과의 관계가 변하는 것은 자연스러운 이치라고 편안히 받아들인다."
+                ],
+                getProfile: function(s) {
+                    const isAmbivert = s.some(v => v >= 45 && v <= 55);
+                    return {
+                        title: '현명하고 건강한 경계의 수호자',
+                        sub: '타인을 존중하면서도 나의 가치를 사수하는 독립형',
+                        isAmbivert: isAmbivert,
+                        desc: '불필요한 관계의 미련에 휘둘리지 않고 건강한 감정의 거리두기를 실천할 줄 압니다.',
+                        strengths: ['명확한 개인 공간 바운더리', '높은 정서적 자립심'],
+                        weaknesses: ['자칫 차갑거나 다가가기 어렵게 비칠 위험'],
+                        advice: '마음의 문을 연 소수의 소중한 사람들에게는 더 따뜻한 표현을 아끼지 마세요.'
+                    };
+                }
+            },
+
+            // 16. Life Balance & Happiness Index
+            happiness: {
+                id: 'happiness',
+                title: '라이프 밸런스 & 행복 지수',
+                desc: '일상의 만족도, 워라밸, 소소한 행복 감지력, 삶의 목적의식을 종합 평가합니다.',
+                icon: 'fa-sun',
+                theme: {
+                    bgGradient: 'linear-gradient(135deg, #2b1d03 0%, #b45309 50%, #2b1d03 100%)',
+                    primary: '#eab308', // Sunflower Yellow / Warm Orange
+                    accentText: 'text-yellow-400',
+                    border: 'border-yellow-500/30',
+                    badgeBg: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30',
+                    chartColor: 'rgba(234, 179, 8, 0.4)'
+                },
+                dimensions: ['일상 만족도', '소소한 감사', '워라밸 밸런스', '삶의 목적의식'],
+                questions: [
+                    "지금 내 삶의 전반적인 방향과 매일의 일상에 꽤 만족하고 있다.",
+                    "맛있는 음식, 맑은 날씨 등 소소한 일상 속에서 감사와 행복을 잘 느낀다.",
+                    "일/학업과 휴식/취미의 균형을 훌륭하게 유지하고 있다.",
+                    "내가 왜 살아가고 어디로 향하는지 나만의 삶의 목적이 명확하다.",
+                    "하루를 마감하며 내 삶이 가치 있다는 충만함을 느끼곤 한다.",
+                    "주변 환경이나 타인과의 비교 대신 나의 소소한 평화에 감사한다.",
+                    "나만을 위한 건강한 취미나 운동 루틴을 꾸준히 실천하고 있다.",
+                    "미래에 대한 막연한 불안보다 '지금 이 순간'에 온전히 현존한다."
+                ],
+                getProfile: function(s) {
+                    const isAmbivert = s.some(v => v >= 45 && v <= 55);
+                    return {
+                        title: '일상의 온기를 아는 마인드풀니스 행운아',
+                        sub: '소소한 순간에서 행복을 찾아낼 줄 아는 웰빙 마스터',
+                        isAmbivert: isAmbivert,
+                        desc: '거창한 성공에만 목매지 않고 매일의 순간에서 소중한 행복 지수를 채워나가는 삶의 지혜를 가졌습니다.',
+                        strengths: ['높은 감사 감각과 일상 충만함', '안정적인 워라밸'],
+                        weaknesses: ['현실 안주에 대한 주변의 오해 가능성'],
+                        advice: '당신이 가진 따뜻한 행복 에너지와 감사를 주변 사람들에게도 나눠주세요.'
+                    };
+                }
+            }
+        };
+
+        /* --------------------------------------------------
+           2. GLOBAL APP STATE
+        -------------------------------------------------- */
+        let currentTestKey = 'personality';
+        let currentTestObj = TESTS_DATA['personality'];
+        let currentQIndex = 0;
+        let currentAnswers = []; // Store 5-point scores per question (1 to 5)
+        let calculatedResult = null;
+        let myChartInstance = null;
+
+        // Default mock posts for community feed
+        const INITIAL_FEED = [
+            {
+                id: 1,
+                nickname: '민트초코',
+                title: '체계적인 포트폴리오 자산가',
+                testName: '자산 & 소비 마인드셋',
+                badgeColor: 'bg-emerald-950 text-emerald-300 border-emerald-800',
+                comment: '5점 척도로 풀어서 그런지 제 지출 습관이랑 재테크 성향이 정말 찰떡같이 맞아떨어지네요!',
+                likes: 24, liked: false, timestamp: '10분 전'
+            },
+            {
+                id: 2,
+                nickname: '힐링러',
+                title: '[양향성] 입체적 성격 소유자',
+                testName: 'Big5 & MBTI',
+                badgeColor: 'bg-indigo-950 text-indigo-300 border-indigo-800',
+                comment: 'I랑 E 중간이라 매번 결과가 헷갈렸는데 양향성 스펙트럼으로 정확히 짚어줘서 너무 속시원해요 ㅠㅠ',
+                likes: 39, liked: false, timestamp: '45분 전'
+            },
+            {
+                id: 3,
+                nickname: '불꽃리더',
+                title: '신뢰 기반의 따뜻한 임파워링 리더',
+                testName: '리더십 & 영향력',
+                badgeColor: 'bg-rose-950 text-rose-300 border-rose-800',
+                comment: '팀원들한테도 추천해줬습니다! 테마 색상 바뀌는 것도 완전 예쁘네요.',
+                likes: 51, liked: false, timestamp: '2시간 전'
+            }
+        ];
+
+        /* --------------------------------------------------
+           3. INITIALIZATION & DYNAMIC THEME SWITCHER
+        -------------------------------------------------- */
+        window.onload = function() {
+            renderTestGrid();
+            renderCommunityFeed();
+        };
+
+        // Render 16 Test Cards in Home Screen
+        function renderTestGrid() {
+            const grid = document.getElementById('test-grid');
+            grid.innerHTML = '';
+
+            Object.keys(TESTS_DATA).forEach(key => {
+                const test = TESTS_DATA[key];
+                const card = document.createElement('div');
+                card.className = `glass-panel rounded-2xl p-5 flex flex-col justify-between hover:border-white/40 transition-all duration-300 group cursor-pointer border ${test.theme.border}`;
+                card.onclick = () => selectTest(key);
+
+                card.innerHTML = `
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-start">
+                            <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg text-white shadow-md transition-transform group-hover:scale-110" style="background:${test.theme.primary}">
+                                <i class="fa-solid ${test.icon}"></i>
+                            </div>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${test.theme.badgeBg}">
+                                8문항 · 5점척도
+                            </span>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-sm text-white group-hover:text-slate-200 transition-colors">${test.title}</h3>
+                            <p class="text-[11px] text-slate-400 leading-relaxed mt-1 line-clamp-2">${test.desc}</p>
+                        </div>
+                    </div>
+                    <div class="pt-4 border-t border-slate-800/80 mt-3 flex justify-between items-center text-[11px] font-semibold">
+                        <span class="text-slate-400">진단받기</span>
+                        <span class="${test.theme.accentText} group-hover:translate-x-1 transition-transform">
+                            시작 <i class="fa-solid fa-arrow-right ml-0.5"></i>
+                        </span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Apply Theme Color to background, header, and buttons
+        function applyTheme(theme) {
+            document.getElementById('app-body').style.background = theme.bgGradient;
+            document.getElementById('header-logo-bg').style.background = theme.primary;
+            document.getElementById('header-logo-accent').style.color = theme.primary;
+            document.getElementById('quiz-progress-bar').style.background = theme.primary;
+            document.getElementById('quiz-step-text').style.color = theme.primary;
+            document.getElementById('loading-bar-inner').style.background = theme.primary;
+            document.getElementById('res-watermark').style.color = theme.primary;
+            document.getElementById('btn-upload-feed').style.background = theme.primary;
+            document.getElementById('modal-submit-btn').style.background = theme.primary;
+        }
+
+        /* --------------------------------------------------
+           4. NAVIGATION & QUIZ EXECUTION
+        -------------------------------------------------- */
+        function showSection(secId) {
+            const sections = ['sec-home', 'sec-quiz', 'sec-loading', 'sec-result', 'sec-community'];
+            sections.forEach(id => {
+                const el = document.getElementById(id);
+                if (id === 'sec-' + secId) {
+                    el.classList.remove('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            if (secId === 'home') {
+                // Reset to default indigo theme
+                applyTheme(TESTS_DATA.personality.theme);
+            } else if (secId === 'community') {
+                renderCommunityFeed();
+            }
+        }
+
+        function selectTest(key) {
+            currentTestKey = key;
+            currentTestObj = TESTS_DATA[key];
+            currentQIndex = 0;
+            currentAnswers = [];
+
+            // Apply selected test's color palette!
+            applyTheme(currentTestObj.theme);
+
+            // Set Quiz Header Badge
+            const badge = document.getElementById('quiz-badge');
+            badge.innerText = currentTestObj.title;
+            badge.className = `px-3 py-1 rounded-full text-xs font-bold ${currentTestObj.theme.badgeBg}`;
+
+            showSection('quiz');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const total = currentTestObj.questions.length;
+            const progress = Math.round(((currentQIndex + 1) / total) * 100);
+
+            document.getElementById('quiz-step-text').innerText = `Q${currentQIndex + 1} / ${total}`;
+            document.getElementById('quiz-progress-percent').innerText = `${progress}%`;
+            document.getElementById('quiz-progress-bar').style.width = `${progress}%`;
+
+            document.getElementById('quiz-question').innerText = currentTestObj.questions[currentQIndex];
+
+            // Render 5-Point Likert Choices
+            const optContainer = document.getElementById('quiz-options');
+            optContainer.innerHTML = '';
+
+            const likertOptions = [
+                { label: '매우 그렇다', score: 5, bg: 'hover:bg-slate-700/80 hover:border-slate-400' },
+                { label: '약간 그렇다', score: 4, bg: 'hover:bg-slate-700/60 hover:border-slate-500' },
+                { label: '보통이다 / 중간', score: 3, bg: 'hover:bg-slate-800 hover:border-slate-500' },
+                { label: '약간 아니다', score: 2, bg: 'hover:bg-slate-700/60 hover:border-slate-500' },
+                { label: '전혀 아니다', score: 1, bg: 'hover:bg-slate-700/80 hover:border-slate-400' }
+            ];
+
+            likertOptions.forEach((opt) => {
+                const btn = document.createElement('button');
+                btn.className = `w-full text-center p-3.5 rounded-2xl border border-slate-700/80 bg-slate-900/60 font-medium text-xs md:text-sm text-slate-200 transition-all ${opt.bg} theme-btn-option flex items-center justify-between px-5`;
+                btn.onclick = () => chooseAnswer(opt.score);
+
+                btn.innerHTML = `
+                    <span class="font-bold">${opt.label}</span>
+                    <span class="text-[10px] text-slate-500 font-mono">Score ${opt.score}</span>
+                `;
+                optContainer.appendChild(btn);
+            });
+        }
+
+        function chooseAnswer(score) {
+            currentAnswers.push(score);
+            currentQIndex++;
+
+            if (currentQIndex < currentTestObj.questions.length) {
+                renderQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            showSection('loading');
+
+            setTimeout(() => {
+                // Calculate Dimension Scores (0 to 100%)
+                const dimensionScores = calculateScores();
+                calculatedResult = currentTestObj.getProfile(dimensionScores);
+                calculatedResult.dimensionScores = dimensionScores;
+
+                renderResultView();
+                showSection('result');
+            }, 1400);
+        }
+
+        // Map 8 Likert Answers to 4 Dimension Scores (0-100%)
+        function calculateScores() {
+            const dims = [50, 50, 50, 50];
+            // Split 8 questions across 4 dimensions (2 questions per dim)
+            for (let i = 0; i < currentAnswers.length; i++) {
+                const dimIdx = i % 4;
+                const score = currentAnswers[i]; // 1 ~ 5
+                // Normalize 1..5 to score delta
+                const delta = (score - 3) * 15; // -30, -15, 0, +15, +30
+                dims[dimIdx] = Math.min(95, Math.max(10, dims[dimIdx] + delta));
+            }
+            return dims;
+        }
+
+        /* --------------------------------------------------
+           5. RESULT RENDERING & RADAR CHART
+        -------------------------------------------------- */
+        function renderResultView() {
+            // Category & Badge
+            const badge = document.getElementById('res-category-badge');
+            badge.innerText = currentTestObj.title;
+            badge.className = `px-3.5 py-1 border text-xs font-bold rounded-full inline-block ${currentTestObj.theme.badgeBg}`;
+
+            document.getElementById('res-title').innerText = calculatedResult.title;
+            document.getElementById('res-subtitle').innerText = calculatedResult.sub;
+            document.getElementById('res-description').innerText = calculatedResult.desc;
+
+            // Ambivert / Neutral Spectrum Check Box
+            const ambivertBox = document.getElementById('res-ambivert-box');
+            if (calculatedResult.isAmbivert) {
+                ambivertBox.classList.remove('hidden');
+            } else {
+                ambivertBox.classList.add('hidden');
+            }
+
+            const now = new Date();
+            document.getElementById('res-date').innerText = `${now.getFullYear()}.${now.getMonth() + 1}.${now.getDate()}`;
+
+            // Strengths & Weaknesses
+            document.getElementById('res-strengths').innerHTML = calculatedResult.strengths.map(s => `<li>${s}</li>`).join('');
+            document.getElementById('res-weaknesses').innerHTML = calculatedResult.weaknesses.map(w => `<li>${w}</li>`).join('');
+            document.getElementById('res-advice').innerText = calculatedResult.advice;
+
+            // Render Trait Progress Bars
+            const traitBarsContainer = document.getElementById('res-trait-bars');
+            traitBarsContainer.innerHTML = '';
+
+            currentTestObj.dimensions.forEach((dimName, idx) => {
+                const scorePct = calculatedResult.dimensionScores[idx];
+                const barRow = document.createElement('div');
+                barRow.className = "bg-slate-800/80 p-2.5 rounded-xl border border-slate-700/60";
+                
+                // Highlight Ambivert Range (40% - 60%)
+                const isMid = scorePct >= 40 && scorePct <= 60;
+                const statusTag = isMid ? `<span class="text-[9px] bg-slate-700 text-slate-300 px-1.5 py-0.5 rounded ml-1.5">양향성/중간</span>` : '';
+
+                barRow.innerHTML = `
+                    <div class="flex justify-between text-slate-300 font-medium mb-1">
+                        <span class="flex items-center">${dimName} ${statusTag}</span>
+                        <span class="font-bold" style="color:${currentTestObj.theme.primary}">${scorePct}%</span>
+                    </div>
+                    <div class="w-full bg-slate-900 h-2 rounded-full overflow-hidden">
+                        <div class="h-full rounded-full transition-all duration-500" style="width: ${scorePct}%; background:${currentTestObj.theme.primary}"></div>
+                    </div>
+                `;
+                traitBarsContainer.appendChild(barRow);
+            });
+
+            // Render Chart.js Radar
+            renderRadarChart(currentTestObj.dimensions, calculatedResult.dimensionScores, currentTestObj.theme);
+        }
+
+        function renderRadarChart(labels, dataValues, theme) {
+            const ctx = document.getElementById('resultChart').getContext('2d');
+
+            if (myChartInstance) {
+                myChartInstance.destroy();
+            }
+
+            myChartInstance = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '분석 지수',
+                        data: dataValues,
+                        backgroundColor: theme.chartColor,
+                        borderColor: theme.primary,
+                        borderWidth: 2.5,
+                        pointBackgroundColor: '#ffffff',
+                        pointBorderColor: theme.primary,
+                        pointHoverBackgroundColor: theme.primary,
+                        pointHoverBorderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { color: 'rgba(255, 255, 255, 0.12)' },
+                            grid: { color: 'rgba(255, 255, 255, 0.08)' },
+                            pointLabels: {
+                                color: '#e2e8f0',
+                                font: { size: 11, family: 'Noto Sans KR', weight: '500' }
+                            },
+                            ticks: { display: false },
+                            suggestedMin: 0,
+                            suggestedMax: 100
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        /* --------------------------------------------------
+           6. FEED & LOCAL STORAGE
+        -------------------------------------------------- */
+        function getFeedData() {
+            const stored = localStorage.getItem('mindlab_pro_feed_16');
+            if (!stored) {
+                localStorage.setItem('mindlab_pro_feed_16', JSON.stringify(INITIAL_FEED));
+                return INITIAL_FEED;
+            }
+            return JSON.parse(stored);
+        }
+
+        function saveFeedData(feed) {
+            localStorage.setItem('mindlab_pro_feed_16', JSON.stringify(feed));
+        }
+
+        function renderCommunityFeed(filterText = '') {
+            const feedList = document.getElementById('feed-list');
+            feedList.innerHTML = '';
+
+            const feed = getFeedData();
+            const filtered = feed.filter(item => {
+                const q = filterText.toLowerCase();
+                return item.nickname.toLowerCase().includes(q) || 
+                       item.title.toLowerCase().includes(q) || 
+                       item.testName.toLowerCase().includes(q) ||
+                       item.comment.toLowerCase().includes(q);
+            });
+
+            if (filtered.length === 0) {
+                feedList.innerHTML = `
+                    <div class="text-center py-12 glass-panel rounded-2xl text-slate-400 text-xs">
+                        <i class="fa-regular fa-folder-open text-3xl mb-2 block"></i>
+                        <p>검색 결과가 없습니다. 피드에 첫 번째 소감을 올려보세요!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach(post => {
+                const card = document.createElement('div');
+                card.className = "glass-panel rounded-2xl p-4 border border-slate-800 space-y-3";
+                
+                card.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div class="flex items-center gap-2">
+                            <div class="w-8 h-8 rounded-full bg-slate-800 text-slate-200 flex items-center justify-center font-bold text-xs border border-slate-700">
+                                ${escapeHtml(post.nickname.charAt(0))}
+                            </div>
+                            <div>
+                                <span class="font-bold text-xs text-white block">${escapeHtml(post.nickname)}</span>
+                                <span class="text-[10px] text-slate-500">${post.timestamp}</span>
+                            </div>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border ${post.badgeColor}">
+                            ${escapeHtml(post.title)}
+                        </span>
+                    </div>
+
+                    <p class="text-xs text-slate-300 leading-relaxed bg-slate-900/60 p-3 rounded-xl border border-slate-800/80">
+                        "${escapeHtml(post.comment)}"
+                    </p>
+
+                    <div class="flex justify-between items-center pt-1 text-xs">
+                        <span class="text-[10px] text-slate-400"><i class="fa-solid fa-tag text-indigo-400 mr-1"></i>${escapeHtml(post.testName)}</span>
+                        <button onclick="toggleLike(${post.id})" class="flex items-center gap-1.5 ${post.liked ? 'text-pink-400 font-bold' : 'text-slate-400 hover:text-pink-400'} transition">
+                            <i class="${post.liked ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
+                            <span>${post.likes}</span>
+                        </button>
+                    </div>
+                `;
+                feedList.appendChild(card);
+            });
+        }
+
+        function toggleLike(postId) {
+            const feed = getFeedData();
+            const post = feed.find(p => p.id === postId);
+            if (post) {
+                post.liked = !post.liked;
+                post.likes += post.liked ? 1 : -1;
+                saveFeedData(feed);
+                renderCommunityFeed(document.getElementById('feed-search-input').value);
+            }
+        }
+
+        function filterFeed() {
+            const query = document.getElementById('feed-search-input').value;
+            renderCommunityFeed(query);
+        }
+
+        /* --------------------------------------------------
+           7. EXPORT & MODALS
+        -------------------------------------------------- */
+        function openUploadModal() {
+            if (!calculatedResult) return;
+            const badgeEl = document.getElementById('modal-result-badge');
+            badgeEl.innerText = `${currentTestObj.title}: ${calculatedResult.title}`;
+            badgeEl.className = `p-3 rounded-xl font-bold border ${currentTestObj.theme.badgeBg}`;
+            
+            document.getElementById('upload-modal').classList.remove('hidden');
+            document.getElementById('upload-modal').classList.add('flex');
+        }
+
+        function closeUploadModal() {
+            document.getElementById('upload-modal').classList.add('hidden');
+            document.getElementById('upload-modal').classList.remove('flex');
+        }
+
+        function submitResultToFeed() {
+            const nickname = document.getElementById('nickname-input').value.trim() || '익명의 탐색가';
+            const comment = document.getElementById('comment-input').value.trim() || '5점 척도 검사 결과가 실제 제 성향과 정말 정확히 들어맞네요!';
+
+            const feed = getFeedData();
+            const newPost = {
+                id: Date.now(),
+                nickname: nickname,
+                title: calculatedResult.title,
+                testName: currentTestObj.title,
+                badgeColor: currentTestObj.theme.badgeBg,
+                comment: comment,
+                likes: 0,
+                liked: false,
+                timestamp: '방금 전'
+            };
+
+            feed.unshift(newPost);
+            saveFeedData(feed);
+
+            closeUploadModal();
+            showToast('피드에 성공적으로 등록되었습니다!');
+            showSection('community');
+        }
+
+        function downloadResultImage() {
+            showToast('고화질 카드 이미지를 캡처하는 중입니다...');
+            const target = document.getElementById('result-card-container');
+
+            html2canvas(target, {
+                backgroundColor: '#0f172a',
+                scale: 2
+            }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `MindLab_Result_${currentTestKey}_${Date.now()}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                showToast('이미지 저장 완료!');
+            }).catch(err => {
+                showToast('이미지 저장 실패. 잠시 후 다시 시도해보세요.');
+            });
+        }
+
+        function copyShareLink() {
+            const dummy = document.createElement('input');
+            document.body.appendChild(dummy);
+            dummy.value = window.location.href;
+            dummy.select();
+            document.execCommand('copy');
+            document.body.removeChild(dummy);
+
+            showToast('공유 링크가 클립보드에 복사되었습니다!');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast-msg');
+            document.getElementById('toast-text').innerText = msg;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            toast.classList.add('opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 2500);
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, "&amp;")
+                      .replace(/</g, "&lt;")
+                      .replace(/>/g, "&gt;")
+                      .replace(/"/g, "&quot;")
+                      .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mindful Pomodoro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.5s ease;
+        }
+
+        /* Breathing Animation */
+        .breathe-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 250px;
+            position: relative;
+        }
+
+        .circle {
+            width: 150px;
+            height: 150px;
+            background-color: rgba(16, 185, 129, 0.2); /* Emerald green, semi-transparent */
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+            animation: breathe 8s infinite ease-in-out;
+        }
+
+        .circle::before {
+            content: '';
+            position: absolute;
+            width: 130px;
+            height: 130px;
+            background-color: rgba(16, 185, 129, 0.4);
+            border-radius: 50%;
+        }
+
+        .breathe-text {
+            position: absolute;
+            font-size: 1.25rem;
+            font-weight: 500;
+            color: #065f46; /* Dark emerald */
+            animation: textFade 8s infinite;
+        }
+
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.6); }
+        }
+
+        @keyframes textFade {
+            0%, 100% { opacity: 1; content: "Breathe In"; }
+            45%, 55% { opacity: 0; }
+        }
+
+        /* Hack to change text content in animation using JS later to keep it perfectly synced */
+        
+        .theme-focus {
+            background-color: #f0fdf4; /* Light green background */
+        }
+        
+        .theme-break {
+            background-color: #ecfdf5; /* Emerald 50 */
+        }
+        
+        /* Warning Overlay Overlay */
+        #warning-overlay {
+            backdrop-filter: blur(8px);
+        }
+    </style>
+</head>
+<body class="h-screen w-full flex items-center justify-center theme-focus text-slate-800 overflow-hidden relative">
+
+    <div class="max-w-md w-full mx-4 bg-white rounded-3xl shadow-xl overflow-hidden border border-emerald-100 transition-all duration-300">
+        
+        <!-- Header -->
+        <div class="text-center pt-8 pb-4">
+            <h1 class="text-2xl font-bold text-emerald-800 tracking-tight flex items-center justify-center gap-2">
+                <i class="fa-solid fa-leaf text-emerald-500"></i> Mindful Focus
+            </h1>
+            <p id="status-text" class="text-emerald-600 font-medium mt-1">Time to study</p>
+        </div>
+
+        <!-- Timer Display Area -->
+        <div class="flex flex-col items-center justify-center py-8 relative min-h-[300px]">
+            
+            <!-- Focus Mode Visuals -->
+            <div id="focus-visuals" class="absolute flex flex-col items-center">
+                <div class="text-7xl font-bold text-slate-800 tracking-tighter" id="time-display">
+                    25:00
+                </div>
+                <div class="mt-4 flex gap-2">
+                    <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                    <span class="w-3 h-3 rounded-full bg-emerald-200"></span>
+                    <span class="w-3 h-3 rounded-full bg-emerald-200"></span>
+                    <span class="w-3 h-3 rounded-full bg-emerald-200"></span>
+                </div>
+            </div>
+
+            <!-- Break Mode Visuals (Breathing) -->
+            <div id="break-visuals" class="absolute flex flex-col items-center hidden w-full">
+                <div class="breathe-container w-full">
+                    <div class="circle"></div>
+                    <div id="breathe-text-element" class="breathe-text z-10">Breathe In</div>
+                </div>
+                <div class="text-4xl font-bold text-emerald-700 mt-4 tracking-tighter" id="break-time-display">
+                    05:00
+                </div>
+                <p class="text-sm text-emerald-600 mt-2 text-center px-6">
+                    Close your eyes, or follow the circle.<br>Do not switch tabs.
+                </p>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="px-8 pb-8 flex flex-col gap-4">
+            <button id="start-btn" class="w-full py-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-lg transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2">
+                <i class="fa-solid fa-play"></i> Start Focus
+            </button>
+            
+            <div class="flex gap-4">
+                <button id="pause-btn" class="flex-1 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition-colors flex items-center justify-center gap-2 hidden">
+                    <i class="fa-solid fa-pause"></i> Pause
+                </button>
+                <button id="reset-btn" class="flex-1 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition-colors flex items-center justify-center gap-2 hidden">
+                    <i class="fa-solid fa-rotate-right"></i> Reset
+                </button>
+                <button id="skip-btn" class="flex-1 py-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-medium transition-colors flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-forward-step"></i> Skip
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Distraction Warning Overlay -->
+    <div id="warning-overlay" class="fixed inset-0 bg-slate-900/80 z-50 flex flex-col items-center justify-center px-6 opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="bg-white p-8 rounded-3xl max-w-sm w-full text-center shadow-2xl transform scale-95 transition-transform duration-300" id="warning-box">
+            <div class="w-20 h-20 bg-red-100 text-red-500 rounded-full flex items-center justify-center text-4xl mx-auto mb-6">
+                <i class="fa-solid fa-mobile-screen-button"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-slate-800 mb-2">Distraction Detected!</h2>
+            <p class="text-slate-600 mb-6">
+                You left the tab during your break. The purpose of this break is to rest your eyes and mind, not to consume more content. 
+            </p>
+            <div class="bg-amber-50 border border-amber-200 text-amber-800 text-sm p-4 rounded-xl mb-6">
+                <strong>Timer Paused.</strong> Put your phone down, look at something 20 feet away, and click resume.
+            </div>
+            <button id="resume-warning-btn" class="w-full py-3 rounded-xl bg-red-500 hover:bg-red-600 text-white font-semibold transition-colors shadow-md">
+                I'm ready to rest
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // State
+        const STATE = {
+            FOCUS: 'focus',
+            BREAK: 'break'
+        };
+        
+        const DURATIONS = {
+            focus: 25 * 60, // 25 minutes in seconds
+            break: 5 * 60   // 5 minutes in seconds
+        };
+
+        let currentState = STATE.FOCUS;
+        let timeLeft = DURATIONS.focus;
+        let timerInterval = null;
+        let isRunning = false;
+        let warningActive = false;
+
+        // DOM Elements
+        const timeDisplay = document.getElementById('time-display');
+        const breakTimeDisplay = document.getElementById('break-time-display');
+        const statusText = document.getElementById('status-text');
+        
+        const focusVisuals = document.getElementById('focus-visuals');
+        const breakVisuals = document.getElementById('break-visuals');
+        
+        const startBtn = document.getElementById('start-btn');
+        const pauseBtn = document.getElementById('pause-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const skipBtn = document.getElementById('skip-btn');
+        
+        const warningOverlay = document.getElementById('warning-overlay');
+        const warningBox = document.getElementById('warning-box');
+        const resumeWarningBtn = document.getElementById('resume-warning-btn');
+        const breatheTextEl = document.getElementById('breathe-text-element');
+
+        // Initialize display
+        updateDisplay();
+
+        // Timer Functions
+        function startTimer() {
+            if (isRunning) return;
+            isRunning = true;
+            
+            startBtn.classList.add('hidden');
+            pauseBtn.classList.remove('hidden');
+            resetBtn.classList.remove('hidden');
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateDisplay();
+
+                if (timeLeft <= 0) {
+                    completeSession();
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            if (!isRunning) return;
+            isRunning = false;
+            clearInterval(timerInterval);
+            
+            pauseBtn.innerHTML = '<i class="fa-solid fa-play"></i> Resume';
+            pauseBtn.classList.replace('bg-slate-100', 'bg-emerald-100');
+            pauseBtn.classList.replace('text-slate-700', 'text-emerald-700');
+        }
+
+        function resumeFromPause() {
+            pauseBtn.innerHTML = '<i class="fa-solid fa-pause"></i> Pause';
+            pauseBtn.classList.replace('bg-emerald-100', 'bg-slate-100');
+            pauseBtn.classList.replace('text-emerald-700', 'text-slate-700');
+            startTimer();
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            timeLeft = DURATIONS[currentState];
+            updateDisplay();
+            
+            startBtn.classList.remove('hidden');
+            pauseBtn.classList.add('hidden');
+            resetBtn.classList.add('hidden');
+            
+            // Reset pause button visual state just in case
+            pauseBtn.innerHTML = '<i class="fa-solid fa-pause"></i> Pause';
+            pauseBtn.classList.replace('bg-emerald-100', 'bg-slate-100');
+            pauseBtn.classList.replace('text-emerald-700', 'text-slate-700');
+        }
+
+        function completeSession() {
+            pauseTimer();
+            // Play a soft sound if possible (omitted due to external URL restrictions, using visual cues)
+            switchMode();
+        }
+
+        function switchMode() {
+            if (currentState === STATE.FOCUS) {
+                currentState = STATE.BREAK;
+                timeLeft = DURATIONS.break;
+                statusText.textContent = "Time to rest your eyes";
+                
+                // UI Changes
+                document.body.classList.replace('theme-focus', 'theme-break');
+                focusVisuals.classList.add('hidden');
+                breakVisuals.classList.remove('hidden');
+                
+                startBtn.innerHTML = '<i class="fa-solid fa-spa"></i> Start Break';
+                
+            } else {
+                currentState = STATE.FOCUS;
+                timeLeft = DURATIONS.focus;
+                statusText.textContent = "Time to study";
+                
+                // UI Changes
+                document.body.classList.replace('theme-break', 'theme-focus');
+                breakVisuals.classList.add('hidden');
+                focusVisuals.classList.remove('hidden');
+                
+                startBtn.innerHTML = '<i class="fa-solid fa-play"></i> Start Focus';
+            }
+            
+            resetTimer();
+        }
+
+        // Display Formatting
+        function updateDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            const formatted = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            if (currentState === STATE.FOCUS) {
+                timeDisplay.textContent = formatted;
+            } else {
+                breakTimeDisplay.textContent = formatted;
+            }
+            
+            document.title = `${formatted} - Mindful Pomodoro`;
+        }
+
+        // Breathing Text Sync (4s in, 4s out to match 8s CSS animation)
+        setInterval(() => {
+            if (currentState === STATE.BREAK) {
+                const now = Date.now();
+                // 8000ms cycle. First 4000ms is IN, next 4000ms is OUT.
+                const cycleTime = now % 8000; 
+                if (cycleTime < 4000) {
+                    breatheTextEl.textContent = "Breathe In";
+                } else {
+                    breatheTextEl.textContent = "Breathe Out";
+                }
+            }
+        }, 500);
+
+        // --- DISTRACTION PREVENTION (Visibility API) ---
+        
+        document.addEventListener("visibilitychange", () => {
+            // Only penalize if they are on a BREAK and the timer is actively RUNNING
+            if (currentState === STATE.BREAK && isRunning && document.hidden) {
+                triggerDistractionWarning();
+            }
+        });
+
+        function triggerDistractionWarning() {
+            pauseTimer();
+            warningActive = true;
+            
+            // Show overlay
+            warningOverlay.classList.remove('opacity-0', 'pointer-events-none');
+            warningOverlay.classList.add('opacity-100', 'pointer-events-auto');
+            warningBox.classList.remove('scale-95');
+            warningBox.classList.add('scale-100');
+        }
+
+        function dismissWarning() {
+            warningActive = false;
+            
+            // Hide overlay
+            warningOverlay.classList.remove('opacity-100', 'pointer-events-auto');
+            warningOverlay.classList.add('opacity-0', 'pointer-events-none');
+            warningBox.classList.remove('scale-100');
+            warningBox.classList.add('scale-95');
+            
+            resumeFromPause();
+        }
+
+        // Event Listeners
+        startBtn.addEventListener('click', startTimer);
+        
+        pauseBtn.addEventListener('click', () => {
+            if (isRunning) {
+                pauseTimer();
+            } else {
+                resumeFromPause();
+            }
+        });
+        
+        resetBtn.addEventListener('click', resetTimer);
+        
+        skipBtn.addEventListener('click', () => {
+            // Confirming skipping is usually bad practice via alerts, so we just do it directly.
+            switchMode();
+        });
+
+        resumeWarningBtn.addEventListener('click', dismissWarning);
+
+    </script>
+</body>
+</html>

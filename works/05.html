@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>스마트 냉장고 쿡 마스터 (Multi-Cooking Edition)</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --panel-bg: rgba(30, 41, 59, 0.7);
+            --panel-border: rgba(255, 255, 255, 0.1);
+            --accent-green: #10b981;
+            --accent-green-glow: rgba(16, 185, 129, 0.4);
+            --accent-orange: #f59e0b;
+            --accent-orange-glow: rgba(245, 158, 11, 0.4);
+            --accent-red: #ef4444;
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(245, 158, 11, 0.15) 0px, transparent 50%);
+            min-height: 100vh;
+            color: var(--text-main);
+            padding: 20px;
+            user-select: none;
+        }
+
+        /* 2초 알림 토스트 */
+        .toast-message {
+            position: fixed;
+            top: 25px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            padding: 14px 28px;
+            border-radius: 40px;
+            font-size: 1.15rem;
+            font-weight: 800;
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.5);
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .toast-message.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* 상단 대시보드 헤더 */
+        .header-dashboard {
+            max-width: 1280px;
+            margin: 0 auto 20px;
+            background: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--panel-border);
+            border-radius: 20px;
+            padding: 18px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+
+        .brand-title {
+            font-size: 1.6rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #34d399, #fbbf24);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-metrics {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+        }
+
+        .metric-box {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--panel-border);
+            padding: 8px 18px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .metric-box.score span { color: #34d399; font-size: 1.3rem; }
+        .metric-box.timer span { color: #f87171; font-size: 1.1rem; }
+
+        /* 메인 3분할 그리드 레이아웃 */
+        .app-grid {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1.3fr 1.1fr;
+            gap: 20px;
+        }
+
+        .glass-panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--panel-border);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            min-height: 560px;
+        }
+
+        .panel-header {
+            font-size: 1.25rem;
+            font-weight: 800;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--panel-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* 1. 냉장고 스타일 */
+        .fridge-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            max-height: 460px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .food-item {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1.5px solid var(--panel-border);
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            cursor: grab;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        .food-item:hover {
+            border-color: var(--accent-green);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px var(--accent-green-glow);
+        }
+
+        .food-item.rotten {
+            background: rgba(69, 10, 10, 0.7);
+            border-color: #991b1b;
+            cursor: not-allowed;
+        }
+
+        .fly-target {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            font-size: 1.8rem;
+            cursor: pointer;
+            filter: drop-shadow(0 0 5px red);
+            animation: buzz 0.15s infinite alternate;
+        }
+
+        @keyframes buzz {
+            0% { transform: translate(0, 0) rotate(-10deg); }
+            100% { transform: translate(4px, 4px) rotate(10deg); }
+        }
+
+        .badge-dday {
+            font-size: 0.75rem;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 6px;
+            width: fit-content;
+        }
+        .badge-dday.safe { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid #10b981; }
+        .badge-dday.danger { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #ef4444; }
+
+        /* 2. 멀티 쿠킹 냄비 스타일 */
+        .cooking-slots-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .pot-slot {
+            background: rgba(15, 23, 42, 0.6);
+            border: 2px dashed var(--accent-orange);
+            border-radius: 14px;
+            padding: 12px;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: background 0.2s;
+        }
+
+        .pot-slot.drag-over {
+            background: rgba(245, 158, 11, 0.2);
+            border-style: solid;
+        }
+
+        .slot-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--accent-orange);
+            margin-bottom: 6px;
+        }
+
+        .ingredients-flex {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            min-height: 35px;
+            align-items: center;
+        }
+
+        .pot-chip {
+            background: linear-gradient(135deg, #334155, #1e293b);
+            border: 1px solid var(--accent-orange);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-cook-slot {
+            margin-top: 8px;
+            width: 100%;
+            padding: 8px;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 0.9rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px var(--accent-orange-glow);
+            transition: opacity 0.2s;
+        }
+
+        .btn-cook-slot:disabled {
+            background: #475569;
+            box-shadow: none;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        /* 3. 레시피 및 가이드 스타일 */
+        .recipe-scroll {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 460px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .recipe-card {
+            background: rgba(15, 23, 42, 0.7);
+            border: 1.5px solid var(--panel-border);
+            border-radius: 14px;
+            padding: 12px 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .recipe-card:hover {
+            border-color: #38bdf8;
+            transform: translateX(3px);
+        }
+
+        .recipe-card.selected {
+            background: rgba(14, 165, 233, 0.15);
+            border-color: #38bdf8;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.3);
+        }
+
+        .ingredients-large {
+            margin: 8px 0 4px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .ing-tag {
+            background: #0284c7;
+            color: white;
+            font-size: 0.9rem;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+
+        .recipe-desc-small {
+            font-size: 0.75rem;
+            color: var(--text-sub);
+            margin-top: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="toast" class="toast-message">🎉 요리 완성! (+100점)</div>
+
+    <!-- 헤더 대시보드 -->
+    <div class="header-dashboard">
+        <div class="brand-title">🍳 스마트 냉장고 쿡 마스터</div>
+        <div class="status-metrics">
+            <div class="metric-box score">🏆 점수: <span id="score">0</span>점</div>
+            <div class="metric-box timer">⏰ <span id="dayCount">1</span>일차 (<span id="tickTimer">20</span>초 / 리셋 <span id="resetTimer">60</span>초)</div>
+        </div>
+    </div>
+
+    <!-- 메인 레이아웃 -->
+    <div class="app-grid">
+        <!-- 1. 냉장고 -->
+        <div class="glass-panel">
+            <div class="panel-header">
+                <span>❄️ 냉장고 (랜덤 공급)</span>
+            </div>
+            <div class="fridge-grid" id="fridgeGrid"></div>
+        </div>
+
+        <!-- 2. 멀티 냄비 구역 -->
+        <div class="glass-panel">
+            <div class="panel-header">
+                <span>🔥 멀티 조리 슬롯 (드롭존)</span>
+            </div>
+            <div class="cooking-slots-container">
+                <!-- 냄비 슬롯 1 -->
+                <div class="pot-slot" id="slot-0" ondragover="allowDrop(event)" ondragleave="dragLeave(event)" ondrop="dropItem(event, 0)">
+                    <div>
+                        <div class="slot-title">🍲 냄비 #1</div>
+                        <div class="ingredients-flex" id="slot-items-0"></div>
+                    </div>
+                    <button class="btn-cook-slot" id="btn-cook-0" disabled onclick="cookSlot(0)">요리 시작 (+100점)</button>
+                </div>
+                <!-- 냄비 슬롯 2 -->
+                <div class="pot-slot" id="slot-1" ondragover="allowDrop(event)" ondragleave="dragLeave(event)" ondrop="dropItem(event, 1)">
+                    <div>
+                        <div class="slot-title">🍳 냄비 #2</div>
+                        <div class="ingredients-flex" id="slot-items-1"></div>
+                    </div>
+                    <button class="btn-cook-slot" id="btn-cook-1" disabled onclick="cookSlot(1)">요리 시작 (+100점)</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. 대형 레시피 북 -->
+        <div class="glass-panel">
+            <div class="panel-header">
+                <span>📖 레시피 북 (클릭선택)</span>
+            </div>
+            <div class="recipe-scroll" id="recipeList"></div>
+        </div>
+    </div>
+
+    <script>
+        let score = 0;
+        let day = 1;
+        let tickSeconds = 20;
+        let resetSeconds = 60;
+        let toastTimeout;
+        let selectedRecipeTitle = null;
+
+        // 25종 이상의 풍부한 식재료 데이터베이스
+        const availableFoods = [
+            { name: "두부", icon: "🥦", expDays: 3 },
+            { name: "계란", icon: "🥚", expDays: 3 },
+            { name: "우유", icon: "🥛", expDays: 2 },
+            { name: "돼지고기", icon: "🥩", expDays: 3 },
+            { name: "소고기", icon: "🥩", expDays: 3 },
+            { name: "닭고기", icon: "🍗", expDays: 2 },
+            { name: "양파", icon: "🧅", expDays: 4 },
+            { name: "대파", icon: "🥬", expDays: 3 },
+            { name: "당근", icon: "🥕", expDays: 4 },
+            { name: "치즈", icon: "🧀", expDays: 3 },
+            { name: "감자", icon: "🥔", expDays: 4 },
+            { name: "버섯", icon: "🍄", expDays: 2 },
+            { name: "새우", icon: "🦐", expDays: 2 },
+            { name: "오징어", icon: "🦑", expDays: 2 },
+            { name: "고추", icon: "🌶️", expDays: 3 },
+            { name: "토마토", icon: "🍅", expDays: 3 },
+            { name: "베이컨", icon: "🥓", expDays: 3 },
+            { name: "김", icon: "🍙", expDays: 5 },
+            { name: "라면면", icon: "🍜", expDays: 5 },
+            { name: "밥", icon: "🍚", expDays: 2 },
+            { name: "버터", icon: "🧈", expDays: 4 },
+            { name: "마늘", icon: "🧄", expDays: 4 },
+            { name: "옥수수", icon: "🌽", expDays: 3 },
+            { name: "소시지", icon: "🌭", expDays: 3 },
+            { name: "파스타면", icon: "🍝", expDays: 5 }
+        ];
+
+        // 22종 이상의 다양한 레시피 풀 (큰 필요재료 + 괄호 조리팁 제공)
+        const recipePool = [
+            { title: "두부조림", need: ["두부", "양파"], desc: "(자작하게 양념장을 졸여 밥반찬으로 즐기세요)" },
+            { title: "계란말이", need: ["계란", "대파"], desc: "(약불에서 도톰하게 말아 고소하게 완성)" },
+            { title: "제육볶음", need: ["돼지고기", "양파"], desc: "(매콤한 양념으로 불향 가득 볶기)" },
+            { title: "우유 계란찜", need: ["우유", "계란"], desc: "(우유를 부어 부드러운 푸딩처럼 찌기)" },
+            { title: "치즈 오믈렛", need: ["계란", "치즈"], desc: "(반숙 계란 속 치즈를 듬뿍 넣어 완성)" },
+            { title: "버섯 두부전", need: ["두부", "버섯"], desc: "(노릇노릇하게 팬에 부쳐 고소한 부침)" },
+            { title: "감자 볶음", need: ["감자", "양파"], desc: "(채 썬 감자를 채소와 함께 달달 볶기)" },
+            { title: "소고기 무국", need: ["소고기", "마늘"], desc: "(깊은 소고기 육수로 국물을 시원하게)" },
+            { title: "닭갈비", need: ["닭고기", "고추"], desc: "(매콤한 닭고기와 대파의 찰떡 조화)" },
+            { title: "해물파전", need: ["오징어", "대파"], desc: "(오징어와 대파를 반죽에 노릇하게)" },
+            { title: "칠리새우", need: ["새우", "마늘"], desc: "(새우를 바삭하게 튀겨 달콤새콤 양념)" },
+            { title: "콘치즈", need: ["옥수수", "치즈"], desc: "(옥수수 위에 치즈를 얹어 고소하게 오븐 구이)" },
+            { title: "부대찌개", need: ["소시지", "라면면"], desc: "(소시지와 라면 사리를 넣어 보글보글)" },
+            { title: "토마토 파스타", need: ["파스타면", "토마토"], desc: "(토마토 소스 베이스의 상큼한 양식)" },
+            { title: "베이컨 볶음밥", need: ["베이컨", "밥"], desc: "(베이컨 기름에 밥을 볶아 짭조름하게)" },
+            { title: "해물 라면", need: ["라면면", "새우"], desc: "(새우를 넣어 국물이 얼큰한 라면)" },
+            { title: "버터 감자구이", need: ["감자", "버터"], desc: "(풍미 가득 버터에 감자를 노릇하게 구움)" },
+            { title: "치즈 떡볶이", need: ["치즈", "고추"], desc: "(매콤한 떡볶이 위 고소한 치즈 이불)" },
+            { title: "김 주먹밥", need: ["김", "밥"], desc: "(김가루와 고소한 양념을 뭉친 간편 주먹밥)" },
+            { title: "토마토 계란볶음", need: ["토마토", "계란"], desc: "(중화풍으로 몽글몽글 볶아내는 건강식)" },
+            { title: "소고기 볶음밥", need: ["소고기", "밥"], desc: "(다진 소고기와 밥을 감칠맛 나게 볶기)" },
+            { title: "알리오 올리오", need: ["파스타면", "마늘"], desc: "(마늘 기름으로 담백한 맛을 낸 면 요리)" }
+        ];
+
+        let activeRecipes = [];
+        let fridge = [];
+        let pots = [[], []]; // 2개의 냄비 슬롯
+
+        function initGame() {
+            shuffleArray(recipePool);
+            activeRecipes = recipePool.slice(0, 4);
+            selectedRecipeTitle = activeRecipes[0].title;
+            
+            fillRandomIngredients();
+            render();
+            startTimers();
+        }
+
+        function shuffleArray(array) {
+            array.sort(() => Math.random() - 0.5);
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.innerText = message;
+            toast.classList.add('show');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        function fillRandomIngredients() {
+            while (fridge.length < 6) {
+                const rand = availableFoods[Math.floor(Math.random() * availableFoods.length)];
+                fridge.push({
+                    id: Date.now() + Math.random(),
+                    name: rand.name,
+                    icon: rand.icon,
+                    createdDay: day,
+                    expDays: rand.expDays,
+                    isRotten: false
+                });
+            }
+        }
+
+        function addSingleRandomIngredient() {
+            if (fridge.length >= 8) return;
+            const rand = availableFoods[Math.floor(Math.random() * availableFoods.length)];
+            fridge.push({
+                id: Date.now() + Math.random(),
+                name: rand.name,
+                icon: rand.icon,
+                createdDay: day,
+                expDays: rand.expDays,
+                isRotten: false
+            });
+        }
+
+        function startTimers() {
+            setInterval(() => {
+                tickSeconds--;
+                resetSeconds--;
+
+                if (tickSeconds <= 0) {
+                    tickSeconds = 20;
+                    day++;
+                    checkRottenFoods();
+                    addSingleRandomIngredient();
+                }
+
+                if (resetSeconds <= 0) {
+                    resetSeconds = 60;
+                    day = 1;
+                    fridge = [];
+                    pots = [[], []];
+                    fillRandomIngredients();
+                    showToast("⏰ 3일이 지나 냉장고가 초기화되었습니다!");
+                }
+
+                updateTimerUI();
+            }, 1000);
+        }
+
+        function checkRottenFoods() {
+            fridge.forEach(item => {
+                if (day - item.createdDay >= item.expDays) {
+                    item.isRotten = true;
+                }
+            });
+            render();
+        }
+
+        function killFly(id) {
+            fridge = fridge.filter(item => item.id !== id);
+            addSingleRandomIngredient();
+            render();
+        }
+
+        // 드래그 앤 드롭 함수들
+        function allowDrop(e) { e.preventDefault(); e.currentTarget.classList.add('drag-over'); }
+        function dragLeave(e) { e.currentTarget.classList.remove('drag-over'); }
+        
+        function dropItem(e, slotIdx) {
+            e.preventDefault();
+            e.currentTarget.classList.remove('drag-over');
+
+            const itemId = parseFloat(e.dataTransfer.getData('text/plain'));
+            const itemIndex = fridge.findIndex(f => f.id === itemId);
+
+            if (itemIndex !== -1) {
+                const item = fridge[itemIndex];
+                if (item.isRotten) return;
+
+                pots[slotIdx].push(item);
+                fridge.splice(itemIndex, 1);
+                render();
+            }
+        }
+
+        function removeFromPot(slotIdx, itemIdx) {
+            const item = pots[slotIdx][itemIdx];
+            pots[slotIdx].splice(itemIdx, 1);
+            fridge.push(item);
+            render();
+        }
+
+        function selectRecipe(title) {
+            selectedRecipeTitle = title;
+            render();
+        }
+
+        function cookSlot(slotIdx) {
+            const potNames = pots[slotIdx].map(p => p.name).sort();
+            
+            const matchedIndex = activeRecipes.findIndex(r => {
+                const needSorted = [...r.need].sort();
+                return JSON.stringify(needSorted) === JSON.stringify(potNames);
+            });
+
+            if (matchedIndex !== -1) {
+                const finishedRecipe = activeRecipes[matchedIndex];
+                score += 100;
+                document.getElementById('score').innerText = score;
+
+                showToast(`🎉 '${finishedRecipe.title}' 요리 완성! (+100점)`);
+
+                replaceRecipe(matchedIndex);
+                pots[slotIdx] = [];
+                addSingleRandomIngredient();
+                render();
+            }
+        }
+
+        function replaceRecipe(index) {
+            const currentTitles = activeRecipes.map(r => r.title);
+            const unusedRecipes = recipePool.filter(r => !currentTitles.includes(r.title));
+            
+            let nextRecipe;
+            if (unusedRecipes.length > 0) {
+                nextRecipe = unusedRecipes[Math.floor(Math.random() * unusedRecipes.length)];
+            } else {
+                nextRecipe = recipePool[Math.floor(Math.random() * recipePool.length)];
+            }
+
+            activeRecipes[index] = nextRecipe;
+            selectedRecipeTitle = nextRecipe.title;
+        }
+
+        function updateTimerUI() {
+            document.getElementById('dayCount').innerText = day;
+            document.getElementById('tickTimer').innerText = tickSeconds;
+            document.getElementById('resetTimer').innerText = resetSeconds;
+        }
+
+        function render() {
+            // 1. 냉장고 출력
+            const fridgeEl = document.getElementById('fridgeGrid');
+            fridgeEl.innerHTML = '';
+
+            fridge.forEach(item => {
+                const daysLeft = item.expDays - (day - item.createdDay);
+                const card = document.createElement('div');
+                card.className = `food-item ${item.isRotten ? 'rotten' : ''}`;
+                if (!item.isRotten) card.draggable = true;
+
+                card.addEventListener('dragstart', (e) => {
+                    e.dataTransfer.setData('text/plain', item.id);
+                });
+
+                card.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-weight:700;">${item.icon} ${item.name}</span>
+                        <span class="badge-dday ${item.isRotten ? 'danger' : 'safe'}">
+                            ${item.isRotten ? '부패함' : `D-${daysLeft}`}
+                        </span>
+                    </div>
+                    ${item.isRotten ? `<div class="fly-target" onclick="killFly(${item.id})">🪰❌</div>` : ''}
+                `;
+                fridgeEl.appendChild(card);
+            });
+
+            // 2. 멀티 냄비 슬롯 출력
+            pots.forEach((potItems, slotIdx) => {
+                const container = document.getElementById(`slot-items-${slotIdx}`);
+                container.innerHTML = '';
+
+                if (potItems.length === 0) {
+                    container.innerHTML = `<span style="color:#64748b; font-size:0.8rem;">재료를 드래그해 넣으세요</span>`;
+                } else {
+                    potItems.forEach((item, itemIdx) => {
+                        const chip = document.createElement('div');
+                        chip.className = 'pot-chip';
+                        chip.innerHTML = `${item.icon} ${item.name} <small style="color:#ef4444;">✕</small>`;
+                        chip.onclick = () => removeFromPot(slotIdx, itemIdx);
+                        container.appendChild(chip);
+                    });
+                }
+
+                const potNames = potItems.map(p => p.name).sort();
+                const canCook = activeRecipes.some(r => {
+                    const needSorted = [...r.need].sort();
+                    return JSON.stringify(needSorted) === JSON.stringify(potNames);
+                });
+
+                document.getElementById(`btn-cook-${slotIdx}`).disabled = !canCook;
+            });
+
+            // 3. 레시피 북 출력 (필요 재료는 크게, 괄호 팁은 소형 표기)
+            const recipeEl = document.getElementById('recipeList');
+            recipeEl.innerHTML = '';
+
+            activeRecipes.forEach(r => {
+                const isSelected = (r.title === selectedRecipeTitle);
+                const card = document.createElement('div');
+                card.className = `recipe-card ${isSelected ? 'selected' : ''}`;
+                card.onclick = () => selectRecipe(r.title);
+
+                const ingTagsHtml = r.need.map(ing => `<span class="ing-tag">${ing}</span>`).join('');
+                
+                card.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <strong style="font-size:1.05rem; color:#f8fafc;">🍲 ${r.title}</strong>
+                        ${isSelected ? '<span style="color:#38bdf8; font-size:0.75rem; font-weight:800;">[목표 지정]</span>' : ''}
+                    </div>
+                    <div class="ingredients-large">${ingTagsHtml}</div>
+                    <div class="recipe-desc-small">${r.desc}</div>
+                `;
+                recipeEl.appendChild(card);
+            });
+        }
+
+        window.onload = initGame;
+    </script>
+</body>
+</html>
